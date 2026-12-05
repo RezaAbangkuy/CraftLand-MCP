@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="CraftLand MCP: transparent MCP proxy for Craftland Studio" width="720">
+<a href="https://github.com/RezaAbangkuy/CraftLand-MCP"><img src="assets/banner.svg" alt="CraftLand MCP: transparent MCP proxy for Craftland Studio" width="720"></a>
 
 [![CI](https://github.com/RezaAbangkuy/CraftLand-MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/RezaAbangkuy/CraftLand-MCP/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -11,7 +11,7 @@
 
 <br>
 
-<img src="assets/features.svg" alt="Full mirror, batch calls, tool search, live file edit, deny list, read cache" width="860">
+<a href="https://github.com/RezaAbangkuy/CraftLand-MCP"><img src="assets/features.svg" alt="Full mirror, batch calls, tool search, live file edit, deny list, read cache" width="860"></a>
 
 </div>
 
@@ -24,7 +24,7 @@ CraftLand MCP sits between your AI agent and the `craftland_studio` MCP server. 
 
 <div align="center">
 
-<img src="assets/flow.svg" alt="AI agent to CraftLand MCP proxy (stdio) to Craftland Studio MCP server (URL or command)" width="860">
+<a href="https://github.com/RezaAbangkuy/CraftLand-MCP"><img src="assets/flow.svg" alt="AI agent to CraftLand MCP proxy (stdio) to Craftland Studio MCP server (URL or command)" width="860"></a>
 
 </div>
 
@@ -34,7 +34,7 @@ One `proxy_batch` request runs three calls, then `proxy_search_assets` finds a l
 
 <div align="center">
 
-<img src="assets/demo.svg" alt="Illustration: one proxy_batch request runs three calls, then proxy_search_assets finds a line" width="860">
+<a href="https://github.com/RezaAbangkuy/CraftLand-MCP"><img src="assets/demo.svg" alt="Illustration: one proxy_batch request runs three calls, then proxy_search_assets finds a line" width="860"></a>
 
 </div>
 
@@ -42,7 +42,7 @@ One `proxy_batch` request runs three calls, then `proxy_search_assets` finds a l
 
 <div align="center">
 
-<img src="assets/compare.svg" alt="Round trips for 3, 10, 50 and 100 independent calls: direct 3, 10, 50, 100; with CraftLand MCP 1, 1, 1, 2" width="860">
+<a href="https://github.com/RezaAbangkuy/CraftLand-MCP"><img src="assets/compare.svg" alt="Round trips for 3, 10, 50 and 100 independent calls: direct 3, 10, 50, 100; with CraftLand MCP 1, 1, 1, 2" width="860"></a>
 
 </div>
 
