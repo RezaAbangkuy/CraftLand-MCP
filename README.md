@@ -252,6 +252,13 @@ No. The proxy connects to it and re-exposes it, so Craftland Studio must still b
 </details>
 
 <details>
+<summary><b>Which clients does it work with?</b></summary>
+
+Any MCP client that can start a stdio server: Claude Code, Codex CLI, Cursor, Claude Desktop and others. Config examples for each are in [Setup](#setup).
+
+</details>
+
+<details>
 <summary><b>Does it open a network port?</b></summary>
 
 No. The proxy talks to your client over stdio only and opens no port of its own. See the [security policy](SECURITY.md).
@@ -266,9 +273,23 @@ Nothing to do. Tools are discovered at startup rather than hard-coded, and `list
 </details>
 
 <details>
-<summary><b>Can I stop an agent from deleting assets?</b></summary>
+<summary><b>Can the agent edit a script while Craftland Studio is open?</b></summary>
 
-Yes. Set `CRAFTLAND_DENY=asset-delete` (comma-separated for more tools). Blocked tools are hidden from the tool list and also fail inside `proxy_batch`.
+Yes. Set `CRAFTLAND_PROJECT_DIR` and use `proxy_write_asset`. It saves the editor's copy first, backs up the old file, writes the new one, refreshes it in the editor, then reports whether the editor sees the new content and any new editor errors. Writes are confined to `Assets/`. Without `CRAFTLAND_PROJECT_DIR` the file tools are not listed at all.
+
+</details>
+
+<details>
+<summary><b>Can I undo a bad edit?</b></summary>
+
+Yes. Before each edit of an existing file the previous version is saved in `.craftland-mcp/backups/` (the 50 most recent are kept). `proxy_restore_asset` puts the latest back, or a version you pick, and with `list` it only shows what is available. If an agent passes `backup: false`, that edit has no backup.
+
+</details>
+
+<details>
+<summary><b>I changed files outside the editor (for example `git pull`). How does the editor notice?</b></summary>
+
+Call `proxy_sync_assets`. It finds the files under `Assets/` that changed on disk since the last sync and refreshes them in one call. Use `dryRun` to only see the list.
 
 </details>
 
@@ -276,6 +297,13 @@ Yes. Set `CRAFTLAND_DENY=asset-delete` (comma-separated for more tools). Blocked
 <summary><b>Can the agent playtest the game?</b></summary>
 
 Not yet. The Craftland MCP server has no tool to start a play session or send input, so the proxy cannot add one. What it can do: play the map yourself, then the agent calls `proxy_diagnose` to read the errors, see the source lines they point at, fix the files and build again to check. If Craftland adds a playtest tool, the proxy mirrors it automatically.
+
+</details>
+
+<details>
+<summary><b>Can I stop an agent from deleting assets?</b></summary>
+
+Yes. Set `CRAFTLAND_DENY=asset-delete` (comma-separated for more tools). Blocked tools are hidden from the tool list and also fail inside `proxy_batch`.
 
 </details>
 
@@ -289,7 +317,16 @@ To stderr, prefixed with `[craftland-mcp]`, so they never mix with the MCP strea
 <details>
 <summary><b>Can I fork it or build on it?</b></summary>
 
-Yes, that is the point of the Apache 2.0 license: use it, change it, share it, also commercially. The one condition that matters here is credit. Keep the `LICENSE` and `NOTICE` files and the creator notices (RezaResduy) with any copy or derivative, and mark the files you changed. The creator credit in the source headers, the startup log, `doctor` and the `proxy_*` tool descriptions is part of that notice.
+Yes, that is the point of the Apache 2.0 license: use it, change it, share it, also commercially, as long as it is not misused. The condition that matters here is credit. Keep the `LICENSE` and `NOTICE` files and the copyright and creator notices (RezaResduy) in the source headers with any copy or derivative, and mark the files you changed.
+
+</details>
+
+<details>
+<summary><b>Can I hide the creator credit?</b></summary>
+
+The runtime credit, yes. By default CraftLand MCP prints one credit line in the startup log, one at the end of `doctor`, and adds a short note to the description of every `proxy_*` tool. Set `CRAFTLAND_CREDIT=off` to hide all three. It is never added to the result of a Craftland tool.
+
+What stays, because Apache 2.0 requires it to travel with every copy: the `LICENSE` and `NOTICE` files and the notices in the source headers. Hiding the runtime credit does not remove them, and removing them from a copy you share is not allowed.
 
 </details>
 
@@ -316,7 +353,7 @@ src/extras.js    proxy-only features: read cache, proxy_batch, proxy_find_tools
 src/files.js     file tools: write, restore, sync and search assets
 src/diagnose.js  proxy_diagnose: build, read the console, map errors to source lines
 src/doctor.js    setup checks for the doctor command
-src/brand.js     creator credit: startup log, doctor and proxy_* tool descriptions
+src/brand.js     creator credit: startup log, doctor and proxy_* tool descriptions (CRAFTLAND_CREDIT=off hides it)
 test/            mock upstream server and end-to-end proxy tests
 docs/            configuration and tool catalog (English and Indonesian), short translations
 assets/          banner, feature cards, diagrams, demo and the old plain-text logo

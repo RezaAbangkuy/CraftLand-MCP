@@ -243,6 +243,13 @@ Nggak. Proxy cuma nyambung ke server itu lalu nampilin ulang isinya, jadi Craftl
 </details>
 
 <details>
+<summary><b>Bisa dipakai di client apa aja?</b></summary>
+
+Client MCP apa pun yang bisa menjalankan server stdio: Claude Code, Codex CLI, Cursor, Claude Desktop, dan lainnya. Contoh config tiap client ada di [Instalasi](#instalasi).
+
+</details>
+
+<details>
 <summary><b>Proxy ini buka port jaringan?</b></summary>
 
 Nggak. Proxy ngobrol sama client lewat stdio doang dan nggak buka port sendiri. Detailnya di [kebijakan keamanan](SECURITY.md).
@@ -253,6 +260,27 @@ Nggak. Proxy ngobrol sama client lewat stdio doang dan nggak buka port sendiri. 
 <summary><b>Gimana kalau Craftland nambah atau ngubah tool?</b></summary>
 
 Santai, nggak perlu ngapa-ngapain. Tool ditemukan pas start, bukan ditulis manual, dan notifikasi `list_changed` diteruskan supaya client update sendiri.
+
+</details>
+
+<details>
+<summary><b>Agen bisa edit script selagi Craftland Studio kebuka?</b></summary>
+
+Bisa. Isi `CRAFTLAND_PROJECT_DIR`, lalu pakai `proxy_write_asset`. Tool ini nyimpan salinan editor dulu, backup file lama, nulis file baru, refresh di editor, lalu lapor apakah editor ngelihat isi baru dan ada error baru atau nggak. Penulisan dibatasi di `Assets/`. Tanpa `CRAFTLAND_PROJECT_DIR`, tool file nggak ditampilkan sama sekali.
+
+</details>
+
+<details>
+<summary><b>Bisa batalin edit yang salah?</b></summary>
+
+Bisa. Sebelum tiap edit file yang sudah ada, versi lamanya disimpan di `.craftland-mcp/backups/` (50 terbaru disimpan). `proxy_restore_asset` balikin versi terbaru, atau versi yang kamu pilih, dan dengan `list` dia cuma nampilin versi yang ada. Kalau agen mengirim `backup: false`, edit itu nggak punya backup.
+
+</details>
+
+<details>
+<summary><b>File berubah di luar editor (misalnya `git pull`). Gimana editor tahu?</b></summary>
+
+Panggil `proxy_sync_assets`. Tool ini nemuin file di `Assets/` yang berubah di disk sejak sync terakhir dan me-refresh semuanya dalam satu call. Pakai `dryRun` kalau cuma mau lihat daftarnya.
 
 </details>
 
@@ -280,7 +308,16 @@ Ke stderr dengan awalan `[craftland-mcp]`, jadi nggak nyampur sama stream MCP di
 <details>
 <summary><b>Boleh nggak aku fork atau bikin turunannya?</b></summary>
 
-Boleh banget, itu memang tujuan lisensi Apache 2.0: dipakai, diubah, dibagikan, termasuk untuk komersial. Syarat yang paling penting di sini adalah kredit. Sertakan file `LICENSE` dan `NOTICE` serta catatan pembuat (RezaResduy) di setiap salinan atau turunan, dan tandai file yang kamu ubah. Kredit pembuat di header source, log startup, `doctor`, dan deskripsi tool `proxy_*` adalah bagian dari catatan itu.
+Boleh banget, itu memang tujuan lisensi Apache 2.0: dipakai, diubah, dibagikan, termasuk untuk komersial, selama tidak disalahgunakan. Syarat yang paling penting di sini adalah kredit. Sertakan file `LICENSE` dan `NOTICE` serta catatan hak cipta dan pembuat (RezaResduy) di header source pada setiap salinan atau turunan, dan tandai file yang kamu ubah.
+
+</details>
+
+<details>
+<summary><b>Boleh nggak kredit pembuatnya disembunyiin?</b></summary>
+
+Kredit yang tampil saat proxy jalan, boleh. Secara default CraftLand MCP nampilin satu baris kredit di log startup, satu baris di akhir `doctor`, dan catatan singkat di deskripsi setiap tool `proxy_*`. Isi `CRAFTLAND_CREDIT=off` untuk menyembunyikan ketiganya. Kredit ini tidak pernah ditambahkan ke hasil tool Craftland.
+
+Yang tetap ada, karena Apache 2.0 mewajibkannya ikut di setiap salinan: file `LICENSE` dan `NOTICE` serta catatan di header source. Menyembunyikan kredit saat jalan tidak menghapusnya, dan menghapusnya dari salinan yang kamu bagikan tidak diperbolehkan.
 
 </details>
 
@@ -307,7 +344,7 @@ src/extras.js    fitur khusus proxy: cache baca, proxy_batch, proxy_find_tools
 src/files.js     tool file: tulis, restore, sync, dan cari aset
 src/diagnose.js  proxy_diagnose: build, baca console, petakan error ke baris source
 src/doctor.js    pengecekan setup buat perintah doctor
-src/brand.js     kredit pembuat: log startup, doctor, dan deskripsi tool proxy_*
+src/brand.js     kredit pembuat: log startup, doctor, dan deskripsi tool proxy_* (CRAFTLAND_CREDIT=off menyembunyikannya)
 test/            server upstream tiruan dan tes end-to-end proxy
 docs/            konfigurasi dan katalog tool (Inggris dan Indonesia), terjemahan singkat
 assets/          banner, kartu fitur, diagram, grafik perbandingan, demo, dan logo teks versi lama
