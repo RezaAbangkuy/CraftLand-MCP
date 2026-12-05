@@ -52,9 +52,30 @@ Satu request `proxy_batch` jalanin tiga call, lalu `proxy_search_assets` nemuin 
 | Nyari tool yang pas | Baca semua 104 schema tool | `proxy_find_tools` nyari lewat kata kunci atau kategori | Ada |
 | Lookup statis yang berulang | Ditanyakan lagi tiap kali | Di-cache lima menit, dan tiap operasi tulis ngosongin cache | Ada |
 | Edit script di disk | Editor harus ditutup dulu | `proxy_write_asset` simpan, backup, tulis, refresh, dan verifikasi selagi editor tetap kebuka | Ada |
+| Tahu edit-an bikin rusak atau nggak | Baru ketahuan nanti di editor | `proxy_write_asset` langsung lapor apakah editor ngelihat isi baru dan nampilin error baru di editor kalau ada | Ada |
+| Batalin edit yang salah | Berharap undo di editor cukup | Versi lama di-backup (50 terbaru disimpan) dan `proxy_restore_asset` balikin lagi | Ada |
+| File berubah gara-gara `git pull` | Cari sendiri file mana yang berubah, lalu refresh satu-satu | `proxy_sync_assets` nemuin dan refresh semuanya dalam satu call | Ada |
+| Nyari di mana sesuatu dipakai | Buka file satu per satu | `proxy_search_assets` ngasih nama file dan nomor baris dari pencarian teks | Belum |
 | Tool yang bisa ngerusak | Selalu kejangkau | `CRAFTLAND_DENY` sembunyiin dan blokir tool yang kamu daftarin, termasuk di dalam `proxy_batch` | Ada |
 
 "Ada" artinya perilakunya sudah dicakup tes otomatis yang jalan terhadap server Craftland tiruan.
+
+### Dibanding asisten bawaan Craftland
+
+Craftland Studio sudah punya asisten AI di dalam editor. Menurut [dokumentasi resmi Craftland](https://ffcraftland.garena.com/en/tutorial/cl/4-79), asisten itu buat bantu pemain nyelesain masalah dan ngasih jawaban sederhana atas pertanyaan selagi ngedit. CraftLand MCP kerjanya beda, jadi bukan soal pilih salah satu, tapi mana yang cocok buat apa.
+
+| | Asisten bawaan Craftland | CraftLand MCP |
+|---|---|---|
+| Apa itu | Asisten di dalam editor | Proxy antara agen AI kamu sendiri dan server MCP `craftland_studio` |
+| Tugas utama | Jawab pertanyaan selagi kamu ngedit | Bikin agen yang ngerjain: baca, edit, cari, dan batch perubahan di project kamu |
+| Edit script dan aset | Nggak dijelasin di dokumentasi publik | Bisa: `proxy_write_asset` dengan backup, refresh, dan verifikasi |
+| Banyak call dalam satu request | Nggak dijelasin di dokumentasi publik | Bisa: `proxy_batch`, sampai 50 |
+| Undo buat edit agen | Nggak dijelasin di dokumentasi publik | Bisa: `proxy_restore_asset` |
+| Batasi apa yang boleh dilakukan agen | Nggak dijelasin di dokumentasi publik | Bisa: `CRAFTLAND_DENY` |
+| AI yang dipakai | Ditentukan Craftland | Agen kamu sendiri: Claude Code, Codex CLI, Cursor, dan client MCP lain |
+| Butuh | Editor Craftland | Craftland Studio jalan, plus client MCP dan Node.js 20 atau lebih baru |
+
+"Nggak dijelasin di dokumentasi publik" artinya dokumentasi yang kami temukan nggak nyebutin itu, bukan berarti mustahil. Tabel ini dicek ke dokumentasi pada Desember 2026, dan Craftland bisa aja nambah fitur nanti. Nggak harus pilih salah satu: pakai asisten bawaan buat pertanyaan cepat, dan pakai CraftLand MCP kalau mau agen yang ngubah project.
 
 ### Worth it nggak?
 
