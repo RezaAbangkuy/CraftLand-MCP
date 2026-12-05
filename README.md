@@ -49,54 +49,55 @@ Replace `PORT` with the port of your Craftland MCP server. For Windows, other cl
 
 ## Contents
 
-- [What it can do](#what-it-can-do)
-- [Status](#status)
-- [Setup](#setup)
-- [Check your setup](#check-your-setup)
-- [Tools](#tools)
-- [FAQ](#faq)
-- [Documentation](#documentation)
-- [Development](#development)
-- [Indonesian community](#indonesian-community)
-- [Contributors](#contributors)
-- [Star history](#star-history)
+[What it can do](#what-it-can-do) · [Status](#status) · [Setup](#setup) · [Check your setup](#check-your-setup) · [Tools](#tools) · [FAQ](#faq) · [Documentation](#documentation) · [Development](#development) · [Indonesian community](#indonesian-community) · [Contributors](#contributors) · [Star history](#star-history)
 
 ## What it can do
 
 ### Mirror the whole server
 
-- Copies **all** tools, resources (`instructions://...`, `schema://...`) and prompts from the real Craftland server at startup. Nothing is hard-coded: when Craftland adds or changes a tool, the proxy follows. At the time of writing that is 104 tools, listed in [docs/tools.md](docs/tools.md).
-- Forwards the server's `instructions` and `list_changed` notifications, so clients refresh their tool list automatically.
-- Reconnects to Craftland once if the connection drops, then retries the call.
-- Passes results through untouched, including images from `camera-screenshot` and `ui-snapshot`.
+| Feature | What you get |
+|---|---|
+| **Full mirror** | All tools, resources (`instructions://`, `schema://`) and prompts, 104 tools at the time of writing ([list](docs/tools.md)) |
+| **Always current** | Nothing is hard-coded. Server instructions and `list_changed` notifications are forwarded |
+| **Auto reconnect** | If the connection drops, it reconnects once and retries the call |
+| **Untouched results** | Including images from `camera-screenshot` and `ui-snapshot` |
 
 ### Work faster
 
-- `proxy_batch` runs up to 50 tool calls in a single request, in order or in parallel. It stops at the first error unless `stopOnError` is `false`.
-- `proxy_find_tools` searches the catalog by keyword or category and returns names, short descriptions and required arguments, so an agent does not need all 104 schemas in context.
-- A read cache keeps static lookups (`entity-type-schemas-get`, `component-schema-get`, every `eca-list-*` / `eca-get-*`, `scene-map-list`, and similar) for five minutes. Any tool that looks like a write clears the cache.
+| Feature | What you get |
+|---|---|
+| `proxy_batch` | Up to 50 calls in one request, in order or in parallel. In order, it stops at the first error unless `stopOnError` is `false` |
+| `proxy_find_tools` | Search by keyword or category, without loading all 104 schemas |
+| **Read cache** | Static lookups are kept for five minutes. Any tool that looks like a write clears it |
 
 ### Edit files without closing Craftland
 
-Set `CRAFTLAND_PROJECT_DIR` to your project folder (the one that contains `Assets/`) and the proxy adds three file tools:
+Set `CRAFTLAND_PROJECT_DIR` to your project folder (the one that contains `Assets/`) to enable the file tools.
 
-- `proxy_write_asset` edits a text asset such as an ECA `.fcg` script on disk while the editor stays open. It saves the editor's copy first, writes the file (the previous version is backed up), refreshes the asset in the editor, then reports whether the editor sees the new content and any new editor errors. Existing line endings are preserved.
-- `proxy_restore_asset` puts a backed-up version back.
-- `proxy_sync_assets` refreshes, in one call, every file under `Assets/` that something else changed on disk (git pull, an external editor).
+| Tool | What it does |
+|---|---|
+| `proxy_write_asset` | Edits a text asset (such as an ECA `.fcg` script) while the editor stays open: save, back up, write, refresh, verify |
+| `proxy_restore_asset` | Puts a backed-up version back |
+| `proxy_sync_assets` | Refreshes every file under `Assets/` that something else changed, such as `git pull` |
+| `proxy_search_assets` | Finds text in files under `Assets/` and returns file and line |
 
 Writes are confined to `Assets/`. Backups go to `.craftland-mcp/` in the project folder; add it to your `.gitignore`.
 
 ### Stay in control
 
-- `CRAFTLAND_DENY` hides and blocks the tools you list, for example `asset-delete`. Blocked tools also fail inside `proxy_batch`.
-- Long timeout (10 minutes by default) for slow tools such as `game-build`.
-- Logs go to stderr only, so they never corrupt the MCP stream on stdout.
+| Feature | What you get |
+|---|---|
+| `CRAFTLAND_DENY` | Hides and blocks the tools you list, for example `asset-delete`, also inside `proxy_batch` |
+| **Long timeout** | 10 minutes by default, for slow tools such as `game-build` |
+| **Clean output** | Logs go to stderr only, so they never corrupt the MCP stream |
 
 See [Configuration](docs/configuration.md) for every option.
 
 ## Status
 
-The proxy is covered by automated tests that run against a mock upstream server: tool and resource mirroring, call forwarding, the deny list, the cache, `proxy_batch` and `proxy_find_tools`. That includes the file tools. It has **not** yet been verified end to end against a live Craftland Studio install, because how the Craftland MCP server is exposed (URL or command) depends on your setup. If you hit a problem on a real install, please [open an issue](https://github.com/RezaAbangkuy/CraftLand-MCP/issues).
+The proxy is covered by automated tests that run against a mock upstream server: tool and resource mirroring, call forwarding, the deny list, the cache, `proxy_batch`, `proxy_find_tools` and the file tools (`proxy_search_assets` does not have a test in the suite yet).
+
+It has **not** yet been verified end to end against a live Craftland Studio install, because how the Craftland MCP server is exposed (URL or command) depends on your setup. If you hit a problem on a real install, please [open an issue](https://github.com/RezaAbangkuy/CraftLand-MCP/issues).
 
 ## Setup
 
@@ -188,7 +189,7 @@ The proxy exposes every Craftland tool plus its own tools.
 | Game and editor | 8 |
 | **Mirrored from Craftland** | **104** |
 | Proxy tools: `proxy_batch`, `proxy_find_tools` | 2 |
-| File tools, only with `CRAFTLAND_PROJECT_DIR`: `proxy_write_asset`, `proxy_restore_asset`, `proxy_sync_assets` | 3 |
+| File tools, only with `CRAFTLAND_PROJECT_DIR`: `proxy_write_asset`, `proxy_restore_asset`, `proxy_sync_assets`, `proxy_search_assets` | 4 |
 
 The full list with descriptions is in [docs/tools.md](docs/tools.md).
 
@@ -241,7 +242,7 @@ npm test
 ```
 src/index.js     proxy server: upstream connection, request forwarding
 src/extras.js    proxy-only features: read cache, proxy_batch, proxy_find_tools
-src/files.js     file tools: proxy_write_asset, proxy_restore_asset, proxy_sync_assets
+src/files.js     file tools: write, restore, sync and search assets
 src/doctor.js    setup checks for the doctor command
 test/            mock upstream server and end-to-end proxy tests
 docs/            configuration and tool catalog (English and Indonesian), short translations
