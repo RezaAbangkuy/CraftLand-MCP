@@ -23,6 +23,7 @@ import {
   ResourceListChangedNotificationSchema,
   ToolListChangedNotificationSchema,
 } from "@modelcontextprotocol/sdk/types.js";
+import { EXTRA_TOOLS, createCache, handleExtra, isCacheable, isExtra, isWrite } from "./extras.js";
 
 const log = (...a) => console.error("[craftland-mcp]", ...a);
 
@@ -45,12 +46,13 @@ function readConfig(argv = process.argv.slice(2), env = process.env) {
     headers: env.CRAFTLAND_MCP_HEADERS ? JSON.parse(env.CRAFTLAND_MCP_HEADERS) : {},
     deny: new Set(splitList(cli.deny ?? env.CRAFTLAND_DENY)),
     timeoutMs: Number(env.CRAFTLAND_TIMEOUT_MS) || 10 * 60 * 1000,
+    cacheTtlMs: env.CRAFTLAND_CACHE_TTL_MS === undefined ? 5 * 60 * 1000 : Number(env.CRAFTLAND_CACHE_TTL_MS) || 0,
   };
 }
 
 // ---- upstream connection ----
 async function connectUpstream(cfg) {
-  const client = new Client({ name: "craftland-mcp-proxy", version: "0.1.0" }, { capabilities: {} });
+  const client = new Client({ name: "craftland-mcp-proxy", version: "0.2.0" }, { capabilities: {} });
   if (cfg.command) {
     await client.connect(new StdioClientTransport({
       command: cfg.command,
@@ -103,16 +105,46 @@ export async function main(cfg = readConfig()) {
   const opts = { timeout: cfg.timeoutMs, resetTimeoutOnProgress: true };
 
   // tools
-  server.setRequestHandler(ListToolsRequestSchema, async (req) => {
-    const res = await viaUpstream((u) => u.listTools(req.params, opts));
-    return { ...res, tools: res.tools.filter((t) => !cfg.deny.has(t.name)) };
-  });
-  server.setRequestHandler(CallToolRequestSchema, async (req) => {
-    if (cfg.deny.has(req.params.name)) {
-      throw new McpError(ErrorCode.InvalidParams, `Tool ${req.params.name} is blocked by CRAFTLAND_DENY`);
+  const cache = createCache(cfg.cacheTtlMs);
+
+  // every upstream tool (all pages), minus denied ones
+  const listAllTools = async () => {
+    const all = [];
+    let cursor;
+    do {
+      const res = await viaUpstream((u) => u.listTools(cursor ? { cursor } : undefined, opts));
+      all.push(...res.tools);
+      cursor = res.nextCursor;
+    } while (cursor);
+    return all.filter((t) => !cfg.deny.has(t.name));
+  };
+
+  // one tool call: deny list, read cache, cache invalidation on writes
+  const callTool = async (params) => {
+    if (cfg.deny.has(params.name)) {
+      throw new McpError(ErrorCode.InvalidParams, `Tool ${params.name} is blocked by CRAFTLAND_DENY`);
+    }
+    if (isCacheable(params.name)) {
+      const hit = cache.get(params.name, params.arguments);
+      if (hit) return hit;
     }
     // raw request: no output-schema validation, result is passed through untouched
-    return viaUpstream((u) => u.request({ method: "tools/call", params: req.params }, CallToolResultSchema, opts));
+    const result = await viaUpstream((u) => u.request({ method: "tools/call", params }, CallToolResultSchema, opts));
+    if (isCacheable(params.name) && !result.isError) cache.set(params.name, params.arguments, result);
+    else if (isWrite(params.name) && !result.isError) cache.clear();
+    return result;
+  };
+
+  server.setRequestHandler(ListToolsRequestSchema, async (req) => {
+    const res = await viaUpstream((u) => u.listTools(req.params, opts));
+    const tools = res.tools.filter((t) => !cfg.deny.has(t.name));
+    return { ...res, tools: req.params?.cursor ? tools : [...tools, ...EXTRA_TOOLS] };
+  });
+  server.setRequestHandler(CallToolRequestSchema, async (req) => {
+    if (isExtra(req.params.name)) {
+      return handleExtra(req.params.name, req.params.arguments, { callTool, listTools: listAllTools });
+    }
+    return callTool(req.params);
   });
 
   // resources (craftland tool descriptions point at instructions:// and schema:// resources)
@@ -128,7 +160,7 @@ export async function main(cfg = readConfig()) {
 
   // forward "list changed" so clients refresh when Craftland adds/removes tools
   function wireNotifications() {
-    upstream.setNotificationHandler(ToolListChangedNotificationSchema, () => server.sendToolListChanged());
+    upstream.setNotificationHandler(ToolListChangedNotificationSchema, () => { cache.clear(); server.sendToolListChanged(); });
     if (caps.resources) upstream.setNotificationHandler(ResourceListChangedNotificationSchema, () => server.sendResourceListChanged());
     if (caps.prompts) upstream.setNotificationHandler(PromptListChangedNotificationSchema, () => server.sendPromptListChanged());
   }

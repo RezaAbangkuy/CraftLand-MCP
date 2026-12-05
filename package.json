@@ -1,6 +1,6 @@
 {
   "name": "craftland-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Transparent MCP proxy that mirrors every tool, resource and prompt of the craftland_studio MCP server",
   "type": "module",
   "bin": { "craftland-mcp": "src/index.js" },
