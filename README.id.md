@@ -3,7 +3,7 @@
 <a href="https://github.com/RezaAbangkuy/CraftLand-MCP"><img src="assets/banner.svg" alt="CraftLand MCP: proxy MCP transparan untuk Craftland Studio" width="720"></a>
 
 [![CI](https://github.com/RezaAbangkuy/CraftLand-MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/RezaAbangkuy/CraftLand-MCP/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-339933.svg)](package.json)
 [![MCP](https://img.shields.io/badge/protocol-MCP-6f42c1.svg)](https://modelcontextprotocol.io)
 
@@ -277,12 +277,19 @@ Ke stderr dengan awalan `[craftland-mcp]`, jadi nggak nyampur sama stream MCP di
 
 </details>
 
+<details>
+<summary><b>Boleh nggak aku fork atau bikin turunannya?</b></summary>
+
+Boleh banget, itu memang tujuan lisensi Apache 2.0: dipakai, diubah, dibagikan, termasuk untuk komersial. Syarat yang paling penting di sini adalah kredit. Sertakan file `LICENSE` dan `NOTICE` serta catatan pembuat (RezaResduy) di setiap salinan atau turunan, dan tandai file yang kamu ubah. Kredit pembuat di header source, log startup, `doctor`, dan deskripsi tool `proxy_*` adalah bagian dari catatan itu.
+
+</details>
+
 ## Dokumentasi
 
 | Topik | Panduan |
 |---|---|
 | **Setup dan penggunaan** | [Konfigurasi](docs/id/configuration.md) · [Daftar tool](docs/id/tools.md) |
-| **Proyek** | [Kontribusi](CONTRIBUTING.md) · [Kode Etik](CODE_OF_CONDUCT.md) · [Kebijakan keamanan](SECURITY.md) · [Changelog](CHANGELOG.md) |
+| **Proyek** | [Kontribusi](CONTRIBUTING.md) · [Kode Etik](CODE_OF_CONDUCT.md) · [Kebijakan keamanan](SECURITY.md) · [Changelog](CHANGELOG.md) · [Lisensi](LICENSE) · [Notice](NOTICE) |
 | **Untuk agen AI** | [llms.txt](llms.txt): referensi ringkas yang hemat token |
 | **English** | [README](README.md) · [Configuration](docs/configuration.md) · [Tool catalog](docs/tools.md) |
 | **Bahasa lain** | README singkat di [docs/translations](docs/translations): Melayu, 简体中文, 日本語, العربية, Español, Français, Deutsch, Português (BR), Русский |
@@ -300,6 +307,7 @@ src/extras.js    fitur khusus proxy: cache baca, proxy_batch, proxy_find_tools
 src/files.js     tool file: tulis, restore, sync, dan cari aset
 src/diagnose.js  proxy_diagnose: build, baca console, petakan error ke baris source
 src/doctor.js    pengecekan setup buat perintah doctor
+src/brand.js     kredit pembuat: log startup, doctor, dan deskripsi tool proxy_*
 test/            server upstream tiruan dan tes end-to-end proxy
 docs/            konfigurasi dan katalog tool (Inggris dan Indonesia), terjemahan singkat
 assets/          banner, kartu fitur, diagram, grafik perbandingan, demo, dan logo teks versi lama
@@ -310,7 +318,7 @@ Kontribusi sangat diterima, baca [CONTRIBUTING.md](CONTRIBUTING.md) dulu ya.
 
 ## Dibuat oleh komunitas
 
-CraftLand MCP dibuat sepenuh hati oleh komunitas Craftland Indonesia, untuk para kreator Craftland di mana pun. Terima kasih sudah mampir.
+CraftLand MCP dibuat oleh **RezaResduy** ([@RezaAbangkuy](https://github.com/RezaAbangkuy)) dan dikerjakan sepenuh hati bersama komunitas Craftland Indonesia, untuk para kreator Craftland di mana pun. Terima kasih sudah mampir, dan terima kasih sudah memakainya.
 
 Isi kerjanya:
 
@@ -323,4 +331,4 @@ Proyek ini terus tumbuh lewat issue, tes di instalasi sungguhan, dan pull reques
 
 ---
 
-Lisensi MIT. [Laporkan masalah](https://github.com/RezaAbangkuy/CraftLand-MCP/issues) · [Laporkan celah keamanan](SECURITY.md)
+Lisensi Apache 2.0. Dibuat oleh RezaResduy: tolong sertakan file [LICENSE](LICENSE) dan [NOTICE](NOTICE) di setiap salinan dan fork. [Laporkan masalah](https://github.com/RezaAbangkuy/CraftLand-MCP/issues) · [Laporkan celah keamanan](SECURITY.md)
