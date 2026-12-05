@@ -43,6 +43,8 @@ Goal: register this proxy in the user's MCP client in place of the `craftland_st
 - `CRAFTLAND_DENY`: comma-separated tool names to hide and block, for example `asset-delete`.
 - `CRAFTLAND_CACHE_TTL_MS`: default 300000; 0 turns the cache off.
 - `CRAFTLAND_TIMEOUT_MS`: default 600000.
+- `CRAFTLAND_CONNECT_WAIT_MS`: default 8000; how long to wait for Craftland at start before serving anyway and retrying in the background (0 = wait and fail fast).
+- `CRAFTLAND_HEARTBEAT_MS`: default 15000; progress ping to the client while a call runs (0 = off).
 - `CRAFTLAND_LOG_DELAY_MS`: default 1000.
 - `CRAFTLAND_CREDIT`: set to `off` to hide the creator credit shown at runtime (startup log, end of `doctor`, `proxy_*` tool descriptions). Default on.
 
