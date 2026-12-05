@@ -80,7 +80,7 @@ export const EXTRA_TOOLS = [
 const text = (t, isError = false) => ({ content: [{ type: "text", text: t }], ...(isError ? { isError: true } : {}) });
 const category = (name) => name.split("-")[0];
 
-async function batch(args, { callTool }) {
+async function batch(args, { callTool, signal }) {
   const calls = args?.calls;
   if (!Array.isArray(calls) || calls.length === 0 || calls.length > 50) return text("calls must be an array of 1-50 items", true);
   const run = async (c) => {
@@ -99,6 +99,7 @@ async function batch(args, { callTool }) {
   } else {
     results = [];
     for (const c of calls) {
+      if (signal?.aborted) break; // the client gave up: do not start the remaining calls
       const r = await run(c);
       results.push(r);
       if (r.isError && args.stopOnError !== false) break;
@@ -109,7 +110,7 @@ async function batch(args, { callTool }) {
     content.push({ type: "text", text: `[${i + 1}/${calls.length}] ${r.name} ${r.isError ? "ERROR" : "ok"}` });
     content.push(...r.content);
   });
-  if (results.length < calls.length) content.push({ type: "text", text: `stopped after an error; ${calls.length - results.length} call(s) skipped` });
+  if (results.length < calls.length) content.push({ type: "text", text: `stopped ${signal?.aborted ? "(cancelled by the client)" : "after an error"}; ${calls.length - results.length} call(s) skipped` });
   return { content, ...(results.some((r) => r.isError) ? { isError: true } : {}) };
 }
 

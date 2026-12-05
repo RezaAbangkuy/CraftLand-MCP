@@ -60,8 +60,21 @@ function readConfig(argv = process.argv.slice(2), env = process.env) {
     logDelayMs: env.CRAFTLAND_LOG_DELAY_MS === undefined ? 1000 : Number(env.CRAFTLAND_LOG_DELAY_MS) || 0,
     timeoutMs: Number(env.CRAFTLAND_TIMEOUT_MS) || 10 * 60 * 1000,
     cacheTtlMs: env.CRAFTLAND_CACHE_TTL_MS === undefined ? 5 * 60 * 1000 : Number(env.CRAFTLAND_CACHE_TTL_MS) || 0,
+    // how long to wait for Craftland at start before serving anyway and retrying in the background (0 = wait, fail fast)
+    connectWaitMs: env.CRAFTLAND_CONNECT_WAIT_MS === undefined ? 8000 : Number(env.CRAFTLAND_CONNECT_WAIT_MS) || 0,
+    // progress ping to the client while a call runs, so clients that reset their timeout on progress keep waiting (0 = off)
+    heartbeatMs: env.CRAFTLAND_HEARTBEAT_MS === undefined ? 15000 : Number(env.CRAFTLAND_HEARTBEAT_MS) || 0,
   };
 }
+
+const NO_CONNECTION = "Set CRAFTLAND_MCP_URL (or CRAFTLAND_MCP_COMMAND + CRAFTLAND_MCP_ARGS) to the craftland_studio MCP server.";
+const NOT_CONNECTED = "Craftland Studio is not connected yet. The proxy keeps retrying in the background: start Craftland Studio (or check CRAFTLAND_MCP_URL), then try again.";
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Resolves with { value } | { error } | { timedOut }, never rejects.
+const withTimeout = (p, ms) => new Promise((resolve) => {
+  const t = setTimeout(() => resolve({ timedOut: true }), ms);
+  p.then((value) => { clearTimeout(t); resolve({ value }); }, (error) => { clearTimeout(t); resolve({ error }); });
+});
 
 // ---- upstream connection ----
 async function connectUpstream(cfg) {
@@ -83,44 +96,109 @@ async function connectUpstream(cfg) {
       await client.connect(new SSEClientTransport(url, { requestInit }));
     }
   } else {
-    throw new Error("Set CRAFTLAND_MCP_URL (or CRAFTLAND_MCP_COMMAND + CRAFTLAND_MCP_ARGS) to the craftland_studio MCP server.");
+    throw new Error(NO_CONNECTION);
   }
   return client;
 }
 
 export async function main(cfg = readConfig()) {
-  let upstream = await connectUpstream(cfg);
-  const info = upstream.getServerVersion();
-  const caps = upstream.getServerCapabilities() ?? {};
-  showCredit(log); // hidden when CRAFTLAND_CREDIT=off
-  log(`connected to upstream ${info?.name ?? "?"} ${info?.version ?? ""}`);
+  if (!cfg.command && !cfg.url) throw new Error(NO_CONNECTION);
+  if (!cfg.command) new URL(cfg.url); // a malformed URL is a setup mistake: fail now, do not retry forever
+
+  let upstream = null; // current connection to Craftland; null until the first connection works
+  let down = false;    // the connection closed; reconnect before the next call
+  let caps = {};
+  let info = null;
+  let stopped = false;
+
+  // First connection. Usually Craftland is already running and this finishes at once, so the proxy
+  // mirrors its instructions and capabilities exactly as before. If Craftland is slow or not running,
+  // start serving anyway (clients have their own startup timeout) and keep retrying in the background.
+  const firstAttempt = connectUpstream(cfg);
+  firstAttempt.catch(() => {}); // handled below; no unhandled rejection if we stop waiting for it
+  let degraded = false;
+  if (cfg.connectWaitMs > 0) {
+    const r = await withTimeout(firstAttempt, cfg.connectWaitMs);
+    if (r.value) upstream = r.value;
+    else {
+      degraded = true;
+      log(r.error ? `cannot reach Craftland yet (${r.error.message})` : `Craftland did not answer within ${cfg.connectWaitMs} ms`,
+        "- serving anyway and retrying in the background");
+    }
+  } else {
+    upstream = await firstAttempt; // CRAFTLAND_CONNECT_WAIT_MS=0: wait and fail fast, the old behaviour
+  }
+  if (upstream) { info = upstream.getServerVersion(); caps = upstream.getServerCapabilities() ?? {}; }
 
   const proxyCaps = { tools: { listChanged: true } };
-  if (caps.resources) proxyCaps.resources = { listChanged: true };
-  if (caps.prompts) proxyCaps.prompts = { listChanged: true };
+  if (caps.resources || degraded) proxyCaps.resources = { listChanged: true };
+  if (caps.prompts || degraded) proxyCaps.prompts = { listChanged: true };
 
   const server = new Server(
     { name: info?.name ?? "craftland_studio", version: info?.version ?? "0.1.0" },
-    { capabilities: proxyCaps, instructions: upstream.getInstructions() },
+    { capabilities: proxyCaps, instructions: upstream?.getInstructions() },
   );
-
-  // Run a call against upstream; if the link died, reconnect once and retry.
-  const viaUpstream = async (fn) => {
-    try {
-      return await fn(upstream);
-    } catch (err) {
-      if (!(err instanceof McpError) || err.code !== ErrorCode.ConnectionClosed) throw err;
-      log("upstream connection closed, reconnecting");
-      upstream = await connectUpstream(cfg);
-      wireNotifications();
-      return await fn(upstream);
-    }
-  };
-  const opts = { timeout: cfg.timeoutMs, resetTimeoutOnProgress: true };
+  const safe = (p) => { try { return p?.catch?.(() => {}); } catch { /* not connected to a client yet */ } };
 
   // tools
   const cache = createCache(cfg.cacheTtlMs);
   const diagState = { lastRun: Date.now() }; // proxy_diagnose reads the console "since the last call"
+
+  // forward "list changed" so clients refresh when Craftland adds/removes tools
+  function wireNotifications() {
+    upstream.setNotificationHandler(ToolListChangedNotificationSchema, () => { cache.clear(); safe(server.sendToolListChanged()); });
+    if (caps.resources) upstream.setNotificationHandler(ResourceListChangedNotificationSchema, () => safe(server.sendResourceListChanged()));
+    if (caps.prompts) upstream.setNotificationHandler(PromptListChangedNotificationSchema, () => safe(server.sendPromptListChanged()));
+  }
+  // make a connected client the current upstream
+  function adopt(client) {
+    upstream = client;
+    down = false;
+    caps = client.getServerCapabilities() ?? {};
+    client.onclose = () => {
+      if (upstream === client) { down = true; log("connection to Craftland closed, will reconnect on the next call"); }
+    };
+    wireNotifications();
+  }
+  if (upstream) adopt(upstream);
+
+  // One reconnect at a time, shared by every call that needs it.
+  let reconnecting = null;
+  const reconnect = () => (reconnecting ??= (async () => {
+    try {
+      adopt(await connectUpstream(cfg));
+      cache.clear();
+      safe(server.sendToolListChanged());
+    } finally { reconnecting = null; }
+  })());
+  const reopen = async () => {
+    log("reconnecting to Craftland");
+    try { await reconnect(); }
+    catch (err) { throw new McpError(ErrorCode.InternalError, `Cannot reach Craftland Studio: ${err.message}`); }
+  };
+
+  // Run a call against upstream. If the link is down, reconnect first. If it dies mid-call, reconnect and
+  // repeat the call once, but only when `retry` allows it: a write may already have been applied.
+  const viaUpstream = async (fn, { retry = true, signal, what = "request" } = {}) => {
+    if (!upstream) throw new McpError(ErrorCode.InternalError, NOT_CONNECTED);
+    if (down) await reopen();
+    try {
+      return await fn(upstream);
+    } catch (err) {
+      // an answer from Craftland (McpError) is final; anything else is the link failing, except a cancelled call
+      const linkFailed = !(err instanceof McpError) || err.code === ErrorCode.ConnectionClosed;
+      if (!linkFailed || signal?.aborted) throw err;
+      log(`upstream link failed during ${what} (${err.message})`);
+      await reopen();
+      if (!retry) {
+        throw new McpError(ErrorCode.InternalError,
+          `The connection to Craftland was lost during ${what}. The proxy reconnected but did not repeat the call, ` +
+          "because it may already have been applied. Check the project, then retry if needed.");
+      }
+      return await fn(upstream);
+    }
+  };
+  const opts = { timeout: cfg.timeoutMs, resetTimeoutOnProgress: true };
 
   // The proxy's own tools carry the creator credit in their description (unless CRAFTLAND_CREDIT=off).
   // Mirrored craftland_studio tools and every tool result stay untouched.
@@ -131,75 +209,118 @@ export async function main(cfg = readConfig()) {
     const all = [];
     let cursor;
     do {
-      const res = await viaUpstream((u) => u.listTools(cursor ? { cursor } : undefined, opts));
+      const res = await viaUpstream((u) => u.listTools(cursor ? { cursor } : undefined, opts), { what: "tools/list" });
       all.push(...res.tools);
       cursor = res.nextCursor;
     } while (cursor);
     return all.filter((t) => !cfg.deny.has(t.name));
   };
 
-  // one tool call: deny list, read cache, cache invalidation on writes
-  const callTool = async (params) => {
+  // one tool call: deny list, read cache, cache invalidation on writes.
+  // `call.signal` cancels it (also upstream); `call.onprogress` receives upstream progress.
+  const callTool = async (params, call = {}) => {
     if (cfg.deny.has(params.name)) {
       throw new McpError(ErrorCode.InvalidParams, `Tool ${params.name} is blocked by CRAFTLAND_DENY`);
     }
+    if (call.signal?.aborted) throw new McpError(ErrorCode.InternalError, `${params.name} was cancelled`);
     if (isCacheable(params.name)) {
       const hit = cache.get(params.name, params.arguments);
       if (hit) return hit;
     }
     // raw request: no output-schema validation, result is passed through untouched
-    const result = await viaUpstream((u) => u.request({ method: "tools/call", params }, CallToolResultSchema, opts));
+    const result = await viaUpstream(
+      (u) => u.request({ method: "tools/call", params }, CallToolResultSchema, { ...opts, signal: call.signal, onprogress: call.onprogress }),
+      { retry: !isWrite(params.name), signal: call.signal, what: params.name },
+    );
     if (isCacheable(params.name) && !result.isError) cache.set(params.name, params.arguments, result);
     else if (isWrite(params.name) && !result.isError) cache.clear();
     return result;
   };
 
   server.setRequestHandler(ListToolsRequestSchema, async (req) => {
-    const res = await viaUpstream((u) => u.listTools(req.params, opts));
+    if (!upstream) return { tools: req.params?.cursor ? [] : ownTools }; // not connected yet: only the proxy's own tools
+    const res = await viaUpstream((u) => u.listTools(req.params, opts), { what: "tools/list" });
     const tools = res.tools.filter((t) => !cfg.deny.has(t.name));
     return { ...res, tools: req.params?.cursor ? tools : [...tools, ...ownTools] };
   });
-  server.setRequestHandler(CallToolRequestSchema, async (req) => {
-    if (isExtra(req.params.name)) {
-      return handleExtra(req.params.name, req.params.arguments, { callTool, listTools: listAllTools });
+  server.setRequestHandler(CallToolRequestSchema, async (req, extra) => {
+    const token = req.params._meta?.progressToken;
+    let n = 0;
+    // tell the client the call is alive: clients that reset their timeout on progress then keep waiting
+    const notify = (message) => {
+      if (token === undefined) return;
+      safe(extra.sendNotification({ method: "notifications/progress", params: { progressToken: token, progress: ++n, message } }));
+    };
+    const beat = token !== undefined && cfg.heartbeatMs > 0
+      ? setInterval(() => notify(`${req.params.name} is still running`), cfg.heartbeatMs) : null;
+    const call = { signal: extra.signal, onprogress: token === undefined ? undefined : (p) => notify(p?.message) };
+    const boundCall = (params) => callTool(params, call);
+    try {
+      if (isExtra(req.params.name)) {
+        return await handleExtra(req.params.name, req.params.arguments, { callTool: boundCall, listTools: listAllTools, signal: extra.signal });
+      }
+      if (isDiagTool(req.params.name)) {
+        return await handleDiag(req.params.name, req.params.arguments, { callTool: boundCall, projectDir: cfg.projectDir, logDelayMs: cfg.logDelayMs, state: diagState });
+      }
+      if (cfg.projectDir && isFileTool(req.params.name)) {
+        return await handleFile(req.params.name, req.params.arguments, { callTool: boundCall, projectDir: cfg.projectDir, logDelayMs: cfg.logDelayMs });
+      }
+      return await boundCall(req.params);
+    } finally {
+      if (beat) clearInterval(beat);
     }
-    if (isDiagTool(req.params.name)) {
-      return handleDiag(req.params.name, req.params.arguments, { callTool, projectDir: cfg.projectDir, logDelayMs: cfg.logDelayMs, state: diagState });
-    }
-    if (cfg.projectDir && isFileTool(req.params.name)) {
-      return handleFile(req.params.name, req.params.arguments, { callTool, projectDir: cfg.projectDir, logDelayMs: cfg.logDelayMs });
-    }
-    return callTool(req.params);
   });
 
   // resources (craftland tool descriptions point at instructions:// and schema:// resources)
-  if (caps.resources) {
-    server.setRequestHandler(ListResourcesRequestSchema, (req) => viaUpstream((u) => u.listResources(req.params, opts)));
-    server.setRequestHandler(ListResourceTemplatesRequestSchema, (req) => viaUpstream((u) => u.listResourceTemplates(req.params, opts)));
-    server.setRequestHandler(ReadResourceRequestSchema, (req) => viaUpstream((u) => u.readResource(req.params, opts)));
+  if (proxyCaps.resources) {
+    server.setRequestHandler(ListResourcesRequestSchema, async (req) => (upstream && caps.resources ? viaUpstream((u) => u.listResources(req.params, opts), { what: "resources/list" }) : { resources: [] }));
+    server.setRequestHandler(ListResourceTemplatesRequestSchema, async (req) => (upstream && caps.resources ? viaUpstream((u) => u.listResourceTemplates(req.params, opts), { what: "resources/templates/list" }) : { resourceTemplates: [] }));
+    server.setRequestHandler(ReadResourceRequestSchema, (req) => viaUpstream((u) => u.readResource(req.params, opts), { what: "resources/read" }));
   }
-  if (caps.prompts) {
-    server.setRequestHandler(ListPromptsRequestSchema, (req) => viaUpstream((u) => u.listPrompts(req.params, opts)));
-    server.setRequestHandler(GetPromptRequestSchema, (req) => viaUpstream((u) => u.getPrompt(req.params, opts)));
+  if (proxyCaps.prompts) {
+    server.setRequestHandler(ListPromptsRequestSchema, async (req) => (upstream && caps.prompts ? viaUpstream((u) => u.listPrompts(req.params, opts), { what: "prompts/list" }) : { prompts: [] }));
+    server.setRequestHandler(GetPromptRequestSchema, (req) => viaUpstream((u) => u.getPrompt(req.params, opts), { what: "prompts/get" }));
   }
-
-  // forward "list changed" so clients refresh when Craftland adds/removes tools
-  function wireNotifications() {
-    upstream.setNotificationHandler(ToolListChangedNotificationSchema, () => { cache.clear(); server.sendToolListChanged(); });
-    if (caps.resources) upstream.setNotificationHandler(ResourceListChangedNotificationSchema, () => server.sendResourceListChanged());
-    if (caps.prompts) upstream.setNotificationHandler(PromptListChangedNotificationSchema, () => server.sendPromptListChanged());
-  }
-  wireNotifications();
 
   await server.connect(new StdioServerTransport());
-  const { tools } = await upstream.listTools();
-  log(`proxying ${tools.length} tools${cfg.deny.size ? `, ${cfg.deny.size} denied` : ""}`);
+  if (upstream) {
+    showCredit(log); // hidden when CRAFTLAND_CREDIT=off
+    log(`connected to upstream ${info?.name ?? "?"} ${info?.version ?? ""}`);
+    const { tools } = await upstream.listTools();
+    log(`proxying ${tools.length} tools${cfg.deny.size ? `, ${cfg.deny.size} denied` : ""}`);
+  } else {
+    showCredit(log);
+    // Background: keep trying until Craftland answers, then tell the client its lists changed.
+    (async () => {
+      let attempt = firstAttempt;
+      let delay = 1000;
+      while (!stopped) {
+        try {
+          adopt(await attempt);
+          const i = upstream.getServerVersion();
+          log(`connected to upstream ${i?.name ?? "?"} ${i?.version ?? ""} (late start: its server instructions are only passed on after a restart)`);
+          const { tools } = await upstream.listTools();
+          log(`proxying ${tools.length} tools${cfg.deny.size ? `, ${cfg.deny.size} denied` : ""}`);
+          cache.clear();
+          safe(server.sendToolListChanged());
+          if (caps.resources) safe(server.sendResourceListChanged());
+          if (caps.prompts) safe(server.sendPromptListChanged());
+          return;
+        } catch (err) {
+          log(`Craftland not reachable (${err.message}), retrying in ${Math.round(delay / 1000)}s`);
+          await sleep(delay);
+          delay = Math.min(delay * 2, 30000);
+          attempt = connectUpstream(cfg);
+        }
+      }
+    })();
+  }
   if (cfg.projectDir) {
     log(`file tools on, project dir: ${cfg.projectDir}`);
     if (!fs.existsSync(path.join(cfg.projectDir, "Assets"))) log("warning: no Assets folder in CRAFTLAND_PROJECT_DIR; file tools will fail");
   }
 
-  const shutdown = async () => { await upstream.close().catch(() => {}); process.exit(0); };
+  const shutdown = async () => { stopped = true; await upstream?.close().catch(() => {}); process.exit(0); };
   process.on("SIGINT", shutdown);
   process.on("SIGTERM", shutdown);
   process.stdin.on("end", shutdown);

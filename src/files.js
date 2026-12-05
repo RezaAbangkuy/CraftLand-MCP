@@ -70,16 +70,18 @@ export const FILE_TOOLS = [
   {
     name: "proxy_search_assets",
     description:
-      "Search the text of files under Assets/ ON DISK and return path:line matches, to find where a variable, event or asset reference is used. " +
-      "Case-insensitive plain text. Binary, .meta and files over 5 MB are skipped. Read-only. Needs CRAFTLAND_PROJECT_DIR.",
+      "Find files and text under Assets/ ON DISK, in every subfolder, to locate a script, UI or asset you no longer know the folder of. " +
+      "`name` matches part of the file path (case-insensitive), `ext` limits to one extension (e.g. fcg), `query` looks for text inside files and returns path:line matches. " +
+      "Give at least one of them; with only `name` and/or `ext` it lists the matching files. " +
+      "Binary, .meta and files over 5 MB are skipped for text search. Read-only. Needs CRAFTLAND_PROJECT_DIR.",
     inputSchema: {
       type: "object",
       properties: {
-        query: { type: "string", description: "Text to look for" },
+        query: { type: "string", description: "Text to look for inside files" },
+        name: { type: "string", description: "Part of the file path or name, e.g. menu or UI/Shop" },
         ext: { type: "string", description: "Only files with this extension, e.g. fcg" },
-        limit: { type: "number", description: "Max matching lines to return. Default 50" },
+        limit: { type: "number", description: "Max lines or files to return. Default 50" },
       },
-      required: ["query"],
     },
   },
 ];
@@ -145,7 +147,7 @@ function computeNext(original, args) {
   if (hasContent) {
     let c = args.content;
     if (original !== null) {
-      if (original.startsWith("\uFEFF") && !c.startsWith("\uFEFF")) c = "\uFEFF" + c;
+      if (original.startsWith("﻿") && !c.startsWith("﻿")) c = "﻿" + c;
       if (original.includes("\r\n") && !c.includes("\r\n")) c = toCRLF(c);
     }
     return c;
@@ -214,7 +216,7 @@ async function writeAsset(args, ctx) {
   lines.push(refreshed.ok ? "editor refreshed" : `WRITTEN TO DISK BUT editor refresh failed: ${firstLine(refreshed.text)}`);
 
   if (args.check !== false && refreshed.ok) {
-    const norm = (s) => toLF(s).replace(/^\uFEFF/, "").trimEnd();
+    const norm = (s) => toLF(s).replace(/^﻿/, "").trimEnd();
     const seen = await up(ctx.callTool, "read-raw-asset", { assetId: `asset://${rel}` });
     lines.push(!seen.ok ? "editor content: not checked" : norm(seen.text) === norm(next) ? "editor content: matches" : "editor content: not confirmed (editor returned different text)");
     await sleep(ctx.logDelayMs ?? 1000); // let the editor's compile step report
@@ -279,22 +281,29 @@ async function syncAssets(args, ctx) {
 
 async function searchAssets(args, ctx) {
   const q = typeof args.query === "string" ? args.query.toLowerCase() : "";
-  if (!q) return text("query is required", true);
+  const nameQ = typeof args.name === "string" ? args.name.replace(/\\/g, "/").toLowerCase() : "";
+  const ext = args.ext ? "." + String(args.ext).replace(/^\./, "").toLowerCase() : "";
+  if (!q && !nameQ && !ext) return text("give at least one of query, name or ext", true);
   const root = path.resolve(ctx.projectDir);
   const assets = path.join(root, "Assets");
   await assertInside(root, assets);
-  const ext = args.ext ? "." + String(args.ext).replace(/^\./, "").toLowerCase() : "";
   const limit = args.limit > 0 ? Math.min(args.limit, 500) : 50;
 
   const hits = [];
   let total = 0;
   for await (const abs of walk(assets)) {
     if (ext && !abs.toLowerCase().endsWith(ext)) continue;
+    const rel = path.relative(root, abs).split(path.sep).join("/");
+    if (nameQ && !rel.toLowerCase().includes(nameQ)) continue;
+    if (!q) { // only looking for files: no need to read them
+      total++;
+      if (hits.length < limit) hits.push(rel);
+      continue;
+    }
     const size = (await fs.stat(abs).catch(() => null))?.size;
     if (size === undefined || size > MAX_BYTES) continue;
     const buf = await fs.readFile(abs).catch(() => null);
     if (!buf || buf.includes(0)) continue;
-    const rel = path.relative(root, abs).split(path.sep).join("/");
     toLF(buf.toString("utf8")).split("\n").forEach((line, i) => {
       const at = line.toLowerCase().indexOf(q);
       if (at < 0) return;
@@ -303,8 +312,9 @@ async function searchAssets(args, ctx) {
       if (hits.length < limit) hits.push(`${rel}:${i + 1}: ${line.slice(Math.max(0, at - 60), at + q.length + 100).trim()}`);
     });
   }
-  if (!total) return text("no matches");
-  return text(`${total} match(es)${total > hits.length ? `, showing ${hits.length}` : ""}:\n${hits.join("\n")}`);
+  if (!total) return text(q ? "no matches" : "no matching files");
+  const what = q ? "match(es)" : "file(s)";
+  return text(`${total} ${what}${total > hits.length ? `, showing ${hits.length}` : ""}:\n${hits.join("\n")}`);
 }
 
 export async function handleFile(name, args, ctx) {
