@@ -25,6 +25,40 @@ Kalau command dan URL sama-sama diisi, command yang dipakai. Kalau keduanya koso
 | `CRAFTLAND_TIMEOUT_MS` | | `600000` | Timeout per call dalam milidetik. Timer di-reset saat server melaporkan progress. |
 | `CRAFTLAND_CACHE_TTL_MS` | | `300000` | Umur hasil baca yang di-cache dalam milidetik. `0` mematikan cache. |
 
+## Tool file
+
+Mengisi `CRAFTLAND_PROJECT_DIR` mengaktifkan tool file. Tanpa itu, tool file tidak ditampilkan sama sekali.
+
+| Variable | Flag | Default | Keterangan |
+|---|---|---|---|
+| `CRAFTLAND_PROJECT_DIR` | `--project` | kosong | Path absolut folder project Craftland, yaitu folder yang berisi `Assets/`. |
+| `CRAFTLAND_LOG_DELAY_MS` | | `1000` | Lama `proxy_write_asset` menunggu setelah refresh sebelum membaca error editor, supaya proses compile sempat melapor. |
+
+Semua tool file hanya bekerja di dalam `<project>/Assets`. Backup dan file sementara disimpan di `<project>/.craftland-mcp/`; tambahkan folder itu ke `.gitignore`. Maksimal 50 versi backup disimpan. Hanya file teks sampai 5 MB yang diedit.
+
+### `proxy_write_asset`
+
+Mengedit file di disk selagi editor tetap terbuka. Langkahnya: `asset-save` (supaya salinan editor yang belum disimpan tidak hilang), baca file, backup, tulis, `asset-refresh`, lalu cek editor.
+
+| Argumen | Tipe | Keterangan |
+|---|---|---|
+| `path` | string | Path relatif project, misalnya `Assets/ECA/WeaponPickup.fcg`. Awalan `asset://` boleh. |
+| `content` | string | Isi file baru secara utuh. Pakai ini atau `edits`, jangan dua-duanya. |
+| `edits` | array | Item berbentuk `{ "old_str": string, "new_str": string }`. Tiap `old_str` harus cocok tepat satu kali, kalau tidak tidak ada yang ditulis. |
+| `create` | boolean | Izinkan membuat file yang belum ada (dengan `content`). Default `false`. |
+| `backup` | boolean | Backup versi sebelumnya. Default `true`. |
+| `check` | boolean | Setelah refresh, bandingkan isi di editor dengan file baru dan laporkan error editor baru. Default `true`. |
+
+Line ending CRLF dan BOM UTF-8 pada file yang sudah ada dipertahankan. Kalau refresh gagal, file tetap tertulis di disk dan hasilnya menyebutkan itu.
+
+### `proxy_restore_asset`
+
+Mengembalikan file dari backup lalu me-refresh-nya. Argumen: `path`, `version` opsional (default: terbaru), dan `list` untuk hanya menampilkan versi yang tersedia. File saat ini di-backup dulu.
+
+### `proxy_sync_assets`
+
+Me-refresh file di `Assets/` yang berubah di disk sejak sync terakhir (file `.meta` dan folder tersembunyi dilewati). Argumen: `since` (menit ke belakang sebagai angka, atau waktu ISO; default sync sebelumnya, atau saat proxy start) dan `dryRun` untuk hanya menampilkan daftar file.
+
 ## Setup client
 
 Pakai path absolut. Ganti entry `craftland_studio` yang sudah ada supaya tool tidak muncul dobel.
@@ -87,7 +121,7 @@ Menjalankan beberapa tool call dalam satu request.
 | `parallel` | boolean | Jalankan semua call sekaligus. Hanya untuk call yang saling bebas. `stopOnError` diabaikan. |
 | `stopOnError` | boolean | Hanya mode berurutan. Default `true`. |
 
-Tiap call dilaporkan sebagai `[i/n] nama-tool ok|ERROR` diikuti konten call itu sendiri, jadi gambar dan output terstruktur tetap utuh. Call ke tool yang ada di deny list gagal satu per satu. Tool `proxy_` bersarang ditolak.
+Tiap call dilaporkan sebagai `[i/n] nama-tool ok|ERROR` diikuti konten call itu sendiri, jadi gambar dan output terstruktur tetap utuh. Call ke tool yang ada di deny list gagal satu per satu. Tool `proxy_` bersarang, termasuk tool file, ditolak.
 
 ### `proxy_find_tools`
 
@@ -106,5 +140,7 @@ Tanpa argumen, hasilnya jumlah tool dan daftar kategori.
 - **`Set CRAFTLAND_MCP_URL ...`**: mode koneksi belum diatur. Isi URL atau command.
 - **Tool muncul dobel**: entry `craftland_studio` yang asli masih terdaftar di samping proxy.
 - **Call kena timeout**: naikkan `CRAFTLAND_TIMEOUT_MS`.
+- **Tool file tidak muncul**: isi `CRAFTLAND_PROJECT_DIR` dengan folder yang berisi `Assets/`.
+- **`editor refresh failed`**: file sudah tertulis di disk. Pastikan Craftland berjalan, lalu panggil `proxy_sync_assets`.
 - **Hasil schema terasa basi**: set `CRAFTLAND_CACHE_TTL_MS=0` untuk menyingkirkan cache sebagai penyebab.
 - **Log**: proxy menulis ke stderr. Cek log MCP client kamu untuk baris berawalan `[craftland-mcp]`.
