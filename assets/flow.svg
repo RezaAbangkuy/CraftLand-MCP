@@ -1,11 +1,68 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="230" viewBox="0 0 860 230" role="img" aria-label="AI agent to CraftLand MCP proxy to Craftland Studio" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-<rect width="860" height="230" rx="14" fill="#0D1117"/>
-<path d="M230 78 H320" fill="none" stroke="#484F58" stroke-width="2"/><circle r="4" fill="#F0F6FC"><animateMotion dur="1.6s" repeatCount="indefinite" path="M230 78 H320"/></circle>
-<path d="M540 78 H630" fill="none" stroke="#484F58" stroke-width="2"/><circle r="4" fill="#F0F6FC"><animateMotion dur="1.6s" repeatCount="indefinite" path="M540 78 H630"/></circle>
-<path d="M430 116 V160" fill="none" stroke="#484F58" stroke-width="2"/><circle r="4" fill="#F0F6FC"><animateMotion dur="1.2s" repeatCount="indefinite" path="M430 116 V160"/></circle>
-<rect x="30" y="40" width="200" height="76" rx="12" fill="#161B22" stroke="#8B949E"/><text x="130" y="74" text-anchor="middle" font-size="17" font-weight="600" fill="#F0F6FC">AI agent</text><text x="130" y="97" text-anchor="middle" font-size="12" fill="#8B949E">Claude Code, Codex, Cursor</text>
-<rect x="320" y="40" width="220" height="76" rx="12" fill="#161B22" stroke="#8B949E"/><text x="430" y="74" text-anchor="middle" font-size="17" font-weight="600" fill="#F0F6FC">CraftLand MCP</text><text x="430" y="97" text-anchor="middle" font-size="12" fill="#8B949E">proxy</text>
-<rect x="630" y="40" width="200" height="76" rx="12" fill="#161B22" stroke="#8B949E"/><text x="730" y="74" text-anchor="middle" font-size="17" font-weight="600" fill="#F0F6FC">Craftland Studio</text><text x="730" y="97" text-anchor="middle" font-size="12" fill="#8B949E">MCP server</text>
-<text x="275" y="66" text-anchor="middle" font-size="11" fill="#8B949E">stdio</text><text x="585" y="66" text-anchor="middle" font-size="11" fill="#8B949E">URL / command</text>
-<rect x="230" y="160" width="400" height="44" rx="22" fill="#161B22" stroke="#30363D"/><text x="430" y="187" text-anchor="middle" font-size="13" fill="#C9D1D9">Batch  ·  Tool search  ·  Read cache  ·  File tools</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="224" viewBox="0 0 860 224" role="img" aria-label="An AI agent talks to the CraftLand MCP proxy over stdio, and the proxy talks to the Craftland Studio MCP server over a URL or command">
+<style>
+text{font-family:'Segoe UI',Helvetica,Arial,sans-serif}
+.m{font-family:Consolas,Menlo,'DejaVu Sans Mono',monospace}
+.bg{fill:#0D1117;stroke:#30363D}
+.box{fill:#161B22;stroke:#30363D;stroke-width:1.5}
+.h{font-size:16px;font-weight:600;fill:#F0F6FC;text-anchor:middle}
+.d{font-size:12px;fill:#8B949E;text-anchor:middle}
+.lb{font-size:10.5px;fill:#6E7681;text-anchor:middle}
+.lg{font-size:10.5px;fill:#6E7681}
+.ln{stroke:#484F58;stroke-width:1.5;fill:none}
+.br{stroke:#30363D;stroke-width:1.5;fill:none}
+.tgw{color:#8B949E;animation:kt 6s infinite ease-in-out}
+.tgw rect{fill:#0D1117;stroke:currentColor;stroke-opacity:.4}
+.tgw text{font-size:12px;fill:currentColor;text-anchor:middle}
+.rq{fill:#F0F6FC;opacity:0}
+.rs{fill:#0D1117;stroke:#C9D1D9;stroke-width:1.5;opacity:0}
+.agent{animation:ka 6s infinite ease-in-out}
+.proxy{animation:kp 6s infinite ease-in-out}
+.studio{animation:ks 6s infinite ease-in-out}
+.p1{animation:p1 6s infinite ease-in-out}
+.p2{animation:p2 6s infinite ease-in-out}
+.p3{animation:p3 6s infinite ease-in-out}
+.p4{animation:p4 6s infinite ease-in-out}
+@keyframes ka{0%{fill:#1C2128;stroke:#8B949E}8%,88%{fill:#161B22;stroke:#30363D}93%,100%{fill:#1C2128;stroke:#8B949E}}
+@keyframes kp{0%,14%{fill:#161B22;stroke:#30363D}18%,34%{fill:#1C2128;stroke:#8B949E}38%,60%{fill:#161B22;stroke:#30363D}64%,78%{fill:#1C2128;stroke:#8B949E}82%,100%{fill:#161B22;stroke:#30363D}}
+@keyframes ks{0%,48%{fill:#161B22;stroke:#30363D}52%,60%{fill:#1C2128;stroke:#8B949E}64%,100%{fill:#161B22;stroke:#30363D}}
+@keyframes kt{0%,16%{color:#8B949E}20%,32%{color:#F0F6FC}36%,66%{color:#8B949E}70%,78%{color:#F0F6FC}82%,100%{color:#8B949E}}
+@keyframes p1{0%{opacity:0;transform:translateX(0)}2%{opacity:1}14%{opacity:1;transform:translateX(84px)}16%,100%{opacity:0;transform:translateX(84px)}}
+@keyframes p2{0%,36%{opacity:0;transform:translateX(0)}38%{opacity:1}48%{opacity:1;transform:translateX(84px)}50%,100%{opacity:0;transform:translateX(84px)}}
+@keyframes p3{0%,62%{opacity:0;transform:translateX(0)}64%{opacity:1}74%{opacity:1;transform:translateX(-84px)}76%,100%{opacity:0;transform:translateX(-84px)}}
+@keyframes p4{0%,78%{opacity:0;transform:translateX(0)}80%{opacity:1}88%{opacity:1;transform:translateX(-84px)}90%,100%{opacity:0;transform:translateX(-84px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="#6E7681"/></marker></defs>
+<rect class="bg" x="1" y="1" width="858" height="222" rx="14"/>
+
+<line class="ln" x1="234" y1="78" x2="316" y2="78" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<line class="ln" x1="544" y1="78" x2="626" y2="78" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<text class="lb m" x="275" y="68">stdio</text>
+<text class="lb m" x="585" y="68">URL / command</text>
+
+<rect class="box agent" x="30" y="40" width="200" height="76" rx="12"/>
+<text class="h" x="130" y="74">AI agent</text>
+<text class="d" x="130" y="96">Claude Code, Codex, Cursor</text>
+
+<rect class="box proxy" x="320" y="40" width="220" height="76" rx="12"/>
+<text class="h" x="430" y="74">CraftLand MCP</text>
+<text class="d" x="430" y="96">Proxy</text>
+
+<rect class="box studio" x="630" y="40" width="200" height="76" rx="12"/>
+<text class="h" x="730" y="74">Craftland Studio</text>
+<text class="d" x="730" y="96">MCP server</text>
+
+<path class="br" d="M430 116V134M270 134H571M270 134V160M360 134V160M467 134V160M571 134V160"/>
+<g class="tgw"><rect x="240" y="160" width="60" height="26" rx="13"/><text class="m" x="270" y="177">Batch</text></g>
+<g class="tgw" style="animation-delay:.08s"><rect x="308" y="160" width="103" height="26" rx="13"/><text class="m" x="359.5" y="177">Tool search</text></g>
+<g class="tgw" style="animation-delay:.16s"><rect x="419" y="160" width="96" height="26" rx="13"/><text class="m" x="467" y="177">Read cache</text></g>
+<g class="tgw" style="animation-delay:.24s"><rect x="523" y="160" width="96" height="26" rx="13"/><text class="m" x="571" y="177">File tools</text></g>
+
+<circle class="rq p1" cx="232" cy="78" r="4"/>
+<circle class="rq p2" cx="542" cy="78" r="4"/>
+<circle class="rs p3" cx="628" cy="78" r="3.5"/>
+<circle class="rs p4" cx="318" cy="78" r="3.5"/>
+
+<circle cx="668" cy="205" r="3.5" fill="#F0F6FC"/><text class="lg m" x="676" y="209">Request</text>
+<circle cx="738" cy="205" r="3" fill="none" stroke="#C9D1D9" stroke-width="1.5"/><text class="lg m" x="746" y="209">Response</text>
 </svg>
