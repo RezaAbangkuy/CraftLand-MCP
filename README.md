@@ -6,17 +6,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-339933.svg)](package.json)
 [![MCP](https://img.shields.io/badge/protocol-MCP-6f42c1.svg)](https://modelcontextprotocol.io)
-[![Stars](https://img.shields.io/github/stars/RezaAbangkuy/CraftLand-MCP?color=FFB000)](https://github.com/RezaAbangkuy/CraftLand-MCP/stargazers)
-[![Last commit](https://img.shields.io/github/last-commit/RezaAbangkuy/CraftLand-MCP?color=FFB000)](https://github.com/RezaAbangkuy/CraftLand-MCP/commits/main)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![Made in Indonesia](https://img.shields.io/badge/made%20in-Indonesia-CE1126.svg)](#indonesian-community)
 
-[![Quick start](https://img.shields.io/badge/Quick_start-FFB000?style=for-the-badge)](#quick-start)
-[![Setup](https://img.shields.io/badge/Setup-38BDF8?style=for-the-badge)](#setup)
-[![Tools](https://img.shields.io/badge/Tools-A78BFA?style=for-the-badge)](#tools)
-[![FAQ](https://img.shields.io/badge/FAQ-34D399?style=for-the-badge)](#faq)
-
-**English** | [Bahasa Indonesia](README.id.md) | [Bahasa Melayu](docs/translations/README.ms.md) | [简体中文](docs/translations/README.zh-CN.md) | [日本語](docs/translations/README.ja.md) | [العربية](docs/translations/README.ar.md) | [Español](docs/translations/README.es.md) | [Français](docs/translations/README.fr.md) | [Deutsch](docs/translations/README.de.md) | [Português (BR)](docs/translations/README.pt-BR.md) | [Русский](docs/translations/README.ru.md)
+**English** | [Bahasa Indonesia](README.id.md) | [Other languages](docs/translations)
 
 <br>
 
@@ -29,7 +20,7 @@
 CraftLand MCP sits between your AI agent and the `craftland_studio` MCP server. It mirrors every tool, resource and prompt, and adds batching, tool search and a read cache so agents spend fewer round trips and less context.
 
 > [!NOTE]
-> **Community project.** CraftLand MCP is not an official Garena product and is not affiliated with or endorsed by Garena.
+> Community project. CraftLand MCP is not an official Garena product and is not affiliated with or endorsed by Garena.
 
 <div align="center">
 
@@ -37,7 +28,9 @@ CraftLand MCP sits between your AI agent and the `craftland_studio` MCP server. 
 
 </div>
 
-## See it in action
+## Example
+
+One `proxy_batch` request runs three calls, then `proxy_search_assets` finds a line in the project. The output below is an illustration of that flow.
 
 <div align="center">
 
@@ -64,28 +57,13 @@ claude mcp add craftland -e CRAFTLAND_MCP_URL=http://localhost:PORT/mcp -- node 
 
 Replace `PORT` with the port of your Craftland MCP server. For Windows, other clients and the command-based setup, see [Setup](#setup).
 
-## What it can do
+## What it does
 
-### Mirror the whole server
+**Mirrors the server.** All tools, resources (`instructions://`, `schema://`) and prompts, 104 tools at the time of writing ([list](docs/tools.md)). Nothing is hard-coded: server instructions and `list_changed` notifications are forwarded, results (including images from `camera-screenshot` and `ui-snapshot`) are passed through untouched, and a dropped connection is reopened once before the call is retried.
 
-| Feature | What you get |
-|---|---|
-| **Full mirror** | All tools, resources (`instructions://`, `schema://`) and prompts, 104 tools at the time of writing ([list](docs/tools.md)) |
-| **Always current** | Nothing is hard-coded. Server instructions and `list_changed` notifications are forwarded |
-| **Auto reconnect** | If the connection drops, it reconnects once and retries the call |
-| **Untouched results** | Including images from `camera-screenshot` and `ui-snapshot` |
+**Cuts round trips.** `proxy_batch` runs up to 50 calls in one request, in order or in parallel. In order, it stops at the first error unless `stopOnError` is `false`. `proxy_find_tools` searches by keyword or category without loading all 104 schemas. Static lookups are cached for five minutes, and any tool that looks like a write clears the cache.
 
-### Work faster
-
-| Feature | What you get |
-|---|---|
-| `proxy_batch` | Up to 50 calls in one request, in order or in parallel. In order, it stops at the first error unless `stopOnError` is `false` |
-| `proxy_find_tools` | Search by keyword or category, without loading all 104 schemas |
-| **Read cache** | Static lookups are kept for five minutes. Any tool that looks like a write clears it |
-
-### Edit files without closing Craftland
-
-Set `CRAFTLAND_PROJECT_DIR` to your project folder (the one that contains `Assets/`) to enable the file tools.
+**Edits files with the editor open.** Set `CRAFTLAND_PROJECT_DIR` to your project folder (the one that contains `Assets/`) to enable these:
 
 | Tool | What it does |
 |---|---|
@@ -94,25 +72,16 @@ Set `CRAFTLAND_PROJECT_DIR` to your project folder (the one that contains `Asset
 | `proxy_sync_assets` | Refreshes every file under `Assets/` that something else changed, such as `git pull` |
 | `proxy_search_assets` | Finds text in files under `Assets/` and returns file and line |
 
-> [!TIP]
-> Writes are confined to `Assets/`. Backups go to `.craftland-mcp/` in the project folder; add it to your `.gitignore`.
+Writes are confined to `Assets/`. Backups go to `.craftland-mcp/` in the project folder; add it to your `.gitignore`.
 
-### Stay in control
-
-| Feature | What you get |
-|---|---|
-| `CRAFTLAND_DENY` | Hides and blocks the tools you list, for example `asset-delete`, also inside `proxy_batch` |
-| **Long timeout** | 10 minutes by default, for slow tools such as `game-build` |
-| **Clean output** | Logs go to stderr only, so they never corrupt the MCP stream |
-
-See [Configuration](docs/configuration.md) for every option.
+**Limits what agents can do.** `CRAFTLAND_DENY` hides and blocks the tools you list, for example `asset-delete`, also inside `proxy_batch`. The default timeout is 10 minutes so slow tools such as `game-build` can finish. Logs go to stderr only, so they never corrupt the MCP stream. See [Configuration](docs/configuration.md) for every option.
 
 ## Status
 
 > [!IMPORTANT]
 > The proxy is covered by automated tests that run against a mock upstream server: tool and resource mirroring, call forwarding, the deny list, the cache, `proxy_batch`, `proxy_find_tools` and the file tools (`proxy_search_assets` does not have a test in the suite yet).
 >
-> It has **not** yet been verified end to end against a live Craftland Studio install, because how the Craftland MCP server is exposed (URL or command) depends on your setup. If you hit a problem on a real install, please [open an issue](https://github.com/RezaAbangkuy/CraftLand-MCP/issues).
+> It has **not** yet been verified end to end against a live Craftland Studio install, because how the Craftland MCP server is exposed (URL or command) depends on your setup. If you hit a problem on a real install, please [open an issue](https://github.com/RezaAbangkuy/CraftLand-MCP/issues), in Bahasa Indonesia or English. Results from real installs are the most useful help right now.
 
 ## Setup
 
@@ -302,41 +271,6 @@ llms.txt         compact reference for AI agents
 
 Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
-## Indonesian community
-
-<div align="center">
-
-🇮🇩 **Built in Indonesia. Open to Craftland creators everywhere.**
-
-</div>
-
-CraftLand MCP grows from Indonesia, and creators and developers from all over the country and beyond are welcome to shape it.
-
-| Want to | Start here |
-|---|---|
-| Ask for help | [Open an issue](https://github.com/RezaAbangkuy/CraftLand-MCP/issues), in Bahasa Indonesia or English |
-| Suggest a feature | [Use the feature request template](https://github.com/RezaAbangkuy/CraftLand-MCP/issues/new/choose) |
-| Contribute code or docs | [Read the contributing guide](CONTRIBUTING.md) |
-| Test on a real Craftland Studio install | [Share your results](https://github.com/RezaAbangkuy/CraftLand-MCP/issues), this is the help the project needs most |
-
-## Contributors
-
-<a href="https://github.com/RezaAbangkuy/CraftLand-MCP/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=RezaAbangkuy/CraftLand-MCP" alt="Contributors">
-</a>
-
-## Star history
-
-<a href="https://star-history.com/#RezaAbangkuy/CraftLand-MCP&Date">
-  <img src="https://api.star-history.com/svg?repos=RezaAbangkuy/CraftLand-MCP&type=Date" alt="Star history chart" width="600">
-</a>
-
 ---
 
-<div align="center">
-
-[Report issues](https://github.com/RezaAbangkuy/CraftLand-MCP/issues) · [Report a security vulnerability](SECURITY.md) · MIT Licensed
-
-Made with care in Indonesia 🇮🇩
-
-</div>
+MIT licensed. [Report issues](https://github.com/RezaAbangkuy/CraftLand-MCP/issues) · [Report a security vulnerability](SECURITY.md)
