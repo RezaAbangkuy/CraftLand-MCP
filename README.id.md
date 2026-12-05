@@ -1,6 +1,50 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="CraftLand MCP: proxy MCP transparan untuk Craftland Studio" width="100%">
+```text
+                                     #######
+                                     #######
+                                     #######
+                      ###      ###################      ###
+                    ####### ######################### #######
+                    #########################################
+                      ###########               ###########
+                      ########          O          ########
+                     #######          OO OO          #######
+                    #######         OO     OO         #######
+                   #######        OO    @    OO        #######
+                   ######       OO    @@@@@    OO       ######
+             ############     OO    @@@@@@@@@    OO     ############
+             ############   OO    @@@@@@@@@@@@@    OO   ############
+             ############     OO    @@@@@@@@@    OO     ############
+                   ######       OO    @@@@@    OO       ######
+                   #######        OO    @    OO        #######
+                    #######         OO     OO         #######
+                     #######          OO OO          #######
+                      ########          O          ########
+                      ###########               ###########
+                    #########################################
+                    ####### ######################### #######
+                      ###      ###################      ###
+                                     #######
+                                     #######
+                                     #######
+
+             #### ####   ###  ##### ##### #      ###  #   # ####
+            #     #   # #   # #       #   #     #   # ##  # #   #
+            #     ####  ##### ####    #   #     ##### # # # #   #
+            #     #  #  #   # #       #   #     #   # #  ## #   #
+             #### #   # #   # #       #   ##### #   # #   # ####
+
+                              #   #  #### ####
+                              ## ## #     #   #
+                              # # # #     ####
+                              #   # #     #
+                              #   #  #### #
+
+                  transparent MCP proxy for Craftland Studio
+             batch  |  tool search  |  read cache  |  file tools
+                     104 tools mirrored, zero hard-coded
+```
 
 Bolak-balik dikit, konteks irit, semua tool tetap ada. W banget buat agen AI kamu :))
 
@@ -19,39 +63,6 @@ Bolak-balik dikit, konteks irit, semua tool tetap ada. W banget buat agen AI kam
 ---
 
 CraftLand MCP duduk di tengah, antara agen AI kamu dan server MCP `craftland_studio`. Semua tool, resource, dan prompt-nya disalin apa adanya, lalu ditambah batching, pencarian tool, dan cache baca. Hasilnya agen nggak perlu bolak-balik terus dan konteksnya nggak cepat penuh.
-
-<details>
-<summary>Logo versi ASCII</summary>
-
-```text
-                      OOOOOOO
-               O       O###O       O
-           OOOO#O  OOOO#####OOOO  O#OOOO
-            O####OO#############OO####O
-            O###########//\###########O
-     OO   OO#########O//   \\O#########OO   OO
-    O##OOO########OO//       \\OO########OOO##O
-   OOO##########OO//           \\OO##########OOO
-      O#######OO//     @@@@@     \\OO#######O
-     O#######O//     @@@@@@@@@     \\O#######O
-     O######//     @@@@@@@@@@@@@     \\######O
- OOOO#####//     @@@@@@@@@@@@@@@@@     \\#####OOOO
- O#######/      @@@@@@@@@@@@@@@@@@@      /#######O
- OOOO#####\\     @@@@@@@@@@@@@@@@@     //#####OOOO
-     O######\\     @@@@@@@@@@@@@     //######O
-     O#######O\\     @@@@@@@@@     //O#######O
-      O#######OO\\     @@@@@     //OO#######O
-   OOO##########OO\\           //OO##########OOO
-    O##OOO########OO\\       //OO########OOO##O
-     OO   OO#########O\\   //O#########OO   OO
-            O###########\//###########O
-            O####OO#############OO####O
-           OOOO#O  OOOO#####OOOO  O#OOOO
-               O       O###O       O
-                      OOOOOOO
-```
-
-</details>
 
 ```mermaid
 flowchart LR
@@ -262,7 +273,7 @@ src/extras.js    fitur khusus proxy: cache baca, proxy_batch, proxy_find_tools
 src/files.js     tool file: proxy_write_asset, proxy_restore_asset, proxy_sync_assets
 test/            server upstream tiruan dan tes end-to-end proxy
 docs/            konfigurasi dan katalog tool (Inggris dan Indonesia), terjemahan singkat
-assets/          logo dan banner (SVG), logo ASCII
+assets/          logo ASCII
 llms.txt         referensi ringkas untuk agen AI
 ```
 
