@@ -27,6 +27,7 @@ import { EXTRA_TOOLS, createCache, handleExtra, isCacheable, isExtra, isWrite } 
 import { FILE_TOOLS, handleFile, isFileTool } from "./files.js";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const log = (...a) => console.error("[craftland-mcp]", ...a);
 
@@ -188,6 +189,18 @@ export async function main(cfg = readConfig()) {
   process.stdin.on("end", shutdown);
 }
 
-if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith("craftland-mcp")) {
+// True when this file is the program being run, not when it is imported (as the tests do).
+// Compares real paths, so it also holds on Windows (file:///C:/ vs C:\), for paths with
+// spaces (%20 in file: URLs) and when started through an npm bin symlink.
+function isMainModule() {
+  if (!process.argv[1]) return false;
+  try {
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isMainModule()) {
   main().catch((err) => { log("fatal:", err.message); process.exit(1); });
 }
