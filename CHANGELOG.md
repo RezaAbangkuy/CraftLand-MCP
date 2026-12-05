@@ -8,11 +8,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 - Creator credit for RezaResduy: a header in every source file, `src/brand.js`, a line in the startup log and at the end of `doctor`, and a note in the description of every `proxy_*` tool. Results of mirrored Craftland tools are not changed. / Kredit pembuat RezaResduy: header di setiap file source, `src/brand.js`, satu baris di log startup dan di akhir `doctor`, serta catatan di deskripsi tiap tool `proxy_*`. Hasil tool Craftland yang di-mirror tidak diubah.
+- `CRAFTLAND_CREDIT=off` lets users hide the runtime credit (startup log, `doctor`, tool descriptions). The `LICENSE`, `NOTICE` and source headers are not affected. / `CRAFTLAND_CREDIT=off` memungkinkan pengguna menyembunyikan kredit saat proxy jalan (log startup, `doctor`, deskripsi tool). `LICENSE`, `NOTICE`, dan header source tidak terpengaruh.
 - `NOTICE` file with the attribution notice that must travel with copies and derivatives. / File `NOTICE` berisi catatan atribusi yang harus ikut di setiap salinan dan turunan.
-- `test/brand.test.js`: fails if a source file loses its creator header or if `LICENSE` or `NOTICE` go missing. / `test/brand.test.js`: gagal kalau header pembuat hilang dari file source atau `LICENSE` dan `NOTICE` hilang.
+- `test/brand.test.js`: fails if a source file loses its creator header or if `LICENSE` or `NOTICE` go missing, and covers the credit on/off setting. / `test/brand.test.js`: gagal kalau header pembuat hilang dari file source atau `LICENSE` dan `NOTICE` hilang, dan mencakup pengaturan kredit on/off.
 
 ### Changed
 - License changed from MIT to Apache 2.0, which keeps the copyright and `NOTICE` attribution with every redistribution and adds a patent grant. Copies obtained before this change stay under MIT. / Lisensi diganti dari MIT ke Apache 2.0, yang mewajibkan atribusi hak cipta dan `NOTICE` ikut di setiap redistribusi serta menambah hibah paten. Salinan yang diambil sebelum perubahan ini tetap berlisensi MIT.
+- README FAQ (English and Indonesian) now answers what works today: editing while the editor is open, undo, `git pull` sync, diagnosing errors, supported clients, using and forking the project, and hiding the credit. The playtest answer now says what the proxy can and cannot do. / FAQ README (Inggris dan Indonesia) sekarang menjawab apa yang sudah bisa: edit saat editor terbuka, undo, sync `git pull`, diagnosis error, client yang didukung, memakai dan mem-fork proyek, dan menyembunyikan kredit. Jawaban soal playtest sekarang menjelaskan apa yang bisa dan tidak bisa dilakukan proxy.
 - `src/files.js`: the byte order mark is written as `\uFEFF` instead of a raw character. Behavior is the same. / `src/files.js`: byte order mark ditulis sebagai `\uFEFF`, bukan karakter mentah. Perilakunya sama.
 
 ## [0.5.0]

@@ -24,6 +24,13 @@ If both a command and a URL are set, the command wins. If neither is set, the pr
 | `CRAFTLAND_DENY` | `--deny` | none | Comma-separated tool names to hide and block, for example `asset-delete,fc-asset-registration-remove`. |
 | `CRAFTLAND_TIMEOUT_MS` | | `600000` | Per-call timeout in milliseconds. The timer resets when the server reports progress. |
 | `CRAFTLAND_CACHE_TTL_MS` | | `300000` | Lifetime of cached read results in milliseconds. `0` turns the cache off. |
+| `CRAFTLAND_CREDIT` | | `on` | Set to `off` (also `0`, `false`, `no` or `hide`) to hide the creator credit shown at runtime. See [Creator credit](#creator-credit). |
+
+### Creator credit
+
+By default CraftLand MCP shows a short credit to its creator, RezaResduy, in three places: one line in the startup log (stderr), the last line of `doctor`, and a note at the end of the description of every `proxy_*` tool. It is never added to the result of a Craftland tool.
+
+You choose whether to see it. `CRAFTLAND_CREDIT=off` hides all three. What the setting does not change: the `LICENSE` and `NOTICE` files and the notices in the source headers. Under the Apache License 2.0 they stay with every copy or fork you redistribute.
 
 ## File tools
 

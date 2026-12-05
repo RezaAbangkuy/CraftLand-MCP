@@ -24,6 +24,13 @@ Kalau command dan URL sama-sama diisi, command yang dipakai. Kalau keduanya koso
 | `CRAFTLAND_DENY` | `--deny` | kosong | Nama tool dipisah koma yang disembunyikan dan diblokir, misalnya `asset-delete,fc-asset-registration-remove`. |
 | `CRAFTLAND_TIMEOUT_MS` | | `600000` | Timeout per call dalam milidetik. Timer di-reset saat server melaporkan progress. |
 | `CRAFTLAND_CACHE_TTL_MS` | | `300000` | Umur hasil baca yang di-cache dalam milidetik. `0` mematikan cache. |
+| `CRAFTLAND_CREDIT` | | `on` | Isi `off` (atau `0`, `false`, `no`, `hide`) untuk menyembunyikan kredit pembuat yang tampil saat proxy jalan. Lihat [Kredit pembuat](#kredit-pembuat). |
+
+### Kredit pembuat
+
+Secara default CraftLand MCP menampilkan kredit singkat untuk pembuatnya, RezaResduy, di tiga tempat: satu baris di log startup (stderr), baris terakhir `doctor`, dan catatan di ujung deskripsi setiap tool `proxy_*`. Kredit ini tidak pernah ditambahkan ke hasil tool Craftland.
+
+Kamu yang memilih mau melihatnya atau tidak. `CRAFTLAND_CREDIT=off` menyembunyikan ketiganya. Yang tidak berubah karena pengaturan ini: file `LICENSE` dan `NOTICE` serta catatan di header source. Sesuai Apache License 2.0, semuanya tetap ikut di setiap salinan atau fork yang kamu bagikan.
 
 ## Tool file
 
