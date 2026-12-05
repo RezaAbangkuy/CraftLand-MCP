@@ -3,7 +3,7 @@
 <a href="https://github.com/RezaAbangkuy/CraftLand-MCP"><img src="assets/banner.svg" alt="CraftLand MCP: transparent MCP proxy for Craftland Studio" width="720"></a>
 
 [![CI](https://github.com/RezaAbangkuy/CraftLand-MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/RezaAbangkuy/CraftLand-MCP/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-339933.svg)](package.json)
 [![MCP](https://img.shields.io/badge/protocol-MCP-6f42c1.svg)](https://modelcontextprotocol.io)
 
@@ -286,12 +286,19 @@ To stderr, prefixed with `[craftland-mcp]`, so they never mix with the MCP strea
 
 </details>
 
+<details>
+<summary><b>Can I fork it or build on it?</b></summary>
+
+Yes, that is the point of the Apache 2.0 license: use it, change it, share it, also commercially. The one condition that matters here is credit. Keep the `LICENSE` and `NOTICE` files and the creator notices (RezaResduy) with any copy or derivative, and mark the files you changed. The creator credit in the source headers, the startup log, `doctor` and the `proxy_*` tool descriptions is part of that notice.
+
+</details>
+
 ## Documentation
 
 | Topic | Guides |
 |---|---|
 | **Setup and usage** | [Configuration](docs/configuration.md) · [Tool catalog](docs/tools.md) · [Support](SUPPORT.md) |
-| **Project** | [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) · [Changelog](CHANGELOG.md) |
+| **Project** | [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) · [Changelog](CHANGELOG.md) · [License](LICENSE) · [Notice](NOTICE) |
 | **For AI agents** | [llms.txt](llms.txt): a compact reference that saves tokens |
 | **Bahasa Indonesia** | [README](README.id.md) · [Konfigurasi](docs/id/configuration.md) · [Daftar tool](docs/id/tools.md) |
 | **Other languages** | Short READMEs in [docs/translations](docs/translations): Melayu, 简体中文, 日本語, العربية, Español, Français, Deutsch, Português (BR), Русский |
@@ -309,6 +316,7 @@ src/extras.js    proxy-only features: read cache, proxy_batch, proxy_find_tools
 src/files.js     file tools: write, restore, sync and search assets
 src/diagnose.js  proxy_diagnose: build, read the console, map errors to source lines
 src/doctor.js    setup checks for the doctor command
+src/brand.js     creator credit: startup log, doctor and proxy_* tool descriptions
 test/            mock upstream server and end-to-end proxy tests
 docs/            configuration and tool catalog (English and Indonesian), short translations
 assets/          banner, feature cards, diagrams, demo and the old plain-text logo
@@ -319,7 +327,7 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 ## Made by the community
 
-CraftLand MCP is made with all our heart by the Indonesian Craftland community, for Craftland creators everywhere. Terima kasih sudah mampir.
+CraftLand MCP was created by **RezaResduy** ([@RezaAbangkuy](https://github.com/RezaAbangkuy)) and is made with all our heart by the Indonesian Craftland community, for Craftland creators everywhere. Terima kasih sudah mampir, and thank you for using it.
 
 What went into it:
 
@@ -332,4 +340,4 @@ It keeps growing through issues, tests on real installs and pull requests. You a
 
 ---
 
-MIT licensed. [Report issues](https://github.com/RezaAbangkuy/CraftLand-MCP/issues) · [Report a security vulnerability](SECURITY.md)
+Apache 2.0 licensed. Created by RezaResduy: please keep the [LICENSE](LICENSE) and [NOTICE](NOTICE) files with every copy and fork. [Report issues](https://github.com/RezaAbangkuy/CraftLand-MCP/issues) · [Report a security vulnerability](SECURITY.md)
