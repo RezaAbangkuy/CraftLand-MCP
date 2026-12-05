@@ -24,6 +24,9 @@ import {
   ToolListChangedNotificationSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 import { EXTRA_TOOLS, createCache, handleExtra, isCacheable, isExtra, isWrite } from "./extras.js";
+import { FILE_TOOLS, handleFile, isFileTool } from "./files.js";
+import fs from "node:fs";
+import path from "node:path";
 
 const log = (...a) => console.error("[craftland-mcp]", ...a);
 
@@ -45,6 +48,8 @@ function readConfig(argv = process.argv.slice(2), env = process.env) {
     args: parseArgs(cli.args ?? env.CRAFTLAND_MCP_ARGS),
     headers: env.CRAFTLAND_MCP_HEADERS ? JSON.parse(env.CRAFTLAND_MCP_HEADERS) : {},
     deny: new Set(splitList(cli.deny ?? env.CRAFTLAND_DENY)),
+    projectDir: cli.project ?? env.CRAFTLAND_PROJECT_DIR,
+    logDelayMs: env.CRAFTLAND_LOG_DELAY_MS === undefined ? 1000 : Number(env.CRAFTLAND_LOG_DELAY_MS) || 0,
     timeoutMs: Number(env.CRAFTLAND_TIMEOUT_MS) || 10 * 60 * 1000,
     cacheTtlMs: env.CRAFTLAND_CACHE_TTL_MS === undefined ? 5 * 60 * 1000 : Number(env.CRAFTLAND_CACHE_TTL_MS) || 0,
   };
@@ -52,7 +57,7 @@ function readConfig(argv = process.argv.slice(2), env = process.env) {
 
 // ---- upstream connection ----
 async function connectUpstream(cfg) {
-  const client = new Client({ name: "craftland-mcp-proxy", version: "0.2.0" }, { capabilities: {} });
+  const client = new Client({ name: "craftland-mcp-proxy", version: "0.3.0" }, { capabilities: {} });
   if (cfg.command) {
     await client.connect(new StdioClientTransport({
       command: cfg.command,
@@ -138,11 +143,14 @@ export async function main(cfg = readConfig()) {
   server.setRequestHandler(ListToolsRequestSchema, async (req) => {
     const res = await viaUpstream((u) => u.listTools(req.params, opts));
     const tools = res.tools.filter((t) => !cfg.deny.has(t.name));
-    return { ...res, tools: req.params?.cursor ? tools : [...tools, ...EXTRA_TOOLS] };
+    return { ...res, tools: req.params?.cursor ? tools : [...tools, ...EXTRA_TOOLS, ...(cfg.projectDir ? FILE_TOOLS : [])] };
   });
   server.setRequestHandler(CallToolRequestSchema, async (req) => {
     if (isExtra(req.params.name)) {
       return handleExtra(req.params.name, req.params.arguments, { callTool, listTools: listAllTools });
+    }
+    if (cfg.projectDir && isFileTool(req.params.name)) {
+      return handleFile(req.params.name, req.params.arguments, { callTool, projectDir: cfg.projectDir, logDelayMs: cfg.logDelayMs });
     }
     return callTool(req.params);
   });
@@ -169,6 +177,10 @@ export async function main(cfg = readConfig()) {
   await server.connect(new StdioServerTransport());
   const { tools } = await upstream.listTools();
   log(`proxying ${tools.length} tools${cfg.deny.size ? `, ${cfg.deny.size} denied` : ""}`);
+  if (cfg.projectDir) {
+    log(`file tools on, project dir: ${cfg.projectDir}`);
+    if (!fs.existsSync(path.join(cfg.projectDir, "Assets"))) log("warning: no Assets folder in CRAFTLAND_PROJECT_DIR; file tools will fail");
+  }
 
   const shutdown = async () => { await upstream.close().catch(() => {}); process.exit(0); };
   process.on("SIGINT", shutdown);
