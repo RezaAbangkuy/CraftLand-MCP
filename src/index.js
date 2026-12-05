@@ -25,6 +25,7 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import { EXTRA_TOOLS, createCache, handleExtra, isCacheable, isExtra, isWrite } from "./extras.js";
 import { FILE_TOOLS, handleFile, isFileTool } from "./files.js";
+import { runDoctor } from "./doctor.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -58,7 +59,7 @@ function readConfig(argv = process.argv.slice(2), env = process.env) {
 
 // ---- upstream connection ----
 async function connectUpstream(cfg) {
-  const client = new Client({ name: "craftland-mcp-proxy", version: "0.3.0" }, { capabilities: {} });
+  const client = new Client({ name: "craftland-mcp-proxy", version: "0.4.0" }, { capabilities: {} });
   if (cfg.command) {
     await client.connect(new StdioClientTransport({
       command: cfg.command,
@@ -202,5 +203,8 @@ function isMainModule() {
 }
 
 if (isMainModule()) {
-  main().catch((err) => { log("fatal:", err.message); process.exit(1); });
+  const run = process.argv[2] === "doctor"
+    ? runDoctor({ readConfig, connect: connectUpstream }).then((code) => process.exit(code))
+    : main();
+  run.catch((err) => { log("fatal:", err.message); process.exit(1); });
 }
