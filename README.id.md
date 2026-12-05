@@ -2,18 +2,16 @@
 
 <img src="assets/banner.svg" alt="CraftLand MCP: proxy MCP transparan untuk Craftland Studio" width="720">
 
-Bolak-balik dikit, konteks irit, semua tool tetap ada. W banget buat agen AI kamu :))
-
 [![CI](https://github.com/RezaAbangkuy/CraftLand-MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/RezaAbangkuy/CraftLand-MCP/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-339933.svg)](package.json)
 [![MCP](https://img.shields.io/badge/protocol-MCP-6f42c1.svg)](https://modelcontextprotocol.io)
-[![Stars](https://img.shields.io/github/stars/RezaAbangkuy/CraftLand-MCP?color=FFB000)](https://github.com/RezaAbangkuy/CraftLand-MCP/stargazers)
-[![Last commit](https://img.shields.io/github/last-commit/RezaAbangkuy/CraftLand-MCP?color=FFB000)](https://github.com/RezaAbangkuy/CraftLand-MCP/commits/main)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![Dibuat di Indonesia](https://img.shields.io/badge/dibuat%20di-Indonesia-CE1126.svg)](#komunitas-indonesia)
 
-[English](README.md) | **Bahasa Indonesia** | [Bahasa Melayu](docs/translations/README.ms.md) | [简体中文](docs/translations/README.zh-CN.md) | [日本語](docs/translations/README.ja.md) | [العربية](docs/translations/README.ar.md) | [Español](docs/translations/README.es.md) | [Français](docs/translations/README.fr.md) | [Deutsch](docs/translations/README.de.md) | [Português (BR)](docs/translations/README.pt-BR.md) | [Русский](docs/translations/README.ru.md)
+[English](README.md) | **Bahasa Indonesia** | [Bahasa lain](docs/translations)
+
+<br>
+
+<img src="assets/features.svg" alt="Mirror penuh, batch call, pencarian tool, edit file langsung, deny list, cache baca" width="860">
 
 </div>
 
@@ -21,24 +19,48 @@ Bolak-balik dikit, konteks irit, semua tool tetap ada. W banget buat agen AI kam
 
 CraftLand MCP duduk di tengah, antara agen AI kamu dan server MCP `craftland_studio`. Semua tool, resource, dan prompt-nya disalin apa adanya, lalu ditambah batching, pencarian tool, dan cache baca. Hasilnya agen nggak perlu bolak-balik terus dan konteksnya nggak cepat penuh.
 
-> **Proyek komunitas.** CraftLand MCP bukan produk resmi Garena, serta tidak berafiliasi dengan atau didukung oleh Garena.
+> [!NOTE]
+> Proyek komunitas. CraftLand MCP bukan produk resmi Garena, serta tidak berafiliasi dengan atau didukung oleh Garena.
 
-```mermaid
-flowchart LR
-    A["Agen AI<br/>Claude Code, Codex, Cursor..."] -- stdio --> P["CraftLand MCP<br/>proxy"]
-    P -- "URL atau command" --> C["Server MCP<br/>Craftland Studio"]
-    P -.-> X["Batch<br/>Cari tool<br/>Cache baca<br/>Tool file"]
-```
+<div align="center">
+
+<img src="assets/flow.svg" alt="Agen AI ke proxy CraftLand MCP lewat stdio, lalu ke server MCP Craftland Studio lewat URL atau command" width="860">
+
+</div>
+
+## Contoh
+
+Satu request `proxy_batch` jalanin tiga call, lalu `proxy_search_assets` nemuin satu baris di project. Output di bawah ini ilustrasi alurnya.
+
+<div align="center">
+
+<img src="assets/demo.svg" alt="Ilustrasi: satu request proxy_batch jalanin tiga call, lalu proxy_search_assets nemuin satu baris" width="860">
+
+</div>
 
 ## Kenapa harus ini?
 
-| Tanpa proxy | Dengan CraftLand MCP |
-|---|---|
-| Satu tool call, satu kali bolak-balik | `proxy_batch` jalanin sampai 50 call sekaligus dalam satu request |
-| Agen harus muat 104 schema tool cuma buat nyari satu | `proxy_find_tools` nyari lewat kata kunci atau kategori |
-| Lookup statis yang sama diulang terus | Cache baca yang jawab, berlaku lima menit |
-| Edit script di disk berarti editor harus ditutup | `proxy_write_asset` edit langsung, editor tetap kebuka |
-| Tool yang bisa ngerusak selalu kejangkau | `CRAFTLAND_DENY` sembunyiin dan blokir tool yang kamu daftarin |
+<div align="center">
+
+<img src="assets/compare.svg" alt="Jumlah round trip untuk 3, 10, 50, dan 100 call yang independen: langsung 3, 10, 50, 100; dengan CraftLand MCP 1, 1, 1, 2" width="860">
+
+</div>
+
+| Kebutuhan | Langsung | Dengan CraftLand MCP | Tes otomatis |
+|---|---|---|---|
+| Beberapa call berurutan | Satu round trip per call | `proxy_batch` jalanin sampai 50 call dalam satu request | Ada |
+| Nyari tool yang pas | Baca semua 104 schema tool | `proxy_find_tools` nyari lewat kata kunci atau kategori | Ada |
+| Lookup statis yang berulang | Ditanyakan lagi tiap kali | Di-cache lima menit, dan tiap operasi tulis ngosongin cache | Ada |
+| Edit script di disk | Editor harus ditutup dulu | `proxy_write_asset` simpan, backup, tulis, refresh, dan verifikasi selagi editor tetap kebuka | Ada |
+| Tool yang bisa ngerusak | Selalu kejangkau | `CRAFTLAND_DENY` sembunyiin dan blokir tool yang kamu daftarin, termasuk di dalam `proxy_batch` | Ada |
+
+"Ada" artinya perilakunya sudah dicakup tes otomatis yang jalan terhadap server Craftland tiruan.
+
+### Worth it nggak?
+
+Tergantung seberapa banyak call yang dibuat agen kamu per tugas. Makin banyak yang dibutuhkan, makin kerasa manfaatnya: import model, refresh, list, lalu edit script jadi satu batch, bukan beberapa kali bolak-balik, dan lookup yang berulang dijawab dari cache.
+
+Kalau agen kamu cuma bikin beberapa call tunggal per sesi, selisihnya kecil, dan proxy nambah satu proses lagi serta sampai enam tool tambahan (2 tool proxy, 4 tool file). Chart di atas menghitung round trip berdasarkan desainnya. Angka latency dan hemat token belum dipublikasikan karena belum diukur di instalasi Craftland Studio sungguhan.
 
 ## Mulai cepat
 
@@ -49,54 +71,31 @@ claude mcp add craftland -e CRAFTLAND_MCP_URL=http://localhost:PORT/mcp -- node 
 
 Ganti `PORT` dengan port server MCP Craftland kamu. Buat Windows, client lain, dan setup berbasis command, lanjut ke [Instalasi](#instalasi).
 
-## Daftar isi
-
-- [Fitur](#fitur)
-- [Status](#status)
-- [Instalasi](#instalasi)
-- [Cek setup](#cek-setup)
-- [Tool](#tool)
-- [FAQ](#faq)
-- [Dokumentasi](#dokumentasi)
-- [Pengembangan](#pengembangan)
-- [Komunitas Indonesia](#komunitas-indonesia)
-
 ## Fitur
 
-### Semua tool ikut kebawa
+**Semua tool ikut kebawa.** Semua tool, resource (`instructions://...`, `schema://...`), dan prompt disalin dari server Craftland asli pas start. Saat ini ada 104 tool, daftarnya di [docs/id/tools.md](docs/id/tools.md). Nggak ada yang ditulis manual, jadi kalau Craftland nambah atau ngubah tool, proxy ikut otomatis. `instructions` server dan notifikasi `list_changed` diteruskan, hasil diteruskan apa adanya (termasuk gambar dari `camera-screenshot` dan `ui-snapshot`), dan kalau koneksi ke Craftland putus, proxy reconnect satu kali lalu ngulang panggilannya.
 
-- Semua tool, resource (`instructions://...`, `schema://...`), dan prompt disalin dari server Craftland asli pas start. Nggak ada yang ditulis manual, jadi kalau Craftland nambah atau ngubah tool, proxy ikut otomatis. Saat ini ada 104 tool, daftarnya di [docs/id/tools.md](docs/id/tools.md).
-- `instructions` server dan notifikasi `list_changed` diteruskan, jadi client langsung refresh daftar tool sendiri.
-- Kalau koneksi ke Craftland putus, proxy reconnect satu kali lalu ngulang panggilannya.
-- Hasil diteruskan apa adanya, termasuk gambar dari `camera-screenshot` dan `ui-snapshot`.
+**Lebih sedikit bolak-balik.** `proxy_batch` jalanin sampai 50 tool call dalam satu request, berurutan atau paralel. Berurutan berarti berhenti di error pertama kecuali `stopOnError` diisi `false`. `proxy_find_tools` nyari katalog lewat kata kunci atau kategori, lalu ngasih nama, deskripsi singkat, dan argumen wajib, jadi agen nggak perlu muat 104 schema sekaligus. Lookup statis (`entity-type-schemas-get`, `component-schema-get`, semua `eca-list-*` dan `eca-get-*`, `scene-map-list`, dan sejenisnya) disimpan lima menit, dan tool yang kelihatan kayak operasi tulis langsung ngosongin cache.
 
-### Lebih ngebut
+**Edit file tanpa nutup Craftland.** Isi `CRAFTLAND_PROJECT_DIR` dengan folder project kamu (yang ada `Assets/`-nya), dan proxy nambahin empat tool file:
 
-- `proxy_batch` jalanin sampai 50 tool call dalam satu request, berurutan atau paralel. Berhenti di error pertama kecuali `stopOnError` diisi `false`.
-- `proxy_find_tools` nyari katalog lewat kata kunci atau kategori, lalu ngasih nama, deskripsi singkat, dan argumen wajib. Agen nggak perlu lagi muat 104 schema sekaligus.
-- Cache baca nyimpen lookup statis (`entity-type-schemas-get`, `component-schema-get`, semua `eca-list-*` / `eca-get-*`, `scene-map-list`, dan sejenisnya) selama lima menit. Tool yang kelihatan kayak operasi tulis langsung ngosongin cache.
-
-### Edit file tanpa nutup Craftland
-
-Isi `CRAFTLAND_PROJECT_DIR` dengan folder project kamu (yang ada `Assets/`-nya), dan proxy nambahin tiga tool file:
-
-- `proxy_write_asset` ngedit aset teks, misalnya script ECA `.fcg`, langsung di disk selagi editor tetap kebuka. Urutannya: simpan salinan editor dulu, tulis file (versi lama di-backup), refresh aset di editor, lalu lapor apakah editor sudah ngelihat isi baru dan ada error baru atau nggak. Line ending yang sudah ada tetap dipertahankan.
-- `proxy_restore_asset` balikin versi dari backup.
-- `proxy_sync_assets` refresh sekaligus semua file di `Assets/` yang diubah pihak lain di disk (git pull, editor eksternal).
+| Tool | Fungsinya |
+|---|---|
+| `proxy_write_asset` | Ngedit aset teks, misalnya script ECA `.fcg`, langsung di disk selagi editor tetap kebuka: simpan salinan editor, backup versi lama, tulis file, refresh aset di editor, lalu lapor apakah editor sudah ngelihat isi baru dan ada error baru atau nggak. Line ending yang sudah ada dipertahankan |
+| `proxy_restore_asset` | Balikin versi dari backup |
+| `proxy_sync_assets` | Refresh sekaligus semua file di `Assets/` yang diubah pihak lain di disk, misalnya lewat `git pull` |
+| `proxy_search_assets` | Nyari teks di file dalam `Assets/` dan ngasih nama file serta nomor baris |
 
 Penulisan dibatasi di `Assets/`. Backup masuk ke `.craftland-mcp/` di folder project, jadi tambahin ke `.gitignore`.
 
-### Tetap kamu yang pegang kendali
-
-- `CRAFTLAND_DENY` nyembunyiin dan ngeblokir tool yang kamu daftarin, misalnya `asset-delete`. Tool yang diblokir juga gagal di dalam `proxy_batch`.
-- Timeout-nya panjang (default 10 menit) buat tool lambat kayak `game-build`.
-- Log cuma ke stderr, jadi stream MCP di stdout aman.
-
-Semua opsi ada di [Konfigurasi](docs/id/configuration.md).
+**Kamu yang pegang kendali.** `CRAFTLAND_DENY` nyembunyiin dan ngeblokir tool yang kamu daftarin, misalnya `asset-delete`, termasuk di dalam `proxy_batch`. Timeout default-nya 10 menit supaya tool lambat kayak `game-build` bisa selesai. Log cuma ke stderr, jadi stream MCP di stdout aman. Semua opsi ada di [Konfigurasi](docs/id/configuration.md).
 
 ## Status
 
-Jujur dulu: proxy ini sudah dicakup tes otomatis yang jalan terhadap server upstream tiruan (mirror tool dan resource, penerusan call, deny list, cache, `proxy_batch`, `proxy_find_tools`, termasuk tool file). Tapi **belum** diverifikasi end to end di instalasi Craftland Studio sungguhan, soalnya cara server MCP Craftland diekspos (URL atau command) beda-beda tergantung setup. Nemu masalah di instalasi nyata? [Buka issue](https://github.com/RezaAbangkuy/CraftLand-MCP/issues), bantu banget :))
+> [!IMPORTANT]
+> Proxy ini sudah dicakup tes otomatis yang jalan terhadap server upstream tiruan: mirror tool dan resource, penerusan call, deny list, cache, `proxy_batch`, `proxy_find_tools`, dan tool file (`proxy_search_assets` belum punya tes di suite).
+>
+> Tapi proxy ini **belum** diverifikasi end to end di instalasi Craftland Studio sungguhan, soalnya cara server MCP Craftland diekspos (URL atau command) beda-beda tergantung setup. Nemu masalah di instalasi nyata? [Buka issue](https://github.com/RezaAbangkuy/CraftLand-MCP/issues), boleh pakai Bahasa Indonesia atau Inggris. Hasil dari instalasi sungguhan adalah bantuan yang paling berguna sekarang.
 
 ## Instalasi
 
@@ -171,7 +170,10 @@ Di Windows PowerShell, isi dulu `$env:CRAFTLAND_MCP_URL="http://localhost:PORT/m
 
 ## Tool
 
-Proxy nampilin semua tool Craftland plus tool miliknya sendiri.
+Proxy nampilin semua tool Craftland (**104**) plus **2** tool proxy dan **4** tool file. Daftar lengkap beserta deskripsinya ada di [docs/id/tools.md](docs/id/tools.md).
+
+<details>
+<summary><b>Lihat jumlah tool per kategori</b></summary>
 
 | Kategori | Jumlah tool |
 |---|---|
@@ -188,11 +190,12 @@ Proxy nampilin semua tool Craftland plus tool miliknya sendiri.
 | Game dan editor | 8 |
 | **Di-mirror dari Craftland** | **104** |
 | Tool proxy: `proxy_batch`, `proxy_find_tools` | 2 |
-| Tool file, hanya dengan `CRAFTLAND_PROJECT_DIR`: `proxy_write_asset`, `proxy_restore_asset`, `proxy_sync_assets` | 3 |
+| Tool file, hanya dengan `CRAFTLAND_PROJECT_DIR`: `proxy_write_asset`, `proxy_restore_asset`, `proxy_sync_assets`, `proxy_search_assets` | 4 |
 
-Daftar lengkap beserta deskripsinya ada di [docs/id/tools.md](docs/id/tools.md).
+</details>
 
-Contoh panggilan `proxy_batch`:
+<details>
+<summary><b>Contoh panggilan <code>proxy_batch</code></b></summary>
 
 ```json
 {
@@ -204,22 +207,44 @@ Contoh panggilan `proxy_batch`:
 }
 ```
 
+</details>
+
 ## FAQ
 
-**Ini gantiin server MCP Craftland?**
+<details>
+<summary><b>Ini gantiin server MCP Craftland?</b></summary>
+
 Nggak. Proxy cuma nyambung ke server itu lalu nampilin ulang isinya, jadi Craftland Studio tetap harus jalan dan bisa dijangkau. Yang diganti cuma entry di config client, biar tool-nya nggak muncul dobel.
 
-**Proxy ini buka port jaringan?**
+</details>
+
+<details>
+<summary><b>Proxy ini buka port jaringan?</b></summary>
+
 Nggak. Proxy ngobrol sama client lewat stdio doang dan nggak buka port sendiri. Detailnya di [kebijakan keamanan](SECURITY.md).
 
-**Gimana kalau Craftland nambah atau ngubah tool?**
+</details>
+
+<details>
+<summary><b>Gimana kalau Craftland nambah atau ngubah tool?</b></summary>
+
 Santai, nggak perlu ngapa-ngapain. Tool ditemukan pas start, bukan ditulis manual, dan notifikasi `list_changed` diteruskan supaya client update sendiri.
 
-**Bisa nggak aku cegah agen ngehapus aset?**
+</details>
+
+<details>
+<summary><b>Bisa nggak aku cegah agen ngehapus aset?</b></summary>
+
 Bisa. Isi `CRAFTLAND_DENY=asset-delete` (pisahin pakai koma kalau tool-nya banyak). Tool yang diblokir hilang dari daftar tool dan juga gagal di dalam `proxy_batch`.
 
-**Lognya ke mana?**
+</details>
+
+<details>
+<summary><b>Lognya ke mana?</b></summary>
+
 Ke stderr dengan awalan `[craftland-mcp]`, jadi nggak nyampur sama stream MCP di stdout.
+
+</details>
 
 ## Dokumentasi
 
@@ -241,39 +266,29 @@ npm test
 ```
 src/index.js     server proxy: koneksi upstream, penerusan request
 src/extras.js    fitur khusus proxy: cache baca, proxy_batch, proxy_find_tools
-src/files.js     tool file: proxy_write_asset, proxy_restore_asset, proxy_sync_assets
+src/files.js     tool file: tulis, restore, sync, dan cari aset
 src/doctor.js    pengecekan setup buat perintah doctor
 test/            server upstream tiruan dan tes end-to-end proxy
 docs/            konfigurasi dan katalog tool (Inggris dan Indonesia), terjemahan singkat
-assets/          banner logo (banner.svg) dan logo teks biasa versi lama (ascii-logo.txt)
+assets/          banner, kartu fitur, diagram, grafik perbandingan, demo, dan logo teks versi lama
 llms.txt         referensi ringkas untuk agen AI
 ```
 
 Kontribusi sangat diterima, baca [CONTRIBUTING.md](CONTRIBUTING.md) dulu ya.
 
-## Komunitas Indonesia
+## Dibuat oleh komunitas
 
-<div align="center">
+CraftLand MCP dibuat sepenuh hati oleh komunitas Craftland Indonesia, untuk para kreator Craftland di mana pun. Terima kasih sudah mampir.
 
-🇮🇩 **Dibangun di Indonesia. Terbuka untuk kreator Craftland di mana pun.**
+Isi kerjanya:
 
-</div>
+- Test suite otomatis yang menjalankan proxy sungguhan terhadap server Craftland tiruan. Cakupannya: mirror, penerusan call, deny list, cache, batching, pencarian tool, tool file, path yang tidak aman, dan start lewat symlink seperti cara npm memasang bin.
+- `doctor`, pengecekan setup yang exit code-nya 1 kalau ada yang salah.
+- Dokumentasi dalam bahasa Inggris dan Indonesia, plus README singkat dalam sembilan bahasa lain.
+- `llms.txt`, supaya agen bisa baca referensi ringkas, bukan seluruh repositori.
 
-CraftLand MCP tumbuh di Indonesia, dan kreator serta developer dari seluruh daerah (dan luar negeri) dipersilakan ikut membentuknya.
-
-| Mau apa | Mulai dari sini |
-|---|---|
-| Tanya atau minta bantuan | [Buka issue](https://github.com/RezaAbangkuy/CraftLand-MCP/issues), boleh pakai Bahasa Indonesia atau Inggris |
-| Usul fitur | [Pakai template feature request](https://github.com/RezaAbangkuy/CraftLand-MCP/issues/new/choose) |
-| Bantu kode atau dokumentasi | [Baca panduan kontribusi](CONTRIBUTING.md) |
-| Coba di Craftland Studio sungguhan | [Bagikan hasilnya](https://github.com/RezaAbangkuy/CraftLand-MCP/issues), ini bantuan yang paling dibutuhkan proyek |
+Proyek ini terus tumbuh lewat issue, tes di instalasi sungguhan, dan pull request. Dari Indonesia atau dari mana pun, silakan gabung.
 
 ---
 
-<div align="center">
-
-[Laporkan masalah](https://github.com/RezaAbangkuy/CraftLand-MCP/issues) · [Laporkan celah keamanan](SECURITY.md) · Lisensi MIT
-
-Dibuat sepenuh hati di Indonesia 🇮🇩
-
-</div>
+Lisensi MIT. [Laporkan masalah](https://github.com/RezaAbangkuy/CraftLand-MCP/issues) · [Laporkan celah keamanan](SECURITY.md)
