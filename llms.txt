@@ -1,0 +1,34 @@
+# CraftLand MCP
+
+> Transparent MCP proxy for Craftland Studio. Mirrors every craftland_studio tool, resource and prompt (104 tools at the time of writing) and adds proxy_batch, proxy_find_tools, a read cache and file tools. Node >= 20, MIT licence.
+
+## Spend fewer tokens
+
+- Do not load every tool schema. Call `proxy_find_tools` with no arguments to get the categories, then `{ "category": "eca" }` or `{ "query": "words" }` (optional `limit`, default 15).
+- Group calls with `proxy_batch`: `{ "calls": [{ "name": "tool", "arguments": {} }], "parallel": false, "stopOnError": true }`. Max 50 calls. Nested `proxy_` tools are rejected. Use `parallel` only for independent calls.
+- Static lookups are cached for 5 minutes (`entity-type-schemas-get`, `component-schema-get`, `eca-list-*`, `eca-get-*`, `scene-map-list`, ...). Any tool that looks like a write clears the cache, so repeat reads are cheap.
+- Edit a file with `proxy_write_asset` and `edits` (`[{ "old_str": "...", "new_str": "..." }]`, each `old_str` must match exactly once) instead of resending the whole `content`.
+- Use `proxy_sync_assets` with `dryRun: true` to see which files changed on disk before refreshing them.
+
+## Tools added by the proxy
+
+- `proxy_batch`, `proxy_find_tools`: always available.
+- `proxy_write_asset`, `proxy_restore_asset`, `proxy_sync_assets`: only when `CRAFTLAND_PROJECT_DIR` is set. They work only inside `<project>/Assets`; backups go to `<project>/.craftland-mcp/`.
+
+## Environment variables
+
+- `CRAFTLAND_MCP_URL`: URL of the Craftland MCP server (Streamable HTTP, then SSE).
+- `CRAFTLAND_MCP_COMMAND`, `CRAFTLAND_MCP_ARGS`: stdio alternative. The command wins if both are set.
+- `CRAFTLAND_MCP_HEADERS`: JSON object of extra HTTP headers (URL mode only).
+- `CRAFTLAND_PROJECT_DIR`: project folder that contains `Assets/`; turns on the file tools.
+- `CRAFTLAND_DENY`: comma-separated tool names to hide and block, for example `asset-delete`.
+- `CRAFTLAND_CACHE_TTL_MS`: default 300000; 0 turns the cache off.
+- `CRAFTLAND_TIMEOUT_MS`: default 600000.
+- `CRAFTLAND_LOG_DELAY_MS`: default 1000.
+
+## Docs
+
+- [README](https://github.com/RezaAbangkuy/CraftLand-MCP/blob/main/README.md)
+- [Configuration](https://github.com/RezaAbangkuy/CraftLand-MCP/blob/main/docs/configuration.md)
+- [Tool catalog](https://github.com/RezaAbangkuy/CraftLand-MCP/blob/main/docs/tools.md)
+- [Security policy](https://github.com/RezaAbangkuy/CraftLand-MCP/blob/main/SECURITY.md)
