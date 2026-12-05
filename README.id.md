@@ -21,6 +21,8 @@ Bolak-balik dikit, konteks irit, semua tool tetap ada. W banget buat agen AI kam
 
 CraftLand MCP duduk di tengah, antara agen AI kamu dan server MCP `craftland_studio`. Semua tool, resource, dan prompt-nya disalin apa adanya, lalu ditambah batching, pencarian tool, dan cache baca. Hasilnya agen nggak perlu bolak-balik terus dan konteksnya nggak cepat penuh.
 
+> **Proyek komunitas.** CraftLand MCP bukan produk resmi Garena, serta tidak berafiliasi dengan atau didukung oleh Garena.
+
 ```mermaid
 flowchart LR
     A["Agen AI<br/>Claude Code, Codex, Cursor..."] -- stdio --> P["CraftLand MCP<br/>proxy"]

@@ -19,6 +19,8 @@
 
 CraftLand MCP sits between your AI agent and the `craftland_studio` MCP server. It mirrors every tool, resource and prompt, and adds batching, tool search and a read cache so agents spend fewer round trips and less context.
 
+> **Community project.** CraftLand MCP is not an official Garena product and is not affiliated with or endorsed by Garena.
+
 ```mermaid
 flowchart LR
     A["AI agent<br/>Claude Code, Codex, Cursor..."] -- stdio --> P["CraftLand MCP<br/>proxy"]
