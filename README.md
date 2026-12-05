@@ -22,7 +22,7 @@ CraftLand MCP sits between your AI agent and the `craftland_studio` MCP server. 
 flowchart LR
     A["AI agent<br/>Claude Code, Codex, Cursor..."] -- stdio --> P["CraftLand MCP<br/>proxy"]
     P -- "URL or command" --> C["Craftland Studio<br/>MCP server"]
-    P -.-> X["batch · tool search<br/>read cache · file tools"]
+    P -.-> X["Batch<br/>Tool search<br/>Read cache<br/>File tools"]
 ```
 
 ## Why use it
