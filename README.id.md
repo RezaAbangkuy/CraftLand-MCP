@@ -11,7 +11,7 @@ Bolak-balik dikit, konteks irit, semua tool tetap ada. W banget buat agen AI kam
 [![Stars](https://img.shields.io/github/stars/RezaAbangkuy/CraftLand-MCP?color=FFB000)](https://github.com/RezaAbangkuy/CraftLand-MCP/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/RezaAbangkuy/CraftLand-MCP?color=FFB000)](https://github.com/RezaAbangkuy/CraftLand-MCP/commits/main)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![Dibuat di Pati, Indonesia](https://img.shields.io/badge/dibuat%20di-Pati%2C%20Indonesia-CE1126.svg)](#komunitas-indonesia-dari-pati)
+[![Dibuat di Indonesia](https://img.shields.io/badge/dibuat%20di-Indonesia-CE1126.svg)](#komunitas-indonesia)
 
 [English](README.md) | **Bahasa Indonesia** | [Bahasa Melayu](docs/translations/README.ms.md) | [简体中文](docs/translations/README.zh-CN.md) | [日本語](docs/translations/README.ja.md) | [العربية](docs/translations/README.ar.md) | [Español](docs/translations/README.es.md) | [Français](docs/translations/README.fr.md) | [Deutsch](docs/translations/README.de.md) | [Português (BR)](docs/translations/README.pt-BR.md) | [Русский](docs/translations/README.ru.md)
 
@@ -52,11 +52,12 @@ Ganti `PORT` dengan port server MCP Craftland kamu. Buat Windows, client lain, d
 - [Fitur](#fitur)
 - [Status](#status)
 - [Instalasi](#instalasi)
+- [Cek setup](#cek-setup)
 - [Tool](#tool)
 - [FAQ](#faq)
 - [Dokumentasi](#dokumentasi)
 - [Pengembangan](#pengembangan)
-- [Komunitas Indonesia dari Pati](#komunitas-indonesia-dari-pati)
+- [Komunitas Indonesia](#komunitas-indonesia)
 
 ## Fitur
 
@@ -156,6 +157,16 @@ Di Windows pakai path kayak `C:/Users/kamu/CraftLand-MCP/src/index.js`.
 
 Pas start, proxy nyetak `proxying N tools` ke stderr. Suruh agen kamu manggil `proxy_find_tools` tanpa argumen buat lihat daftar kategori.
 
+## Cek setup
+
+Jalanin `doctor` pakai environment variable yang sama kayak di config client. Yang dicek: versi Node, koneksi ke Craftland, deny list, dan folder project. Kalau ada yang salah, exit code-nya 1.
+
+```bash
+CRAFTLAND_MCP_URL=http://localhost:PORT/mcp npm run doctor
+```
+
+Di Windows PowerShell, isi dulu `$env:CRAFTLAND_MCP_URL="http://localhost:PORT/mcp"`, baru `npm run doctor`. Tanpa clone: `npx github:RezaAbangkuy/CraftLand-MCP doctor`.
+
 ## Tool
 
 Proxy nampilin semua tool Craftland plus tool miliknya sendiri.
@@ -229,6 +240,7 @@ npm test
 src/index.js     server proxy: koneksi upstream, penerusan request
 src/extras.js    fitur khusus proxy: cache baca, proxy_batch, proxy_find_tools
 src/files.js     tool file: proxy_write_asset, proxy_restore_asset, proxy_sync_assets
+src/doctor.js    pengecekan setup buat perintah doctor
 test/            server upstream tiruan dan tes end-to-end proxy
 docs/            konfigurasi dan katalog tool (Inggris dan Indonesia), terjemahan singkat
 assets/          banner logo (banner.svg) dan logo teks biasa versi lama (ascii-logo.txt)
@@ -237,15 +249,15 @@ llms.txt         referensi ringkas untuk agen AI
 
 Kontribusi sangat diterima, baca [CONTRIBUTING.md](CONTRIBUTING.md) dulu ya.
 
-## Komunitas Indonesia dari Pati
+## Komunitas Indonesia
 
 <div align="center">
 
-🇮🇩 **Dibangun di Pati, Jawa Tengah. Terbuka untuk kreator Craftland di mana pun.**
+🇮🇩 **Dibangun di Indonesia. Terbuka untuk kreator Craftland di mana pun.**
 
 </div>
 
-CraftLand MCP tumbuh dari Pati, dan kreator serta developer dari seluruh Indonesia (dan luar negeri) dipersilakan ikut membentuknya.
+CraftLand MCP tumbuh di Indonesia, dan kreator serta developer dari seluruh daerah (dan luar negeri) dipersilakan ikut membentuknya.
 
 | Mau apa | Mulai dari sini |
 |---|---|
@@ -260,6 +272,6 @@ CraftLand MCP tumbuh dari Pati, dan kreator serta developer dari seluruh Indones
 
 [Laporkan masalah](https://github.com/RezaAbangkuy/CraftLand-MCP/issues) · [Laporkan celah keamanan](SECURITY.md) · Lisensi MIT
 
-Dibuat sepenuh hati di Pati, Indonesia 🇮🇩
+Dibuat sepenuh hati di Indonesia 🇮🇩
 
 </div>
