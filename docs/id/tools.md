@@ -27,7 +27,7 @@ Argumen dan perilakunya dijelaskan di [Konfigurasi](configuration.md#tool-proxy)
 | `proxy_write_asset` | Edit aset teks di disk selagi editor tetap terbuka: simpan, backup, tulis, refresh, verifikasi, laporkan error editor. Menerima `content` atau `edits` yang cocok persis. |
 | `proxy_restore_asset` | Kembalikan file dari backup (default terbaru) lalu refresh. `list` menampilkan versinya. |
 | `proxy_sync_assets` | Refresh semua file di `Assets/` yang berubah di disk sejak sync terakhir, dalam satu call. |
-| `proxy_search_assets` | Cari teks di file dalam `Assets/` di disk dan kembalikan hasil `path:baris`. Hanya baca. |
+| `proxy_search_assets` | Cari file di `Assets/` di disk, di subfolder mana pun, lewat potongan path (`name`) atau ekstensi (`ext`), atau cari teks di dalamnya (`query`, hasilnya `path:baris`). Hanya baca. |
 
 Hanya ditampilkan kalau `CRAFTLAND_PROJECT_DIR` diisi. Argumen dan aturan keamanannya ada di [Konfigurasi](configuration.md#tool-file). Tool ini tidak bisa dibungkus di dalam `proxy_batch`.
 

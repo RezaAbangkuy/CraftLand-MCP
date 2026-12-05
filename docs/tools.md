@@ -27,7 +27,7 @@ Arguments and behavior are documented in [Configuration](configuration.md#proxy-
 | `proxy_write_asset` | Edit a text asset on disk while the editor stays open: save, back up, write, refresh, verify, report editor errors. Takes `content` or exact-match `edits`. |
 | `proxy_restore_asset` | Restore a file from its backup (latest by default) and refresh it. `list` shows the versions. |
 | `proxy_sync_assets` | Refresh every file under `Assets/` that changed on disk since the last sync, in one call. |
-| `proxy_search_assets` | Search the text of files under `Assets/` on disk and return `path:line` matches. Read-only. |
+| `proxy_search_assets` | Find files under `Assets/` on disk, in any subfolder, by part of the path (`name`) or extension (`ext`), or search the text inside them (`query`, returns `path:line` matches). Read-only. |
 
 Only listed when `CRAFTLAND_PROJECT_DIR` is set. Arguments and safety rules are in [Configuration](configuration.md#file-tools). These tools cannot be nested inside `proxy_batch`.
 
