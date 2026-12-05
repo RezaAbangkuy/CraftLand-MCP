@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="CraftLand MCP: proxy MCP transparan untuk Craftland Studio" width="720">
+<a href="https://github.com/RezaAbangkuy/CraftLand-MCP"><img src="assets/banner.svg" alt="CraftLand MCP: proxy MCP transparan untuk Craftland Studio" width="720"></a>
 
 [![CI](https://github.com/RezaAbangkuy/CraftLand-MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/RezaAbangkuy/CraftLand-MCP/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -11,7 +11,7 @@
 
 <br>
 
-<img src="assets/features.svg" alt="Mirror penuh, batch call, pencarian tool, edit file langsung, deny list, cache baca" width="860">
+<a href="https://github.com/RezaAbangkuy/CraftLand-MCP"><img src="assets/features.svg" alt="Mirror penuh, batch call, pencarian tool, edit file langsung, deny list, cache baca" width="860"></a>
 
 </div>
 
@@ -24,7 +24,7 @@ CraftLand MCP duduk di tengah, antara agen AI kamu dan server MCP `craftland_stu
 
 <div align="center">
 
-<img src="assets/flow.svg" alt="Agen AI ke proxy CraftLand MCP lewat stdio, lalu ke server MCP Craftland Studio lewat URL atau command" width="860">
+<a href="https://github.com/RezaAbangkuy/CraftLand-MCP"><img src="assets/flow.svg" alt="Agen AI ke proxy CraftLand MCP lewat stdio, lalu ke server MCP Craftland Studio lewat URL atau command" width="860"></a>
 
 </div>
 
@@ -34,7 +34,7 @@ Satu request `proxy_batch` jalanin tiga call, lalu `proxy_search_assets` nemuin 
 
 <div align="center">
 
-<img src="assets/demo.svg" alt="Ilustrasi: satu request proxy_batch jalanin tiga call, lalu proxy_search_assets nemuin satu baris" width="860">
+<a href="https://github.com/RezaAbangkuy/CraftLand-MCP"><img src="assets/demo.svg" alt="Ilustrasi: satu request proxy_batch jalanin tiga call, lalu proxy_search_assets nemuin satu baris" width="860"></a>
 
 </div>
 
@@ -42,7 +42,7 @@ Satu request `proxy_batch` jalanin tiga call, lalu `proxy_search_assets` nemuin 
 
 <div align="center">
 
-<img src="assets/compare.svg" alt="Jumlah round trip untuk 3, 10, 50, dan 100 call yang independen: langsung 3, 10, 50, 100; dengan CraftLand MCP 1, 1, 1, 2" width="860">
+<a href="https://github.com/RezaAbangkuy/CraftLand-MCP"><img src="assets/compare.svg" alt="Jumlah round trip untuk 3, 10, 50, dan 100 call yang independen: langsung 3, 10, 50, 100; dengan CraftLand MCP 1, 1, 1, 2" width="860"></a>
 
 </div>
 
