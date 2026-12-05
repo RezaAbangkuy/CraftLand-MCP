@@ -1,12 +1,59 @@
+<div align="center">
+
 # CraftLand MCP
 
-**English** | [Bahasa Indonesia](README.id.md)
+**A transparent MCP proxy for Craftland Studio.**
+Fewer round trips. Less context. Every tool still there.
 
+[![CI](https://github.com/RezaAbangkuy/CraftLand-MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/RezaAbangkuy/CraftLand-MCP/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-339933.svg)](package.json)
 [![MCP](https://img.shields.io/badge/protocol-MCP-6f42c1.svg)](https://modelcontextprotocol.io)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-A transparent MCP proxy for **Craftland Studio**. It sits between your AI agent and the `craftland_studio` MCP server, mirrors every tool, resource and prompt, and adds batching, tool search and a read cache so agents spend fewer round trips and less context.
+**English** | [Bahasa Indonesia](README.id.md)
+
+</div>
+
+---
+
+CraftLand MCP sits between your AI agent and the `craftland_studio` MCP server. It mirrors every tool, resource and prompt, and adds batching, tool search and a read cache so agents spend fewer round trips and less context.
+
+```mermaid
+flowchart LR
+    A["AI agent<br/>Claude Code, Codex, Cursor..."] -- stdio --> P["CraftLand MCP<br/>proxy"]
+    P -- "URL or command" --> C["Craftland Studio<br/>MCP server"]
+    P -.-> X["batch · tool search<br/>read cache · file tools"]
+```
+
+## Why use it
+
+| Without the proxy | With CraftLand MCP |
+|---|---|
+| One tool call per round trip | `proxy_batch` runs up to 50 calls in one request |
+| The agent loads all 104 tool schemas to find the right one | `proxy_find_tools` searches by keyword or category |
+| The same static lookups are repeated | A read cache answers them for five minutes |
+| Editing a script on disk means closing the editor | `proxy_write_asset` edits it while the editor stays open |
+| Destructive tools are always reachable | `CRAFTLAND_DENY` hides and blocks the ones you list |
+
+## Quick start
+
+```bash
+git clone https://github.com/RezaAbangkuy/CraftLand-MCP.git && cd CraftLand-MCP && npm install
+claude mcp add craftland -e CRAFTLAND_MCP_URL=http://localhost:PORT/mcp -- node "$(pwd)/src/index.js"
+```
+
+Replace `PORT` with the port of your Craftland MCP server. For Windows, other clients and the command-based setup, see [Setup](#setup).
+
+## Contents
+
+- [What it can do](#what-it-can-do)
+- [Status](#status)
+- [Setup](#setup)
+- [Tools](#tools)
+- [FAQ](#faq)
+- [Documentation](#documentation)
+- [Development](#development)
 
 ## What it can do
 
@@ -43,14 +90,14 @@ See [Configuration](docs/configuration.md) for every option.
 
 ## Status
 
-The proxy is covered by automated tests that run against a mock upstream server: tool and resource mirroring, call forwarding, the deny list, the cache, `proxy_batch` and `proxy_find_tools`. That includes the file tools. It has **not** yet been verified end to end against a live Craftland Studio install, because how the Craftland MCP server is exposed (URL or command) depends on your setup. If you hit a problem on a real install, please [open an issue](https://github.com/cazaalibdiq/CraftLand-MCP/issues).
+The proxy is covered by automated tests that run against a mock upstream server: tool and resource mirroring, call forwarding, the deny list, the cache, `proxy_batch` and `proxy_find_tools`. That includes the file tools. It has **not** yet been verified end to end against a live Craftland Studio install, because how the Craftland MCP server is exposed (URL or command) depends on your setup. If you hit a problem on a real install, please [open an issue](https://github.com/RezaAbangkuy/CraftLand-MCP/issues).
 
 ## Setup
 
 ### 1. Install
 
 ```bash
-git clone https://github.com/cazaalibdiq/CraftLand-MCP.git
+git clone https://github.com/RezaAbangkuy/CraftLand-MCP.git
 cd CraftLand-MCP
 npm install
 ```
@@ -141,12 +188,29 @@ Example `proxy_batch` call:
 }
 ```
 
+## FAQ
+
+**Does it replace the Craftland MCP server?**
+No. The proxy connects to it and re-exposes it, so Craftland Studio must still be running and reachable. Replace the original entry in your client config with the proxy so the tools do not appear twice.
+
+**Does it open a network port?**
+No. The proxy talks to your client over stdio only and opens no port of its own. See the [security policy](SECURITY.md).
+
+**What happens when Craftland adds or changes a tool?**
+Nothing to do. Tools are discovered at startup rather than hard-coded, and `list_changed` notifications are forwarded so clients refresh on their own.
+
+**Can I stop an agent from deleting assets?**
+Yes. Set `CRAFTLAND_DENY=asset-delete` (comma-separated for more tools). Blocked tools are hidden from the tool list and also fail inside `proxy_batch`.
+
+**Where do the logs go?**
+To stderr, prefixed with `[craftland-mcp]`, so they never mix with the MCP stream on stdout.
+
 ## Documentation
 
 | Topic | Guides |
 |---|---|
 | **Setup and usage** | [Configuration](docs/configuration.md) · [Tool catalog](docs/tools.md) |
-| **Project** | [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [Changelog](CHANGELOG.md) |
+| **Project** | [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) · [Changelog](CHANGELOG.md) |
 | **Bahasa Indonesia** | [README](README.id.md) · [Konfigurasi](docs/id/configuration.md) · [Daftar tool](docs/id/tools.md) |
 
 ## Development
@@ -164,6 +228,12 @@ test/            mock upstream server and end-to-end proxy tests
 docs/            configuration and tool catalog (English and Indonesian)
 ```
 
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+
 ---
 
-[Report issues](https://github.com/cazaalibdiq/CraftLand-MCP/issues) · [Report a security vulnerability](SECURITY.md) · MIT Licensed
+<div align="center">
+
+[Report issues](https://github.com/RezaAbangkuy/CraftLand-MCP/issues) · [Report a security vulnerability](SECURITY.md) · MIT Licensed
+
+</div>

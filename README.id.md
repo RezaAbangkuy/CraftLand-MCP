@@ -1,12 +1,59 @@
+<div align="center">
+
 # CraftLand MCP
 
-[English](README.md) | **Bahasa Indonesia**
+**Proxy MCP transparan untuk Craftland Studio.**
+Lebih sedikit bolak-balik. Lebih hemat konteks. Semua tool tetap ada.
 
+[![CI](https://github.com/RezaAbangkuy/CraftLand-MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/RezaAbangkuy/CraftLand-MCP/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-339933.svg)](package.json)
 [![MCP](https://img.shields.io/badge/protocol-MCP-6f42c1.svg)](https://modelcontextprotocol.io)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-Proxy MCP transparan untuk **Craftland Studio**. Proxy ini berada di antara agen AI kamu dan server MCP `craftland_studio`, menyalin semua tool, resource, dan prompt-nya, lalu menambah batching, pencarian tool, dan cache baca supaya agen butuh lebih sedikit bolak-balik dan lebih hemat konteks.
+[English](README.md) | **Bahasa Indonesia**
+
+</div>
+
+---
+
+CraftLand MCP berada di antara agen AI kamu dan server MCP `craftland_studio`. Proxy ini menyalin semua tool, resource, dan prompt-nya, lalu menambah batching, pencarian tool, dan cache baca supaya agen butuh lebih sedikit bolak-balik dan lebih hemat konteks.
+
+```mermaid
+flowchart LR
+    A["Agen AI<br/>Claude Code, Codex, Cursor..."] -- stdio --> P["CraftLand MCP<br/>proxy"]
+    P -- "URL atau command" --> C["Server MCP<br/>Craftland Studio"]
+    P -.-> X["batch · cari tool<br/>cache baca · tool file"]
+```
+
+## Kenapa pakai ini
+
+| Tanpa proxy | Dengan CraftLand MCP |
+|---|---|
+| Satu tool call per bolak-balik | `proxy_batch` menjalankan sampai 50 call dalam satu request |
+| Agen memuat 104 schema tool untuk menemukan yang tepat | `proxy_find_tools` mencari berdasarkan kata kunci atau kategori |
+| Lookup statis yang sama diulang-ulang | Cache baca menjawabnya selama lima menit |
+| Edit script di disk berarti menutup editor | `proxy_write_asset` mengeditnya selagi editor tetap terbuka |
+| Tool yang merusak selalu bisa dipakai | `CRAFTLAND_DENY` menyembunyikan dan memblokir yang kamu daftarkan |
+
+## Mulai cepat
+
+```bash
+git clone https://github.com/RezaAbangkuy/CraftLand-MCP.git && cd CraftLand-MCP && npm install
+claude mcp add craftland -e CRAFTLAND_MCP_URL=http://localhost:PORT/mcp -- node "$(pwd)/src/index.js"
+```
+
+Ganti `PORT` dengan port server MCP Craftland kamu. Untuk Windows, client lain, dan setup berbasis command, lihat [Instalasi](#instalasi).
+
+## Daftar isi
+
+- [Fitur](#fitur)
+- [Status](#status)
+- [Instalasi](#instalasi)
+- [Tool](#tool)
+- [FAQ](#faq)
+- [Dokumentasi](#dokumentasi)
+- [Pengembangan](#pengembangan)
 
 ## Fitur
 
@@ -43,14 +90,14 @@ Lihat [Konfigurasi](docs/id/configuration.md) untuk semua opsi.
 
 ## Status
 
-Proxy ini dicakup tes otomatis yang berjalan terhadap server upstream tiruan: mirror tool dan resource, penerusan call, deny list, cache, `proxy_batch`, dan `proxy_find_tools`. Itu termasuk tool file. Proxy ini **belum** diverifikasi end to end terhadap instalasi Craftland Studio sungguhan, karena cara server MCP Craftland diekspos (URL atau command) tergantung setup kamu. Kalau ada masalah di instalasi nyata, silakan [buka issue](https://github.com/cazaalibdiq/CraftLand-MCP/issues).
+Proxy ini dicakup tes otomatis yang berjalan terhadap server upstream tiruan: mirror tool dan resource, penerusan call, deny list, cache, `proxy_batch`, dan `proxy_find_tools`. Itu termasuk tool file. Proxy ini **belum** diverifikasi end to end terhadap instalasi Craftland Studio sungguhan, karena cara server MCP Craftland diekspos (URL atau command) tergantung setup kamu. Kalau ada masalah di instalasi nyata, silakan [buka issue](https://github.com/RezaAbangkuy/CraftLand-MCP/issues).
 
 ## Instalasi
 
 ### 1. Install
 
 ```bash
-git clone https://github.com/cazaalibdiq/CraftLand-MCP.git
+git clone https://github.com/RezaAbangkuy/CraftLand-MCP.git
 cd CraftLand-MCP
 npm install
 ```
@@ -141,12 +188,29 @@ Contoh panggilan `proxy_batch`:
 }
 ```
 
+## FAQ
+
+**Apakah ini menggantikan server MCP Craftland?**
+Tidak. Proxy terhubung ke server itu lalu menampilkannya kembali, jadi Craftland Studio tetap harus berjalan dan bisa dijangkau. Ganti entry asli di config client dengan proxy ini supaya tool tidak muncul dobel.
+
+**Apakah proxy membuka port jaringan?**
+Tidak. Proxy berkomunikasi dengan client lewat stdio saja dan tidak membuka port sendiri. Lihat [kebijakan keamanan](SECURITY.md).
+
+**Bagaimana kalau Craftland menambah atau mengubah tool?**
+Tidak perlu berbuat apa-apa. Tool ditemukan saat start, bukan ditulis manual, dan notifikasi `list_changed` diteruskan supaya client memperbarui sendiri.
+
+**Bisakah saya mencegah agen menghapus aset?**
+Bisa. Isi `CRAFTLAND_DENY=asset-delete` (pisahkan dengan koma untuk beberapa tool). Tool yang diblokir disembunyikan dari daftar tool dan juga gagal di dalam `proxy_batch`.
+
+**Ke mana log dikirim?**
+Ke stderr dengan awalan `[craftland-mcp]`, jadi tidak tercampur dengan stream MCP di stdout.
+
 ## Dokumentasi
 
 | Topik | Panduan |
 |---|---|
 | **Setup dan penggunaan** | [Konfigurasi](docs/id/configuration.md) · [Daftar tool](docs/id/tools.md) |
-| **Proyek** | [Kontribusi](CONTRIBUTING.md) · [Kebijakan keamanan](SECURITY.md) · [Changelog](CHANGELOG.md) |
+| **Proyek** | [Kontribusi](CONTRIBUTING.md) · [Kode Etik](CODE_OF_CONDUCT.md) · [Kebijakan keamanan](SECURITY.md) · [Changelog](CHANGELOG.md) |
 | **English** | [README](README.md) · [Configuration](docs/configuration.md) · [Tool catalog](docs/tools.md) |
 
 ## Pengembangan
@@ -164,6 +228,12 @@ test/            server upstream tiruan dan tes end-to-end proxy
 docs/            konfigurasi dan katalog tool (Inggris dan Indonesia)
 ```
 
+Kontribusi sangat diterima. Baca [CONTRIBUTING.md](CONTRIBUTING.md) dulu.
+
 ---
 
-[Laporkan masalah](https://github.com/cazaalibdiq/CraftLand-MCP/issues) · [Laporkan celah keamanan](SECURITY.md) · Lisensi MIT
+<div align="center">
+
+[Laporkan masalah](https://github.com/RezaAbangkuy/CraftLand-MCP/issues) · [Laporkan celah keamanan](SECURITY.md) · Lisensi MIT
+
+</div>

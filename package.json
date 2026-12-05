@@ -10,10 +10,10 @@
     "start": "node src/index.js",
     "test": "node test/proxy.test.js"
   },
-  "keywords": ["mcp", "model-context-protocol", "craftland", "craftland-studio", "proxy", "ai-agents"],
-  "repository": { "type": "git", "url": "git+https://github.com/cazaalibdiq/CraftLand-MCP.git" },
-  "bugs": { "url": "https://github.com/cazaalibdiq/CraftLand-MCP/issues" },
-  "homepage": "https://github.com/cazaalibdiq/CraftLand-MCP#readme",
+  "keywords": ["mcp", "model-context-protocol", "mcp-server", "mcp-proxy", "craftland", "craftland-studio", "proxy", "ai-agents", "claude-code", "codex", "game-development"],
+  "repository": { "type": "git", "url": "git+https://github.com/RezaAbangkuy/CraftLand-MCP.git" },
+  "bugs": { "url": "https://github.com/RezaAbangkuy/CraftLand-MCP/issues" },
+  "homepage": "https://github.com/RezaAbangkuy/CraftLand-MCP#readme",
   "engines": { "node": ">=20" },
   "license": "MIT",
   "dependencies": {

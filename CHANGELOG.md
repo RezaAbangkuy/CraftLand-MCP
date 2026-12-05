@@ -4,6 +4,18 @@ All notable changes are listed here. / Semua perubahan penting dicatat di sini.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- GitHub Actions CI (tests on Node 20 and 22, Ubuntu and Windows), Dependabot, pull request template, feature request template, issue template config, Code of Conduct, `.editorconfig` and `.gitattributes`. / CI GitHub Actions (tes di Node 20 dan 22, Ubuntu dan Windows), Dependabot, template pull request, template feature request, konfigurasi template issue, Kode Etik, `.editorconfig`, dan `.gitattributes`.
+
+### Fixed
+- The proxy now starts on Windows, in paths that contain spaces, and when launched through an npm bin symlink. The old entry-point check compared a `file://` URL with a raw path, so `main()` never ran in those cases. / Proxy sekarang berjalan di Windows, di path yang mengandung spasi, dan saat dijalankan lewat symlink bin npm. Pengecekan entry point lama membandingkan URL `file://` dengan path mentah, sehingga `main()` tidak pernah jalan.
+
+### Changed
+- README redesigned in both languages: header with badges, "why" table, architecture diagram, table of contents and FAQ. / README didesain ulang di kedua bahasa: header dengan badge, tabel "kenapa", diagram arsitektur, daftar isi, dan FAQ.
+- Repository links updated to the new GitHub username. / Link repository diperbarui ke username GitHub yang baru.
+
 ## [0.3.0]
 
 ### Added
