@@ -25,6 +25,40 @@ If both a command and a URL are set, the command wins. If neither is set, the pr
 | `CRAFTLAND_TIMEOUT_MS` | | `600000` | Per-call timeout in milliseconds. The timer resets when the server reports progress. |
 | `CRAFTLAND_CACHE_TTL_MS` | | `300000` | Lifetime of cached read results in milliseconds. `0` turns the cache off. |
 
+## File tools
+
+Setting `CRAFTLAND_PROJECT_DIR` turns on the file tools. Without it they are not listed at all.
+
+| Variable | Flag | Default | Description |
+|---|---|---|---|
+| `CRAFTLAND_PROJECT_DIR` | `--project` | none | Absolute path of the Craftland project folder, the one that contains `Assets/`. |
+| `CRAFTLAND_LOG_DELAY_MS` | | `1000` | How long `proxy_write_asset` waits after a refresh before it reads editor errors, so the compile step can report. |
+
+All file tools work only inside `<project>/Assets`. Backups and temporary files go to `<project>/.craftland-mcp/`; add that folder to `.gitignore`. At most 50 backup versions are kept. Only text files up to 5 MB are edited.
+
+### `proxy_write_asset`
+
+Edits a file on disk while the editor stays open. Steps: `asset-save` (so the editor's unsaved copy is not lost), read the file, back it up, write it, `asset-refresh`, then check the editor.
+
+| Argument | Type | Description |
+|---|---|---|
+| `path` | string | Project-relative path such as `Assets/ECA/WeaponPickup.fcg`. `asset://` prefix allowed. |
+| `content` | string | Whole new file content. Use this or `edits`, not both. |
+| `edits` | array | Items of `{ "old_str": string, "new_str": string }`. Each `old_str` must match exactly once, otherwise nothing is written. |
+| `create` | boolean | Allow creating a missing file (with `content`). Default `false`. |
+| `backup` | boolean | Back up the previous version. Default `true`. |
+| `check` | boolean | After the refresh, compare the editor's content with the new file and report new editor errors. Default `true`. |
+
+CRLF line endings and a UTF-8 BOM in an existing file are preserved. If the refresh fails, the file stays written on disk and the result says so.
+
+### `proxy_restore_asset`
+
+Restores a file from its backup and refreshes it. Arguments: `path`, optional `version` (default: latest), and `list` to only list the available versions. The current file is backed up first.
+
+### `proxy_sync_assets`
+
+Refreshes the files under `Assets/` that changed on disk since the last sync (`.meta` files and hidden folders are skipped). Arguments: `since` (minutes back as a number, or an ISO time; default is the previous sync, or proxy start) and `dryRun` to only list the files.
+
 ## Client setup
 
 Use absolute paths. Replace the existing `craftland_studio` entry so the tools do not appear twice.
@@ -87,7 +121,7 @@ Runs several tool calls in one request.
 | `parallel` | boolean | Run all calls at once. Only for independent calls. `stopOnError` is ignored. |
 | `stopOnError` | boolean | Sequential mode only. Default `true`. |
 
-Each call is reported as `[i/n] tool-name ok|ERROR` followed by that call's own content, so images and structured output are preserved. Calls to tools on the deny list fail individually. Nested `proxy_` tools are rejected.
+Each call is reported as `[i/n] tool-name ok|ERROR` followed by that call's own content, so images and structured output are preserved. Calls to tools on the deny list fail individually. Nested `proxy_` tools, including the file tools, are rejected.
 
 ### `proxy_find_tools`
 
@@ -106,5 +140,7 @@ With no arguments it returns the number of tools and the categories.
 - **`Set CRAFTLAND_MCP_URL ...`**: no connection mode is configured. Set a URL or a command.
 - **Tools appear twice**: the original `craftland_studio` entry is still registered next to the proxy.
 - **A call times out**: raise `CRAFTLAND_TIMEOUT_MS`.
+- **File tools are missing**: set `CRAFTLAND_PROJECT_DIR` to the folder that contains `Assets/`.
+- **`editor refresh failed`**: the file is already written on disk. Check that Craftland is running, then call `proxy_sync_assets`.
 - **Stale schema results**: set `CRAFTLAND_CACHE_TTL_MS=0` to rule the cache out.
 - **Logs**: the proxy writes to stderr. Check your client's MCP log for lines starting with `[craftland-mcp]`.

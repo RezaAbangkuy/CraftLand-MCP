@@ -2,7 +2,6 @@
 
 [English](README.md) | **Bahasa Indonesia**
 
-[![CI](https://github.com/cazaalibdiq/CraftLand-MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/cazaalibdiq/CraftLand-MCP/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-339933.svg)](package.json)
 [![MCP](https://img.shields.io/badge/protocol-MCP-6f42c1.svg)](https://modelcontextprotocol.io)
@@ -24,6 +23,16 @@ Proxy MCP transparan untuk **Craftland Studio**. Proxy ini berada di antara agen
 - `proxy_find_tools` mencari katalog berdasarkan kata kunci atau kategori dan mengembalikan nama, deskripsi singkat, dan argumen wajib, jadi agen tidak perlu memuat 104 schema sekaligus.
 - Cache baca menyimpan lookup statis (`entity-type-schemas-get`, `component-schema-get`, semua `eca-list-*` / `eca-get-*`, `scene-map-list`, dan sejenisnya) selama lima menit. Tool yang tampak seperti operasi tulis langsung mengosongkan cache.
 
+### Edit file tanpa menutup Craftland
+
+Isi `CRAFTLAND_PROJECT_DIR` dengan folder project kamu (yang berisi `Assets/`) dan proxy menambah tiga tool file:
+
+- `proxy_write_asset` mengedit aset teks seperti script ECA `.fcg` langsung di disk selagi editor tetap terbuka. Tool ini menyimpan salinan editor dulu, menulis file (versi sebelumnya di-backup), me-refresh aset di editor, lalu melaporkan apakah editor sudah melihat isi baru dan ada error editor baru atau tidak. Line ending yang sudah ada dipertahankan.
+- `proxy_restore_asset` mengembalikan versi dari backup.
+- `proxy_sync_assets` me-refresh sekaligus semua file di `Assets/` yang diubah pihak lain di disk (git pull, editor eksternal).
+
+Penulisan dibatasi di `Assets/`. Backup disimpan di `.craftland-mcp/` dalam folder project; tambahkan ke `.gitignore`.
+
 ### Tetap terkontrol
 
 - `CRAFTLAND_DENY` menyembunyikan dan memblokir tool yang kamu daftarkan, misalnya `asset-delete`. Tool yang diblokir juga gagal di dalam `proxy_batch`.
@@ -34,7 +43,7 @@ Lihat [Konfigurasi](docs/id/configuration.md) untuk semua opsi.
 
 ## Status
 
-Proxy ini dicakup tes otomatis yang berjalan terhadap server upstream tiruan: mirror tool dan resource, penerusan call, deny list, cache, `proxy_batch`, dan `proxy_find_tools`. Proxy ini **belum** diverifikasi end to end terhadap instalasi Craftland Studio sungguhan, karena cara server MCP Craftland diekspos (URL atau command) tergantung setup kamu. Kalau ada masalah di instalasi nyata, silakan [buka issue](https://github.com/cazaalibdiq/CraftLand-MCP/issues).
+Proxy ini dicakup tes otomatis yang berjalan terhadap server upstream tiruan: mirror tool dan resource, penerusan call, deny list, cache, `proxy_batch`, dan `proxy_find_tools`. Itu termasuk tool file. Proxy ini **belum** diverifikasi end to end terhadap instalasi Craftland Studio sungguhan, karena cara server MCP Craftland diekspos (URL atau command) tergantung setup kamu. Kalau ada masalah di instalasi nyata, silakan [buka issue](https://github.com/cazaalibdiq/CraftLand-MCP/issues).
 
 ## Instalasi
 
@@ -56,6 +65,7 @@ Buka config MCP client kamu dan lihat entry `craftland_studio` yang sudah ada. I
 |---|---|
 | URL, misalnya `http://localhost:PORT/mcp` | `CRAFTLAND_MCP_URL` |
 | command dan args | `CRAFTLAND_MCP_COMMAND` dan `CRAFTLAND_MCP_ARGS` |
+| opsional: folder project kamu (berisi `Assets/`) | `CRAFTLAND_PROJECT_DIR` |
 
 ### 3. Daftarkan proxy
 
@@ -98,7 +108,7 @@ Saat start, proxy mencetak `proxying N tools` ke stderr. Minta agen memanggil `p
 
 ## Tool
 
-Proxy menampilkan semua tool Craftland ditambah dua tool miliknya sendiri.
+Proxy menampilkan semua tool Craftland ditambah tool miliknya sendiri.
 
 | Kategori | Jumlah tool |
 |---|---|
@@ -115,6 +125,7 @@ Proxy menampilkan semua tool Craftland ditambah dua tool miliknya sendiri.
 | Game dan editor | 8 |
 | **Di-mirror dari Craftland** | **104** |
 | Tool proxy: `proxy_batch`, `proxy_find_tools` | 2 |
+| Tool file, hanya dengan `CRAFTLAND_PROJECT_DIR`: `proxy_write_asset`, `proxy_restore_asset`, `proxy_sync_assets` | 3 |
 
 Daftar lengkap beserta deskripsinya ada di [docs/id/tools.md](docs/id/tools.md).
 
@@ -148,6 +159,7 @@ npm test
 ```
 src/index.js     server proxy: koneksi upstream, penerusan request
 src/extras.js    fitur khusus proxy: cache baca, proxy_batch, proxy_find_tools
+src/files.js     tool file: proxy_write_asset, proxy_restore_asset, proxy_sync_assets
 test/            server upstream tiruan dan tes end-to-end proxy
 docs/            konfigurasi dan katalog tool (Inggris dan Indonesia)
 ```
