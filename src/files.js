@@ -63,6 +63,21 @@ export const FILE_TOOLS = [
       properties: { since: { type: ["number", "string"] }, dryRun: { type: "boolean" } },
     },
   },
+  {
+    name: "proxy_search_assets",
+    description:
+      "Search the text of files under Assets/ ON DISK and return path:line matches, to find where a variable, event or asset reference is used. " +
+      "Case-insensitive plain text. Binary, .meta and files over 5 MB are skipped. Read-only. Needs CRAFTLAND_PROJECT_DIR.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Text to look for" },
+        ext: { type: "string", description: "Only files with this extension, e.g. fcg" },
+        limit: { type: "number", description: "Max matching lines to return. Default 50" },
+      },
+      required: ["query"],
+    },
+  },
 ];
 
 export const isFileTool = (name) => FILE_TOOLS.some((t) => t.name === name);
@@ -126,7 +141,7 @@ function computeNext(original, args) {
   if (hasContent) {
     let c = args.content;
     if (original !== null) {
-      if (original.startsWith("\uFEFF") && !c.startsWith("\uFEFF")) c = "\uFEFF" + c;
+      if (original.startsWith("﻿") && !c.startsWith("﻿")) c = "﻿" + c;
       if (original.includes("\r\n") && !c.includes("\r\n")) c = toCRLF(c);
     }
     return c;
@@ -195,7 +210,7 @@ async function writeAsset(args, ctx) {
   lines.push(refreshed.ok ? "editor refreshed" : `WRITTEN TO DISK BUT editor refresh failed: ${firstLine(refreshed.text)}`);
 
   if (args.check !== false && refreshed.ok) {
-    const norm = (s) => toLF(s).replace(/^\uFEFF/, "").trimEnd();
+    const norm = (s) => toLF(s).replace(/^﻿/, "").trimEnd();
     const seen = await up(ctx.callTool, "read-raw-asset", { assetId: `asset://${rel}` });
     lines.push(!seen.ok ? "editor content: not checked" : norm(seen.text) === norm(next) ? "editor content: matches" : "editor content: not confirmed (editor returned different text)");
     await sleep(ctx.logDelayMs ?? 1000); // let the editor's compile step report
@@ -258,10 +273,41 @@ async function syncAssets(args, ctx) {
   return text(`${changed.length} file(s) refreshed:\n${changed.slice(0, 30).join("\n")}${changed.length > 30 ? "\n..." : ""}${failed ? `\nrefresh failed for ${failed} chunk(s): ${msgs.join("; ")}` : ""}`, failed > 0);
 }
 
+async function searchAssets(args, ctx) {
+  const q = typeof args.query === "string" ? args.query.toLowerCase() : "";
+  if (!q) return text("query is required", true);
+  const root = path.resolve(ctx.projectDir);
+  const assets = path.join(root, "Assets");
+  await assertInside(root, assets);
+  const ext = args.ext ? "." + String(args.ext).replace(/^\./, "").toLowerCase() : "";
+  const limit = args.limit > 0 ? Math.min(args.limit, 500) : 50;
+
+  const hits = [];
+  let total = 0;
+  for await (const abs of walk(assets)) {
+    if (ext && !abs.toLowerCase().endsWith(ext)) continue;
+    const size = (await fs.stat(abs).catch(() => null))?.size;
+    if (size === undefined || size > MAX_BYTES) continue;
+    const buf = await fs.readFile(abs).catch(() => null);
+    if (!buf || buf.includes(0)) continue;
+    const rel = path.relative(root, abs).split(path.sep).join("/");
+    toLF(buf.toString("utf8")).split("\n").forEach((line, i) => {
+      const at = line.toLowerCase().indexOf(q);
+      if (at < 0) return;
+      total++;
+      // show the text around the match: asset files can have very long lines
+      if (hits.length < limit) hits.push(`${rel}:${i + 1}: ${line.slice(Math.max(0, at - 60), at + q.length + 100).trim()}`);
+    });
+  }
+  if (!total) return text("no matches");
+  return text(`${total} match(es)${total > hits.length ? `, showing ${hits.length}` : ""}:\n${hits.join("\n")}`);
+}
+
 export async function handleFile(name, args, ctx) {
   try {
     if (name === "proxy_write_asset") return await writeAsset(args ?? {}, ctx);
     if (name === "proxy_restore_asset") return await restoreAsset(args ?? {}, ctx);
+    if (name === "proxy_search_assets") return await searchAssets(args ?? {}, ctx);
     return await syncAssets(args ?? {}, ctx);
   } catch (err) {
     return text(err.message, true);
