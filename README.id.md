@@ -11,7 +11,7 @@ Lebih sedikit bolak-balik. Lebih hemat konteks. Semua tool tetap ada.
 [![MCP](https://img.shields.io/badge/protocol-MCP-6f42c1.svg)](https://modelcontextprotocol.io)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-[English](README.md) | **Bahasa Indonesia**
+[English](README.md) | **Bahasa Indonesia** | [Bahasa Melayu](docs/translations/README.ms.md) | [简体中文](docs/translations/README.zh-CN.md) | [日本語](docs/translations/README.ja.md) | [العربية](docs/translations/README.ar.md) | [Español](docs/translations/README.es.md) | [Français](docs/translations/README.fr.md) | [Deutsch](docs/translations/README.de.md) | [Português (BR)](docs/translations/README.pt-BR.md) | [Русский](docs/translations/README.ru.md)
 
 </div>
 
@@ -211,7 +211,9 @@ Ke stderr dengan awalan `[craftland-mcp]`, jadi tidak tercampur dengan stream MC
 |---|---|
 | **Setup dan penggunaan** | [Konfigurasi](docs/id/configuration.md) · [Daftar tool](docs/id/tools.md) |
 | **Proyek** | [Kontribusi](CONTRIBUTING.md) · [Kode Etik](CODE_OF_CONDUCT.md) · [Kebijakan keamanan](SECURITY.md) · [Changelog](CHANGELOG.md) |
+| **Untuk agen AI** | [llms.txt](llms.txt): referensi ringkas yang menghemat token |
 | **English** | [README](README.md) · [Configuration](docs/configuration.md) · [Tool catalog](docs/tools.md) |
+| **Bahasa lain** | README singkat di [docs/translations](docs/translations): Melayu, 简体中文, 日本語, العربية, Español, Français, Deutsch, Português (BR), Русский |
 
 ## Pengembangan
 
@@ -225,7 +227,8 @@ src/index.js     server proxy: koneksi upstream, penerusan request
 src/extras.js    fitur khusus proxy: cache baca, proxy_batch, proxy_find_tools
 src/files.js     tool file: proxy_write_asset, proxy_restore_asset, proxy_sync_assets
 test/            server upstream tiruan dan tes end-to-end proxy
-docs/            konfigurasi dan katalog tool (Inggris dan Indonesia)
+docs/            konfigurasi dan katalog tool (Inggris dan Indonesia), terjemahan singkat
+llms.txt         referensi ringkas untuk agen AI
 ```
 
 Kontribusi sangat diterima. Baca [CONTRIBUTING.md](CONTRIBUTING.md) dulu.

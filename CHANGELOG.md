@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 - GitHub Actions CI (tests on Node 20 and 22, Ubuntu and Windows), Dependabot, pull request template, feature request template, issue template config, Code of Conduct, `.editorconfig` and `.gitattributes`. / CI GitHub Actions (tes di Node 20 dan 22, Ubuntu dan Windows), Dependabot, template pull request, template feature request, konfigurasi template issue, Kode Etik, `.editorconfig`, dan `.gitattributes`.
+- Short README translations in `docs/translations`: Malay, Simplified Chinese, Japanese, Arabic, Spanish, French, German, Brazilian Portuguese and Russian. / README singkat dalam sembilan bahasa di `docs/translations`.
+- `llms.txt`: a compact reference for AI agents (how to spend fewer tokens, tools, environment variables). / `llms.txt`: referensi ringkas untuk agen AI (cara hemat token, daftar tool, variabel lingkungan).
 
 ### Fixed
 - The proxy now starts on Windows, in paths that contain spaces, and when launched through an npm bin symlink. The old entry-point check compared a `file://` URL with a raw path, so `main()` never ran in those cases. / Proxy sekarang berjalan di Windows, di path yang mengandung spasi, dan saat dijalankan lewat symlink bin npm. Pengecekan entry point lama membandingkan URL `file://` dengan path mentah, sehingga `main()` tidak pernah jalan.
@@ -15,6 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Changed
 - README redesigned in both languages: header with badges, "why" table, architecture diagram, table of contents and FAQ. / README didesain ulang di kedua bahasa: header dengan badge, tabel "kenapa", diagram arsitektur, daftar isi, dan FAQ.
 - Repository links updated to the new GitHub username. / Link repository diperbarui ke username GitHub yang baru.
+- README language bar now lists all eleven languages and links to `llms.txt`. / Bilah bahasa di README kini memuat sebelas bahasa dan menautkan `llms.txt`.
 
 ## [0.3.0]
 

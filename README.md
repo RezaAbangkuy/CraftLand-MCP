@@ -11,7 +11,7 @@ Fewer round trips. Less context. Every tool still there.
 [![MCP](https://img.shields.io/badge/protocol-MCP-6f42c1.svg)](https://modelcontextprotocol.io)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-**English** | [Bahasa Indonesia](README.id.md)
+**English** | [Bahasa Indonesia](README.id.md) | [Bahasa Melayu](docs/translations/README.ms.md) | [简体中文](docs/translations/README.zh-CN.md) | [日本語](docs/translations/README.ja.md) | [العربية](docs/translations/README.ar.md) | [Español](docs/translations/README.es.md) | [Français](docs/translations/README.fr.md) | [Deutsch](docs/translations/README.de.md) | [Português (BR)](docs/translations/README.pt-BR.md) | [Русский](docs/translations/README.ru.md)
 
 </div>
 
@@ -211,7 +211,9 @@ To stderr, prefixed with `[craftland-mcp]`, so they never mix with the MCP strea
 |---|---|
 | **Setup and usage** | [Configuration](docs/configuration.md) · [Tool catalog](docs/tools.md) |
 | **Project** | [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) · [Changelog](CHANGELOG.md) |
+| **For AI agents** | [llms.txt](llms.txt): a compact reference that saves tokens |
 | **Bahasa Indonesia** | [README](README.id.md) · [Konfigurasi](docs/id/configuration.md) · [Daftar tool](docs/id/tools.md) |
+| **Other languages** | Short READMEs in [docs/translations](docs/translations): Melayu, 简体中文, 日本語, العربية, Español, Français, Deutsch, Português (BR), Русский |
 
 ## Development
 
@@ -225,7 +227,8 @@ src/index.js     proxy server: upstream connection, request forwarding
 src/extras.js    proxy-only features: read cache, proxy_batch, proxy_find_tools
 src/files.js     file tools: proxy_write_asset, proxy_restore_asset, proxy_sync_assets
 test/            mock upstream server and end-to-end proxy tests
-docs/            configuration and tool catalog (English and Indonesian)
+docs/            configuration and tool catalog (English and Indonesian), short translations
+llms.txt         compact reference for AI agents
 ```
 
 Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
