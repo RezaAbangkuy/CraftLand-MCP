@@ -24,7 +24,7 @@ CraftLand MCP duduk di tengah, antara agen AI kamu dan server MCP `craftland_stu
 flowchart LR
     A["Agen AI<br/>Claude Code, Codex, Cursor..."] -- stdio --> P["CraftLand MCP<br/>proxy"]
     P -- "URL atau command" --> C["Server MCP<br/>Craftland Studio"]
-    P -.-> X["batch · cari tool<br/>cache baca · tool file"]
+    P -.-> X["Batch<br/>Cari tool<br/>Cache baca<br/>Tool file"]
 ```
 
 ## Kenapa harus ini?
@@ -229,7 +229,7 @@ src/extras.js    fitur khusus proxy: cache baca, proxy_batch, proxy_find_tools
 src/files.js     tool file: proxy_write_asset, proxy_restore_asset, proxy_sync_assets
 test/            server upstream tiruan dan tes end-to-end proxy
 docs/            konfigurasi dan katalog tool (Inggris dan Indonesia), terjemahan singkat
-assets/          banner ASCII art (banner.svg) dan versi teks biasa (ascii-logo.txt)
+assets/          banner logo (banner.svg) dan logo teks biasa versi lama (ascii-logo.txt)
 llms.txt         referensi ringkas untuk agen AI
 ```
 
