@@ -24,6 +24,8 @@ Kalau command dan URL sama-sama diisi, command yang dipakai. Kalau keduanya koso
 | `CRAFTLAND_DENY` | `--deny` | kosong | Nama tool dipisah koma yang disembunyikan dan diblokir, misalnya `asset-delete,fc-asset-registration-remove`. |
 | `CRAFTLAND_TIMEOUT_MS` | | `600000` | Timeout per call dalam milidetik. Timer di-reset saat server melaporkan progress. |
 | `CRAFTLAND_CACHE_TTL_MS` | | `300000` | Umur hasil baca yang di-cache dalam milidetik. `0` mematikan cache. |
+| `CRAFTLAND_CONNECT_WAIT_MS` | | `8000` | Lama proxy menunggu Craftland saat start. Setelah itu proxy tetap jalan (yang tampil cuma tool `proxy_*`) dan terus mencoba nyambung di latar belakang; daftar tool lengkap muncul begitu Craftland menjawab. `0` berarti nunggu dan langsung gagal kalau tidak nyambung. |
+| `CRAFTLAND_HEARTBEAT_MS` | | `15000` | Selama sebuah call jalan, proxy kirim ping progress ke client sebesar interval ini, supaya client yang me-reset timeout saat ada progress tetap menunggu. `0` mematikannya. |
 | `CRAFTLAND_CREDIT` | | `on` | Isi `off` (atau `0`, `false`, `no`, `hide`) untuk menyembunyikan kredit pembuat yang tampil saat proxy jalan. Lihat [Kredit pembuat](#kredit-pembuat). |
 
 ### Kredit pembuat
@@ -68,7 +70,13 @@ Me-refresh file di `Assets/` yang berubah di disk sejak sync terakhir (file `.me
 
 ### `proxy_search_assets`
 
-Mencari teks di file dalam `Assets/` di disk dan mengembalikan hasil `path:baris`, untuk menemukan di mana variabel, event, atau referensi aset dipakai. Teks biasa tanpa membedakan huruf besar kecil; file biner, file `.meta`, dan file di atas 5 MB dilewati. Hanya baca. Argumen: `query` (wajib), `ext` untuk membatasi ke satu ekstensi seperti `fcg`, dan `limit` (default `50` baris yang cocok).
+Mencari file dan teks di `Assets/` di disk, di semua subfolder, buat nemuin script, UI, atau aset yang kamu sudah lupa ada di folder mana. Hanya baca. Isi minimal salah satu:
+
+- `name`: sebagian path atau nama file, tanpa membedakan huruf besar kecil (misalnya `menu` atau `UI/Shop`).
+- `ext`: hanya file dengan ekstensi ini, misalnya `fcg`.
+- `query`: teks yang dicari di dalam file; hasilnya `path:baris`.
+
+Kalau cuma `name` dan/atau `ext`, hasilnya daftar file yang cocok. `limit` membatasi jumlah baris atau file (default `50`). Pencarian teks pakai teks biasa tanpa membedakan huruf besar kecil; file biner, file `.meta`, dan file di atas 5 MB dilewati. Daftar file tidak pernah memuat file `.meta`.
 
 ## Setup client
 
@@ -173,6 +181,8 @@ Alur yang biasa: mainkan map, `proxy_diagnose`, perbaiki file dengan `proxy_writ
 - **`Set CRAFTLAND_MCP_URL ...`**: mode koneksi belum diatur. Isi URL atau command.
 - **Tool muncul dobel**: entry `craftland_studio` yang asli masih terdaftar di samping proxy.
 - **Call kena timeout**: naikkan `CRAFTLAND_TIMEOUT_MS`.
+- **Craftland ketutup atau crash**: proxy nyambung ulang sendiri di call berikutnya. Call baca diulang sekali setelah nyambung ulang; call tulis tidak diulang karena mungkin sudah terlanjur diterapkan, jadi cek project lalu panggil lagi.
+- **`Craftland Studio is not connected yet`**: Craftland belum jalan waktu proxy start. Jalankan Craftland; proxy terus mencoba dan tool muncul sendiri. Instruksi server baru ikut setelah proxy di-restart.
 - **Tool file tidak muncul**: isi `CRAFTLAND_PROJECT_DIR` dengan folder yang berisi `Assets/`.
 - **`editor refresh failed`**: file sudah tertulis di disk. Pastikan Craftland berjalan, lalu panggil `proxy_sync_assets`.
 - **`proxy_diagnose` tidak menemukan apa-apa**: console hanya berisi kode yang sudah pernah jalan. Mainkan map, lalu panggil lagi, atau isi `since: "all"` untuk membaca entri lama.

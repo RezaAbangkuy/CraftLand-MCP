@@ -24,6 +24,8 @@ If both a command and a URL are set, the command wins. If neither is set, the pr
 | `CRAFTLAND_DENY` | `--deny` | none | Comma-separated tool names to hide and block, for example `asset-delete,fc-asset-registration-remove`. |
 | `CRAFTLAND_TIMEOUT_MS` | | `600000` | Per-call timeout in milliseconds. The timer resets when the server reports progress. |
 | `CRAFTLAND_CACHE_TTL_MS` | | `300000` | Lifetime of cached read results in milliseconds. `0` turns the cache off. |
+| `CRAFTLAND_CONNECT_WAIT_MS` | | `8000` | How long the proxy waits for Craftland at start. After that it starts serving anyway (only the `proxy_*` tools are listed) and keeps retrying in the background; the full tool list appears as soon as Craftland answers. `0` waits and fails fast. |
+| `CRAFTLAND_HEARTBEAT_MS` | | `15000` | While a call runs, the proxy sends a progress ping to the client this often, so clients that reset their timeout on progress keep waiting. `0` turns it off. |
 | `CRAFTLAND_CREDIT` | | `on` | Set to `off` (also `0`, `false`, `no` or `hide`) to hide the creator credit shown at runtime. See [Creator credit](#creator-credit). |
 
 ### Creator credit
@@ -68,7 +70,13 @@ Refreshes the files under `Assets/` that changed on disk since the last sync (`.
 
 ### `proxy_search_assets`
 
-Searches the text of files under `Assets/` on disk and returns `path:line` matches, to find where a variable, event or asset reference is used. Case-insensitive plain text; binary files, `.meta` files and files over 5 MB are skipped. Read-only. Arguments: `query` (required), `ext` to limit to one extension such as `fcg`, and `limit` (default `50` matching lines).
+Finds files and text under `Assets/` on disk, in every subfolder, so you can locate a script, UI or asset when you no longer know which folder it is in. Read-only. Give at least one of:
+
+- `name`: part of the file path or name, case-insensitive (for example `menu` or `UI/Shop`).
+- `ext`: only files with this extension, for example `fcg`.
+- `query`: text to look for inside the files; returns `path:line` matches.
+
+With only `name` and/or `ext` it lists the matching files. `limit` caps the lines or files returned (default `50`). Text search is case-insensitive plain text; binary files, `.meta` files and files over 5 MB are skipped. The file list never includes `.meta` files.
 
 ## Client setup
 
@@ -173,6 +181,8 @@ A typical loop: play the map, `proxy_diagnose`, fix the file with `proxy_write_a
 - **`Set CRAFTLAND_MCP_URL ...`**: no connection mode is configured. Set a URL or a command.
 - **Tools appear twice**: the original `craftland_studio` entry is still registered next to the proxy.
 - **A call times out**: raise `CRAFTLAND_TIMEOUT_MS`.
+- **Craftland was closed or crashed**: the proxy reconnects by itself on the next call. A read is repeated once after reconnecting; a write is not repeated, because it may already have been applied, so check the project and call it again.
+- **`Craftland Studio is not connected yet`**: Craftland was not running when the proxy started. Start it; the proxy keeps retrying and the tools appear by themselves. Its server instructions are only passed on after a restart of the proxy.
 - **File tools are missing**: set `CRAFTLAND_PROJECT_DIR` to the folder that contains `Assets/`.
 - **`editor refresh failed`**: the file is already written on disk. Check that Craftland is running, then call `proxy_sync_assets`.
 - **`proxy_diagnose` finds nothing**: the console only holds code that has already run. Play the map, then call it again, or pass `since: "all"` to read older entries.
