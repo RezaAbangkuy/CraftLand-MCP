@@ -11,7 +11,16 @@
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Made in Indonesia](https://img.shields.io/badge/made%20in-Indonesia-CE1126.svg)](#indonesian-community)
 
+[![Quick start](https://img.shields.io/badge/Quick_start-FFB000?style=for-the-badge)](#quick-start)
+[![Setup](https://img.shields.io/badge/Setup-38BDF8?style=for-the-badge)](#setup)
+[![Tools](https://img.shields.io/badge/Tools-A78BFA?style=for-the-badge)](#tools)
+[![FAQ](https://img.shields.io/badge/FAQ-34D399?style=for-the-badge)](#faq)
+
 **English** | [Bahasa Indonesia](README.id.md) | [Bahasa Melayu](docs/translations/README.ms.md) | [简体中文](docs/translations/README.zh-CN.md) | [日本語](docs/translations/README.ja.md) | [العربية](docs/translations/README.ar.md) | [Español](docs/translations/README.es.md) | [Français](docs/translations/README.fr.md) | [Deutsch](docs/translations/README.de.md) | [Português (BR)](docs/translations/README.pt-BR.md) | [Русский](docs/translations/README.ru.md)
+
+<br>
+
+<img src="assets/features.svg" alt="Full mirror, batch calls, tool search, live file edit, deny list, read cache" width="860">
 
 </div>
 
@@ -19,6 +28,7 @@
 
 CraftLand MCP sits between your AI agent and the `craftland_studio` MCP server. It mirrors every tool, resource and prompt, and adds batching, tool search and a read cache so agents spend fewer round trips and less context.
 
+> [!NOTE]
 > **Community project.** CraftLand MCP is not an official Garena product and is not affiliated with or endorsed by Garena.
 
 ```mermaid
@@ -26,6 +36,14 @@ flowchart LR
     A["AI agent<br/>Claude Code, Codex, Cursor..."] -- stdio --> P["CraftLand MCP<br/>proxy"]
     P -- "URL or command" --> C["Craftland Studio<br/>MCP server"]
     P -.-> X["Batch<br/>Tool search<br/>Read cache<br/>File tools"]
+    classDef agent fill:#38BDF8,stroke:#38BDF8,color:#0D1117
+    classDef proxy fill:#FFB000,stroke:#FFB000,color:#0D1117
+    classDef studio fill:#34D399,stroke:#34D399,color:#0D1117
+    classDef extra fill:#A78BFA,stroke:#A78BFA,color:#0D1117
+    class A agent
+    class P proxy
+    class C studio
+    class X extra
 ```
 
 ## Why use it
@@ -46,10 +64,6 @@ claude mcp add craftland -e CRAFTLAND_MCP_URL=http://localhost:PORT/mcp -- node 
 ```
 
 Replace `PORT` with the port of your Craftland MCP server. For Windows, other clients and the command-based setup, see [Setup](#setup).
-
-## Contents
-
-[What it can do](#what-it-can-do) · [Status](#status) · [Setup](#setup) · [Check your setup](#check-your-setup) · [Tools](#tools) · [FAQ](#faq) · [Documentation](#documentation) · [Development](#development) · [Indonesian community](#indonesian-community) · [Contributors](#contributors) · [Star history](#star-history)
 
 ## What it can do
 
@@ -81,7 +95,8 @@ Set `CRAFTLAND_PROJECT_DIR` to your project folder (the one that contains `Asset
 | `proxy_sync_assets` | Refreshes every file under `Assets/` that something else changed, such as `git pull` |
 | `proxy_search_assets` | Finds text in files under `Assets/` and returns file and line |
 
-Writes are confined to `Assets/`. Backups go to `.craftland-mcp/` in the project folder; add it to your `.gitignore`.
+> [!TIP]
+> Writes are confined to `Assets/`. Backups go to `.craftland-mcp/` in the project folder; add it to your `.gitignore`.
 
 ### Stay in control
 
@@ -95,9 +110,10 @@ See [Configuration](docs/configuration.md) for every option.
 
 ## Status
 
-The proxy is covered by automated tests that run against a mock upstream server: tool and resource mirroring, call forwarding, the deny list, the cache, `proxy_batch`, `proxy_find_tools` and the file tools (`proxy_search_assets` does not have a test in the suite yet).
-
-It has **not** yet been verified end to end against a live Craftland Studio install, because how the Craftland MCP server is exposed (URL or command) depends on your setup. If you hit a problem on a real install, please [open an issue](https://github.com/RezaAbangkuy/CraftLand-MCP/issues).
+> [!IMPORTANT]
+> The proxy is covered by automated tests that run against a mock upstream server: tool and resource mirroring, call forwarding, the deny list, the cache, `proxy_batch`, `proxy_find_tools` and the file tools (`proxy_search_assets` does not have a test in the suite yet).
+>
+> It has **not** yet been verified end to end against a live Craftland Studio install, because how the Craftland MCP server is exposed (URL or command) depends on your setup. If you hit a problem on a real install, please [open an issue](https://github.com/RezaAbangkuy/CraftLand-MCP/issues).
 
 ## Setup
 
@@ -123,15 +139,19 @@ Open your MCP client's config and look at the existing `craftland_studio` entry.
 
 ### 3. Register the proxy
 
-Replace the original `craftland_studio` entry with the proxy so the tools do not appear twice.
+Replace the original `craftland_studio` entry with the proxy so the tools do not appear twice. Click your client to open its config.
 
-**Claude Code**
+<details>
+<summary><b>Claude Code</b></summary>
 
 ```bash
 claude mcp add craftland -e CRAFTLAND_MCP_URL=http://localhost:PORT/mcp -- node /absolute/path/to/CraftLand-MCP/src/index.js
 ```
 
-**Codex CLI** (`~/.codex/config.toml`)
+</details>
+
+<details>
+<summary><b>Codex CLI</b> (<code>~/.codex/config.toml</code>)</summary>
 
 ```toml
 [mcp_servers.craftland]
@@ -140,7 +160,10 @@ args = ["/absolute/path/to/CraftLand-MCP/src/index.js"]
 env = { CRAFTLAND_MCP_URL = "http://localhost:PORT/mcp" }
 ```
 
-**Other clients (Cursor, Claude Desktop, etc.)**
+</details>
+
+<details>
+<summary><b>Other clients</b> (Cursor, Claude Desktop, etc.)</summary>
 
 ```json
 {
@@ -153,6 +176,8 @@ env = { CRAFTLAND_MCP_URL = "http://localhost:PORT/mcp" }
   }
 }
 ```
+
+</details>
 
 On Windows use a path such as `C:/Users/you/CraftLand-MCP/src/index.js`.
 
@@ -172,7 +197,10 @@ In Windows PowerShell, set `$env:CRAFTLAND_MCP_URL="http://localhost:PORT/mcp"` 
 
 ## Tools
 
-The proxy exposes every Craftland tool plus its own tools.
+The proxy exposes every Craftland tool (**104**) plus **2** proxy tools and **4** file tools. The full list with descriptions is in [docs/tools.md](docs/tools.md).
+
+<details>
+<summary><b>Show tool count by category</b></summary>
 
 | Category | Tools |
 |---|---|
@@ -191,9 +219,10 @@ The proxy exposes every Craftland tool plus its own tools.
 | Proxy tools: `proxy_batch`, `proxy_find_tools` | 2 |
 | File tools, only with `CRAFTLAND_PROJECT_DIR`: `proxy_write_asset`, `proxy_restore_asset`, `proxy_sync_assets`, `proxy_search_assets` | 4 |
 
-The full list with descriptions is in [docs/tools.md](docs/tools.md).
+</details>
 
-Example `proxy_batch` call:
+<details>
+<summary><b>Example <code>proxy_batch</code> call</b></summary>
 
 ```json
 {
@@ -205,22 +234,44 @@ Example `proxy_batch` call:
 }
 ```
 
+</details>
+
 ## FAQ
 
-**Does it replace the Craftland MCP server?**
+<details>
+<summary><b>Does it replace the Craftland MCP server?</b></summary>
+
 No. The proxy connects to it and re-exposes it, so Craftland Studio must still be running and reachable. Replace the original entry in your client config with the proxy so the tools do not appear twice.
 
-**Does it open a network port?**
+</details>
+
+<details>
+<summary><b>Does it open a network port?</b></summary>
+
 No. The proxy talks to your client over stdio only and opens no port of its own. See the [security policy](SECURITY.md).
 
-**What happens when Craftland adds or changes a tool?**
+</details>
+
+<details>
+<summary><b>What happens when Craftland adds or changes a tool?</b></summary>
+
 Nothing to do. Tools are discovered at startup rather than hard-coded, and `list_changed` notifications are forwarded so clients refresh on their own.
 
-**Can I stop an agent from deleting assets?**
+</details>
+
+<details>
+<summary><b>Can I stop an agent from deleting assets?</b></summary>
+
 Yes. Set `CRAFTLAND_DENY=asset-delete` (comma-separated for more tools). Blocked tools are hidden from the tool list and also fail inside `proxy_batch`.
 
-**Where do the logs go?**
+</details>
+
+<details>
+<summary><b>Where do the logs go?</b></summary>
+
 To stderr, prefixed with `[craftland-mcp]`, so they never mix with the MCP stream on stdout.
+
+</details>
 
 ## Documentation
 
@@ -246,7 +297,7 @@ src/files.js     file tools: write, restore, sync and search assets
 src/doctor.js    setup checks for the doctor command
 test/            mock upstream server and end-to-end proxy tests
 docs/            configuration and tool catalog (English and Indonesian), short translations
-assets/          logo banner (banner.svg) and the old plain-text logo (ascii-logo.txt)
+assets/          banner, feature cards and the old plain-text logo
 llms.txt         compact reference for AI agents
 ```
 
