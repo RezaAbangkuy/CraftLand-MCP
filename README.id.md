@@ -56,6 +56,7 @@ Satu request `proxy_batch` jalanin tiga call, lalu `proxy_search_assets` nemuin 
 | Batalin edit yang salah | Berharap undo di editor cukup | Versi lama di-backup (50 terbaru disimpan) dan `proxy_restore_asset` balikin lagi | Ada |
 | File berubah gara-gara `git pull` | Cari sendiri file mana yang berubah, lalu refresh satu-satu | `proxy_sync_assets` nemuin dan refresh semuanya dalam satu call | Ada |
 | Nyari di mana sesuatu dipakai | Buka file satu per satu | `proxy_search_assets` ngasih nama file dan nomor baris dari pencarian teks | Belum |
+| Nyari tahu kenapa game error | Baca seluruh console lalu cari filenya sendiri | `proxy_diagnose` build, baca console, gabungin pesan yang berulang, dan nunjukin baris source yang dimaksud tiap error | Ada |
 | Tool yang bisa ngerusak | Selalu kejangkau | `CRAFTLAND_DENY` sembunyiin dan blokir tool yang kamu daftarin, termasuk di dalam `proxy_batch` | Ada |
 
 "Ada" artinya perilakunya sudah dicakup tes otomatis yang jalan terhadap server Craftland tiruan.
@@ -81,7 +82,7 @@ Craftland Studio punya panel chat AI sendiri, namanya AI Smith, tempat kamu mili
 
 Tergantung seberapa banyak call yang dibuat agen kamu per tugas. Makin banyak yang dibutuhkan, makin kerasa manfaatnya: import model, refresh, list, lalu edit script jadi satu batch, bukan beberapa kali bolak-balik, dan lookup yang berulang dijawab dari cache.
 
-Kalau agen kamu cuma bikin beberapa call tunggal per sesi, selisihnya kecil, dan proxy nambah satu proses lagi serta sampai enam tool tambahan (2 tool proxy, 4 tool file). Chart di atas menghitung round trip berdasarkan desainnya. Angka latency dan hemat token belum dipublikasikan karena belum diukur di instalasi Craftland Studio sungguhan.
+Kalau agen kamu cuma bikin beberapa call tunggal per sesi, selisihnya kecil, dan proxy nambah satu proses lagi serta sampai tujuh tool tambahan (3 tool proxy, 4 tool file). Chart di atas menghitung round trip berdasarkan desainnya. Angka latency dan hemat token belum dipublikasikan karena belum diukur di instalasi Craftland Studio sungguhan.
 
 ## Mulai cepat
 
@@ -109,12 +110,14 @@ Ganti `PORT` dengan port server MCP Craftland kamu. Buat Windows, client lain, d
 
 Penulisan dibatasi di `Assets/`. Backup masuk ke `.craftland-mcp/` di folder project, jadi tambahin ke `.gitignore`.
 
+**Nemuin yang rusak.** `proxy_diagnose` bisa jalanin `game-build`, lalu baca console editor, gabungin pesan yang berulang, dan buat tiap error yang nyebut file di `Assets/` plus nomor baris, nampilin source di sekitar baris itu. Bisa sekalian ambil screenshot tampilan editor. Tool ini nggak mainin game, karena server MCP Craftland belum punya tool playtest: kamu main map-nya dulu, terus agen manggil `proxy_diagnose`, benerin file pakai `proxy_write_asset`, lalu panggil lagi dengan `build` buat ngecek.
+
 **Kamu yang pegang kendali.** `CRAFTLAND_DENY` nyembunyiin dan ngeblokir tool yang kamu daftarin, misalnya `asset-delete`, termasuk di dalam `proxy_batch`. Timeout default-nya 10 menit supaya tool lambat kayak `game-build` bisa selesai. Log cuma ke stderr, jadi stream MCP di stdout aman. Semua opsi ada di [Konfigurasi](docs/id/configuration.md).
 
 ## Status
 
 > [!IMPORTANT]
-> Proxy ini sudah dicakup tes otomatis yang jalan terhadap server upstream tiruan: mirror tool dan resource, penerusan call, deny list, cache, `proxy_batch`, `proxy_find_tools`, dan tool file (`proxy_search_assets` belum punya tes di suite).
+> Proxy ini sudah dicakup tes otomatis yang jalan terhadap server upstream tiruan: mirror tool dan resource, penerusan call, deny list, cache, `proxy_batch`, `proxy_find_tools`, `proxy_diagnose`, dan tool file (`proxy_search_assets` belum punya tes di suite).
 >
 > Tapi proxy ini **belum** diverifikasi end to end di instalasi Craftland Studio sungguhan, soalnya cara server MCP Craftland diekspos (URL atau command) beda-beda tergantung setup. Nemu masalah di instalasi nyata? [Buka issue](https://github.com/RezaAbangkuy/CraftLand-MCP/issues), boleh pakai Bahasa Indonesia atau Inggris. Hasil dari instalasi sungguhan adalah bantuan yang paling berguna sekarang.
 
@@ -191,7 +194,7 @@ Di Windows PowerShell, isi dulu `$env:CRAFTLAND_MCP_URL="http://localhost:PORT/m
 
 ## Tool
 
-Proxy nampilin semua tool Craftland (**104**) plus **2** tool proxy dan **4** tool file. Daftar lengkap beserta deskripsinya ada di [docs/id/tools.md](docs/id/tools.md).
+Proxy nampilin semua tool Craftland (**104**) plus **3** tool proxy dan **4** tool file. Daftar lengkap beserta deskripsinya ada di [docs/id/tools.md](docs/id/tools.md).
 
 <details>
 <summary><b>Lihat jumlah tool per kategori</b></summary>
@@ -210,7 +213,7 @@ Proxy nampilin semua tool Craftland (**104**) plus **2** tool proxy dan **4** to
 | Registrasi FC | 3 |
 | Game dan editor | 8 |
 | **Di-mirror dari Craftland** | **104** |
-| Tool proxy: `proxy_batch`, `proxy_find_tools` | 2 |
+| Tool proxy: `proxy_batch`, `proxy_find_tools`, `proxy_diagnose` | 3 |
 | Tool file, hanya dengan `CRAFTLAND_PROJECT_DIR`: `proxy_write_asset`, `proxy_restore_asset`, `proxy_sync_assets`, `proxy_search_assets` | 4 |
 
 </details>
@@ -254,6 +257,13 @@ Santai, nggak perlu ngapa-ngapain. Tool ditemukan pas start, bukan ditulis manua
 </details>
 
 <details>
+<summary><b>Agen bisa playtest game-nya?</b></summary>
+
+Belum. Server MCP Craftland belum punya tool buat mulai sesi main atau ngirim input, jadi proxy juga nggak bisa nambahin. Yang bisa: kamu main map-nya, terus agen manggil `proxy_diagnose` buat baca error-nya, lihat baris source yang ditunjuk, benerin file-nya, lalu build lagi buat ngecek. Kalau nanti Craftland nambah tool playtest, proxy otomatis ikut nge-mirror.
+
+</details>
+
+<details>
 <summary><b>Bisa nggak aku cegah agen ngehapus aset?</b></summary>
 
 Bisa. Isi `CRAFTLAND_DENY=asset-delete` (pisahin pakai koma kalau tool-nya banyak). Tool yang diblokir hilang dari daftar tool dan juga gagal di dalam `proxy_batch`.
@@ -288,6 +298,7 @@ npm test
 src/index.js     server proxy: koneksi upstream, penerusan request
 src/extras.js    fitur khusus proxy: cache baca, proxy_batch, proxy_find_tools
 src/files.js     tool file: tulis, restore, sync, dan cari aset
+src/diagnose.js  proxy_diagnose: build, baca console, petakan error ke baris source
 src/doctor.js    pengecekan setup buat perintah doctor
 test/            server upstream tiruan dan tes end-to-end proxy
 docs/            konfigurasi dan katalog tool (Inggris dan Indonesia), terjemahan singkat
@@ -303,7 +314,7 @@ CraftLand MCP dibuat sepenuh hati oleh komunitas Craftland Indonesia, untuk para
 
 Isi kerjanya:
 
-- Test suite otomatis yang menjalankan proxy sungguhan terhadap server Craftland tiruan. Cakupannya: mirror, penerusan call, deny list, cache, batching, pencarian tool, tool file, path yang tidak aman, dan start lewat symlink seperti cara npm memasang bin.
+- Test suite otomatis yang menjalankan proxy sungguhan terhadap server Craftland tiruan. Cakupannya: mirror, penerusan call, deny list, cache, batching, pencarian tool, diagnosis console, tool file, path yang tidak aman, dan start lewat symlink seperti cara npm memasang bin.
 - `doctor`, pengecekan setup yang exit code-nya 1 kalau ada yang salah.
 - Dokumentasi dalam bahasa Inggris dan Indonesia, plus README singkat dalam sembilan bahasa lain.
 - `llms.txt`, supaya agen bisa baca referensi ringkas, bukan seluruh repositori.

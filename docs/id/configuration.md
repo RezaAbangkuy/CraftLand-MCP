@@ -32,7 +32,7 @@ Mengisi `CRAFTLAND_PROJECT_DIR` mengaktifkan tool file. Tanpa itu, tool file tid
 | Variable | Flag | Default | Keterangan |
 |---|---|---|---|
 | `CRAFTLAND_PROJECT_DIR` | `--project` | kosong | Path absolut folder project Craftland, yaitu folder yang berisi `Assets/`. |
-| `CRAFTLAND_LOG_DELAY_MS` | | `1000` | Lama `proxy_write_asset` menunggu setelah refresh sebelum membaca error editor, supaya proses compile sempat melapor. |
+| `CRAFTLAND_LOG_DELAY_MS` | | `1000` | Lama `proxy_write_asset` menunggu setelah refresh sebelum membaca error editor, dan lama `proxy_diagnose` menunggu setelah build, supaya proses compile sempat melapor. |
 
 Semua tool file hanya bekerja di dalam `<project>/Assets`. Backup dan file sementara disimpan di `<project>/.craftland-mcp/`; tambahkan folder itu ke `.gitignore`. Maksimal 50 versi backup disimpan. Hanya file teks sampai 5 MB yang diedit.
 
@@ -58,6 +58,10 @@ Mengembalikan file dari backup lalu me-refresh-nya. Argumen: `path`, `version` o
 ### `proxy_sync_assets`
 
 Me-refresh file di `Assets/` yang berubah di disk sejak sync terakhir (file `.meta` dan folder tersembunyi dilewati). Argumen: `since` (menit ke belakang sebagai angka, atau waktu ISO; default sync sebelumnya, atau saat proxy start) dan `dryRun` untuk hanya menampilkan daftar file.
+
+### `proxy_search_assets`
+
+Mencari teks di file dalam `Assets/` di disk dan mengembalikan hasil `path:baris`, untuk menemukan di mana variabel, event, atau referensi aset dipakai. Teks biasa tanpa membedakan huruf besar kecil; file biner, file `.meta`, dan file di atas 5 MB dilewati. Hanya baca. Argumen: `query` (wajib), `ext` untuk membatasi ke satu ekstensi seperti `fcg`, dan `limit` (default `50` baris yang cocok).
 
 ## Setup client
 
@@ -135,6 +139,28 @@ Mencari katalog tool.
 
 Tanpa argumen, hasilnya jumlah tool dan daftar kategori.
 
+### `proxy_diagnose`
+
+Mencari tahu apa yang salah di project dan menunjuk file yang perlu diperbaiki. Tool ini **tidak** menjalankan game: server MCP Craftland tidak punya tool playtest. Mainkan map di editor dulu, lalu panggil `proxy_diagnose` untuk membaca apa yang terkumpul di console. Selalu ditampilkan; cuplikan source butuh `CRAFTLAND_PROJECT_DIR`.
+
+Langkahnya: `game-build` opsional, tunggu `CRAFTLAND_LOG_DELAY_MS`, baca `game-console-get-logs` (satu call per tingkat), ambil entri dalam rentang waktu, kelompokkan pesan yang sama, cari path `Assets/...` dengan nomor baris di tiap pesan lalu tampilkan source di sekitar baris itu, kemudian `camera-screenshot` dan `ui-snapshot` opsional. Langkah yang gagal dicatat di laporan, bukan menggagalkan call.
+
+| Argumen | Tipe | Keterangan |
+|---|---|---|
+| `build` | `"debug"` atau `"release"` | Jalankan `game-build` dulu. Kosongkan untuk hanya membaca console. |
+| `since` | number atau string | `"last"` (sejak `proxy_diagnose` sebelumnya, atau saat proxy start; default), `"all"`, menit ke belakang, atau waktu ISO. Dengan `build`, default-nya hanya entri dari build itu. |
+| `types` | array | `"error"` dan/atau `"warning"`. Default `["error"]`. |
+| `category` | string | Hanya satu sumber log: `editor`, `client`, `server`, `ai`, `system`, `build`, `resource`, `release`. |
+| `keyword` | string | Hanya entri yang mengandung teks ini. |
+| `context` | number | Jumlah baris source di atas dan di bawah baris error. Default `3`, maks `20`. |
+| `maxIssues` | number | Default `20`, maks `100`. |
+| `screenshot` | boolean | Ambil juga `camera-screenshot` (tampilan 3D editor, bukan playtest). |
+| `ui` | boolean | Ambil juga `ui-snapshot`. |
+
+Laporan kosong hanya berarti console tidak punya entri baru. Itu tidak membuktikan game berjalan benar, karena console hanya menampilkan kode yang sudah pernah jalan.
+
+Alur yang biasa: mainkan map, `proxy_diagnose`, perbaiki file dengan `proxy_write_asset`, lalu `proxy_diagnose` dengan `build: "debug"` untuk mengecek.
+
 ## Pemecahan masalah
 
 - **`Set CRAFTLAND_MCP_URL ...`**: mode koneksi belum diatur. Isi URL atau command.
@@ -142,5 +168,6 @@ Tanpa argumen, hasilnya jumlah tool dan daftar kategori.
 - **Call kena timeout**: naikkan `CRAFTLAND_TIMEOUT_MS`.
 - **Tool file tidak muncul**: isi `CRAFTLAND_PROJECT_DIR` dengan folder yang berisi `Assets/`.
 - **`editor refresh failed`**: file sudah tertulis di disk. Pastikan Craftland berjalan, lalu panggil `proxy_sync_assets`.
+- **`proxy_diagnose` tidak menemukan apa-apa**: console hanya berisi kode yang sudah pernah jalan. Mainkan map, lalu panggil lagi, atau isi `since: "all"` untuk membaca entri lama.
 - **Hasil schema terasa basi**: set `CRAFTLAND_CACHE_TTL_MS=0` untuk menyingkirkan cache sebagai penyebab.
 - **Log**: proxy menulis ke stderr. Cek log MCP client kamu untuk baris berawalan `[craftland-mcp]`.
