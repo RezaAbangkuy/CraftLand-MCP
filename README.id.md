@@ -60,22 +60,22 @@ Satu request `proxy_batch` jalanin tiga call, lalu `proxy_search_assets` nemuin 
 
 "Ada" artinya perilakunya sudah dicakup tes otomatis yang jalan terhadap server Craftland tiruan.
 
-### Dibanding asisten bawaan Craftland
+### Dibanding AI Smith, AI bawaan Craftland Studio
 
-Craftland Studio sudah punya asisten AI di dalam editor. Menurut [dokumentasi resmi Craftland](https://ffcraftland.garena.com/en/tutorial/cl/4-79), asisten itu buat bantu pemain nyelesain masalah dan ngasih jawaban sederhana atas pertanyaan selagi ngedit. CraftLand MCP kerjanya beda, jadi bukan soal pilih salah satu, tapi mana yang cocok buat apa.
+Craftland Studio punya panel chat AI sendiri, namanya AI Smith, tempat kamu milih provider dan model dan bisa pakai MCP. CraftLand MCP bukan pengganti dia. Ini buat kamu yang mau nyetir Craftland dari agen kamu sendiri (Claude Code, Codex CLI, Cursor, dan client MCP lain), dengan lebih sedikit round trip dan beberapa jaring pengaman. Dua-duanya bisa jalan di project yang sama.
 
-| | Asisten bawaan Craftland | CraftLand MCP |
+| | AI Smith (bawaan editor) | CraftLand MCP |
 |---|---|---|
-| Apa itu | Asisten di dalam editor | Proxy antara agen AI kamu sendiri dan server MCP `craftland_studio` |
-| Tugas utama | Jawab pertanyaan selagi kamu ngedit | Bikin agen yang ngerjain: baca, edit, cari, dan batch perubahan di project kamu |
-| Edit script dan aset | Nggak dijelasin di dokumentasi publik | Bisa: `proxy_write_asset` dengan backup, refresh, dan verifikasi |
-| Banyak call dalam satu request | Nggak dijelasin di dokumentasi publik | Bisa: `proxy_batch`, sampai 50 |
-| Undo buat edit agen | Nggak dijelasin di dokumentasi publik | Bisa: `proxy_restore_asset` |
-| Batasi apa yang boleh dilakukan agen | Nggak dijelasin di dokumentasi publik | Bisa: `CRAFTLAND_DENY` |
-| AI yang dipakai | Ditentukan Craftland | Agen kamu sendiri: Claude Code, Codex CLI, Cursor, dan client MCP lain |
-| Butuh | Editor Craftland | Craftland Studio jalan, plus client MCP dan Node.js 20 atau lebih baru |
+| Tempat kerja | Di panel chat dalam Craftland Studio | Di client MCP kamu sendiri, bareng kode dan tool kamu yang lain |
+| AI yang dipakai | Provider dan model yang dipilih di panel | Apa pun yang dipakai agen kamu |
+| Banyak call dalam satu request | Belum diverifikasi | Bisa: `proxy_batch`, sampai 50 |
+| Backup sebelum edit, dan undo | Belum diverifikasi | Bisa: `proxy_write_asset` dan `proxy_restore_asset` |
+| Cek error baru di editor setelah edit | Belum diverifikasi | Bisa: dilaporkan `proxy_write_asset` |
+| Refresh file yang berubah gara-gara `git pull` | Belum diverifikasi | Bisa: `proxy_sync_assets` |
+| Blokir tool kayak `asset-delete` | Belum diverifikasi | Bisa: `CRAFTLAND_DENY`, termasuk di dalam `proxy_batch` |
+| Setup | Nggak ada yang perlu dipasang di luar editor | Node.js 20 atau lebih baru, plus daftarin proxy di client kamu |
 
-"Nggak dijelasin di dokumentasi publik" artinya dokumentasi yang kami temukan nggak nyebutin itu, bukan berarti mustahil. Tabel ini dicek ke dokumentasi pada Desember 2026, dan Craftland bisa aja nambah fitur nanti. Nggak harus pilih salah satu: pakai asisten bawaan buat pertanyaan cepat, dan pakai CraftLand MCP kalau mau agen yang ngubah project.
+"Belum diverifikasi" artinya kami nggak bisa memastikannya dari editor atau dokumentasi publik, bukan berarti AI Smith nggak punya. Dicek pada Desember 2026 dan Craftland bisa berubah, jadi lihat sendiri di editor sebelum memutuskan. Jujurnya begini: AI Smith nggak butuh setup, dan CraftLand MCP layak di-setup kalau kamu memang sudah kerja pakai agen eksternal atau mau jaring pengaman di atas.
 
 ### Worth it nggak?
 
