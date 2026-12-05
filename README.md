@@ -31,20 +31,19 @@ CraftLand MCP sits between your AI agent and the `craftland_studio` MCP server. 
 > [!NOTE]
 > **Community project.** CraftLand MCP is not an official Garena product and is not affiliated with or endorsed by Garena.
 
-```mermaid
-flowchart LR
-    A["AI agent<br/>Claude Code, Codex, Cursor..."] -- stdio --> P["CraftLand MCP<br/>proxy"]
-    P -- "URL or command" --> C["Craftland Studio<br/>MCP server"]
-    P -.-> X["Batch<br/>Tool search<br/>Read cache<br/>File tools"]
-    classDef agent fill:#38BDF8,stroke:#38BDF8,color:#0D1117
-    classDef proxy fill:#FFB000,stroke:#FFB000,color:#0D1117
-    classDef studio fill:#34D399,stroke:#34D399,color:#0D1117
-    classDef extra fill:#A78BFA,stroke:#A78BFA,color:#0D1117
-    class A agent
-    class P proxy
-    class C studio
-    class X extra
-```
+<div align="center">
+
+<img src="assets/flow.svg" alt="AI agent to CraftLand MCP proxy (stdio) to Craftland Studio MCP server (URL or command)" width="860">
+
+</div>
+
+## See it in action
+
+<div align="center">
+
+<img src="assets/demo.svg" alt="Illustration: one proxy_batch request runs three calls, then proxy_search_assets finds a line" width="860">
+
+</div>
 
 ## Why use it
 
@@ -297,7 +296,7 @@ src/files.js     file tools: write, restore, sync and search assets
 src/doctor.js    setup checks for the doctor command
 test/            mock upstream server and end-to-end proxy tests
 docs/            configuration and tool catalog (English and Indonesian), short translations
-assets/          banner, feature cards and the old plain-text logo
+assets/          banner, feature cards, diagram, demo and the old plain-text logo
 llms.txt         compact reference for AI agents
 ```
 
