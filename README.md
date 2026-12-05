@@ -53,6 +53,8 @@ Replace `PORT` with the port of your Craftland MCP server. For Windows, other cl
 - [FAQ](#faq)
 - [Documentation](#documentation)
 - [Development](#development)
+- [Contributors](#contributors)
+- [Star history](#star-history)
 
 ## What it can do
 
@@ -208,7 +210,7 @@ To stderr, prefixed with `[craftland-mcp]`, so they never mix with the MCP strea
 
 | Topic | Guides |
 |---|---|
-| **Setup and usage** | [Configuration](docs/configuration.md) · [Tool catalog](docs/tools.md) |
+| **Setup and usage** | [Configuration](docs/configuration.md) · [Tool catalog](docs/tools.md) · [Support](SUPPORT.md) |
 | **Project** | [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) · [Changelog](CHANGELOG.md) |
 | **For AI agents** | [llms.txt](llms.txt): a compact reference that saves tokens |
 | **Bahasa Indonesia** | [README](README.id.md) · [Konfigurasi](docs/id/configuration.md) · [Daftar tool](docs/id/tools.md) |
@@ -232,6 +234,18 @@ llms.txt         compact reference for AI agents
 ```
 
 Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+
+## Contributors
+
+<a href="https://github.com/RezaAbangkuy/CraftLand-MCP/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=RezaAbangkuy/CraftLand-MCP" alt="Contributors">
+</a>
+
+## Star history
+
+<a href="https://star-history.com/#RezaAbangkuy/CraftLand-MCP&Date">
+  <img src="https://api.star-history.com/svg?repos=RezaAbangkuy/CraftLand-MCP&type=Date" alt="Star history chart" width="600">
+</a>
 
 ---
 
