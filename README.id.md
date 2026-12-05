@@ -1,14 +1,15 @@
 <div align="center">
 
-# CraftLand MCP
+<img src="assets/banner.svg" alt="CraftLand MCP: proxy MCP transparan untuk Craftland Studio" width="100%">
 
-**Proxy MCP buat Craftland Studio.**
 Bolak-balik dikit, konteks irit, semua tool tetap ada. W banget buat agen AI kamu :))
 
 [![CI](https://github.com/RezaAbangkuy/CraftLand-MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/RezaAbangkuy/CraftLand-MCP/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-339933.svg)](package.json)
 [![MCP](https://img.shields.io/badge/protocol-MCP-6f42c1.svg)](https://modelcontextprotocol.io)
+[![Stars](https://img.shields.io/github/stars/RezaAbangkuy/CraftLand-MCP?color=FFB000)](https://github.com/RezaAbangkuy/CraftLand-MCP/stargazers)
+[![Last commit](https://img.shields.io/github/last-commit/RezaAbangkuy/CraftLand-MCP?color=FFB000)](https://github.com/RezaAbangkuy/CraftLand-MCP/commits/main)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
 [English](README.md) | **Bahasa Indonesia** | [Bahasa Melayu](docs/translations/README.ms.md) | [简体中文](docs/translations/README.zh-CN.md) | [日本語](docs/translations/README.ja.md) | [العربية](docs/translations/README.ar.md) | [Español](docs/translations/README.es.md) | [Français](docs/translations/README.fr.md) | [Deutsch](docs/translations/README.de.md) | [Português (BR)](docs/translations/README.pt-BR.md) | [Русский](docs/translations/README.ru.md)
@@ -18,6 +19,39 @@ Bolak-balik dikit, konteks irit, semua tool tetap ada. W banget buat agen AI kam
 ---
 
 CraftLand MCP duduk di tengah, antara agen AI kamu dan server MCP `craftland_studio`. Semua tool, resource, dan prompt-nya disalin apa adanya, lalu ditambah batching, pencarian tool, dan cache baca. Hasilnya agen nggak perlu bolak-balik terus dan konteksnya nggak cepat penuh.
+
+<details>
+<summary>Logo versi ASCII</summary>
+
+```text
+                      OOOOOOO
+               O       O###O       O
+           OOOO#O  OOOO#####OOOO  O#OOOO
+            O####OO#############OO####O
+            O###########//\###########O
+     OO   OO#########O//   \\O#########OO   OO
+    O##OOO########OO//       \\OO########OOO##O
+   OOO##########OO//           \\OO##########OOO
+      O#######OO//     @@@@@     \\OO#######O
+     O#######O//     @@@@@@@@@     \\O#######O
+     O######//     @@@@@@@@@@@@@     \\######O
+ OOOO#####//     @@@@@@@@@@@@@@@@@     \\#####OOOO
+ O#######/      @@@@@@@@@@@@@@@@@@@      /#######O
+ OOOO#####\\     @@@@@@@@@@@@@@@@@     //#####OOOO
+     O######\\     @@@@@@@@@@@@@     //######O
+     O#######O\\     @@@@@@@@@     //O#######O
+      O#######OO\\     @@@@@     //OO#######O
+   OOO##########OO\\           //OO##########OOO
+    O##OOO########OO\\       //OO########OOO##O
+     OO   OO#########O\\   //O#########OO   OO
+            O###########\//###########O
+            O####OO#############OO####O
+           OOOO#O  OOOO#####OOOO  O#OOOO
+               O       O###O       O
+                      OOOOOOO
+```
+
+</details>
 
 ```mermaid
 flowchart LR
@@ -228,6 +262,7 @@ src/extras.js    fitur khusus proxy: cache baca, proxy_batch, proxy_find_tools
 src/files.js     tool file: proxy_write_asset, proxy_restore_asset, proxy_sync_assets
 test/            server upstream tiruan dan tes end-to-end proxy
 docs/            konfigurasi dan katalog tool (Inggris dan Indonesia), terjemahan singkat
+assets/          logo dan banner (SVG), logo ASCII
 llms.txt         referensi ringkas untuk agen AI
 ```
 

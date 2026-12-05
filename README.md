@@ -1,14 +1,13 @@
 <div align="center">
 
-# CraftLand MCP
-
-**A transparent MCP proxy for Craftland Studio.**
-Fewer round trips. Less context. Every tool still there.
+<img src="assets/banner.svg" alt="CraftLand MCP: transparent MCP proxy for Craftland Studio" width="100%">
 
 [![CI](https://github.com/RezaAbangkuy/CraftLand-MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/RezaAbangkuy/CraftLand-MCP/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-339933.svg)](package.json)
 [![MCP](https://img.shields.io/badge/protocol-MCP-6f42c1.svg)](https://modelcontextprotocol.io)
+[![Stars](https://img.shields.io/github/stars/RezaAbangkuy/CraftLand-MCP?color=FFB000)](https://github.com/RezaAbangkuy/CraftLand-MCP/stargazers)
+[![Last commit](https://img.shields.io/github/last-commit/RezaAbangkuy/CraftLand-MCP?color=FFB000)](https://github.com/RezaAbangkuy/CraftLand-MCP/commits/main)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
 **English** | [Bahasa Indonesia](README.id.md) | [Bahasa Melayu](docs/translations/README.ms.md) | [简体中文](docs/translations/README.zh-CN.md) | [日本語](docs/translations/README.ja.md) | [العربية](docs/translations/README.ar.md) | [Español](docs/translations/README.es.md) | [Français](docs/translations/README.fr.md) | [Deutsch](docs/translations/README.de.md) | [Português (BR)](docs/translations/README.pt-BR.md) | [Русский](docs/translations/README.ru.md)
@@ -18,6 +17,39 @@ Fewer round trips. Less context. Every tool still there.
 ---
 
 CraftLand MCP sits between your AI agent and the `craftland_studio` MCP server. It mirrors every tool, resource and prompt, and adds batching, tool search and a read cache so agents spend fewer round trips and less context.
+
+<details>
+<summary>ASCII logo</summary>
+
+```text
+                      OOOOOOO
+               O       O###O       O
+           OOOO#O  OOOO#####OOOO  O#OOOO
+            O####OO#############OO####O
+            O###########//\###########O
+     OO   OO#########O//   \\O#########OO   OO
+    O##OOO########OO//       \\OO########OOO##O
+   OOO##########OO//           \\OO##########OOO
+      O#######OO//     @@@@@     \\OO#######O
+     O#######O//     @@@@@@@@@     \\O#######O
+     O######//     @@@@@@@@@@@@@     \\######O
+ OOOO#####//     @@@@@@@@@@@@@@@@@     \\#####OOOO
+ O#######/      @@@@@@@@@@@@@@@@@@@      /#######O
+ OOOO#####\\     @@@@@@@@@@@@@@@@@     //#####OOOO
+     O######\\     @@@@@@@@@@@@@     //######O
+     O#######O\\     @@@@@@@@@     //O#######O
+      O#######OO\\     @@@@@     //OO#######O
+   OOO##########OO\\           //OO##########OOO
+    O##OOO########OO\\       //OO########OOO##O
+     OO   OO#########O\\   //O#########OO   OO
+            O###########\//###########O
+            O####OO#############OO####O
+           OOOO#O  OOOO#####OOOO  O#OOOO
+               O       O###O       O
+                      OOOOOOO
+```
+
+</details>
 
 ```mermaid
 flowchart LR
@@ -228,6 +260,7 @@ src/extras.js    proxy-only features: read cache, proxy_batch, proxy_find_tools
 src/files.js     file tools: proxy_write_asset, proxy_restore_asset, proxy_sync_assets
 test/            mock upstream server and end-to-end proxy tests
 docs/            configuration and tool catalog (English and Indonesian), short translations
+assets/          logo and banner (SVG), ASCII logo
 llms.txt         compact reference for AI agents
 ```
 
