@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node src/index.js",
     "doctor": "node src/index.js doctor",
-    "test": "node test/proxy.test.js && node test/doctor.test.js && node test/diagnose.test.js && node test/brand.test.js"
+    "test": "node test/proxy.test.js && node test/doctor.test.js && node test/diagnose.test.js && node test/brand.test.js && node test/search.test.js && node test/resilience.test.js"
   },
   "keywords": ["mcp", "model-context-protocol", "mcp-server", "mcp-proxy", "craftland", "craftland-studio", "proxy", "ai-agents", "claude-code", "codex", "game-development"],
   "repository": { "type": "git", "url": "git+https://github.com/RezaAbangkuy/CraftLand-MCP.git" },

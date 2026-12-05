@@ -17,7 +17,8 @@ const server = new Server({ name: "fake-craftland", version: "9.9.9" }, { capabi
 server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools }));
 const calls = []; // every tools/call the fake receives, readable through the "fake-calls" tool
 let maps = 0; // counts real upstream hits, so tests can see whether the proxy cached
-server.setRequestHandler(CallToolRequestSchema, async (req) => {
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+server.setRequestHandler(CallToolRequestSchema, async (req, extra) => {
   const { name, arguments: args } = req.params;
   if (name === "fake-calls") return { content: [{ type: "text", text: JSON.stringify(calls) }] };
   calls.push({ name, args });
@@ -29,10 +30,24 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
     const logs = process.env.FAKE_ERRORS ? [{ id: 1, content: "compile error: unexpected token", type: "error", category: "editor", date: new Date().toISOString() }] : [];
     return { content: [{ type: "text", text: JSON.stringify(logs) }] };
   }
+  // resilience tests: unlisted helper tools
+  if (name === "pid") return { content: [{ type: "text", text: String(process.pid) }] };
+  if (name === "slow") {
+    extra.signal.addEventListener("abort", () => calls.push({ name: "slow-aborted" }));
+    await sleep(args?.ms ?? 1000);
+    return { content: [{ type: "text", text: "slow done" }] };
+  }
+  if (name === "die-later") { setTimeout(() => process.exit(0), 50); return { content: [{ type: "text", text: "dying" }] }; }
+  if (name.startsWith("die-")) { // dies in the middle of the call, but only the first time per tool name (marker file)
+    const marker = `${process.env.FAKE_DIE_MARKER}-${name}`;
+    if (!fs.existsSync(marker)) { fs.writeFileSync(marker, "x"); process.exit(1); }
+    return { content: [{ type: "text", text: `survived:${name}` }] };
+  }
   if (name === "boom") return { isError: true, content: [{ type: "text", text: "boom failed" }] };
   const text = name === "scene-map-list" ? `maps#${++maps}` : `${name}:${JSON.stringify(args ?? {})}`;
   return { content: [{ type: "text", text }] };
 });
 server.setRequestHandler(ListResourcesRequestSchema, async () => ({ resources: [{ uri: "instructions://entities-assets", name: "entities-assets" }] }));
 server.setRequestHandler(ReadResourceRequestSchema, async (req) => ({ contents: [{ uri: req.params.uri, text: "entity docs" }] }));
+if (process.env.FAKE_START_DELAY_MS) await sleep(Number(process.env.FAKE_START_DELAY_MS)); // simulates a slow-starting Craftland
 await server.connect(new StdioServerTransport());
