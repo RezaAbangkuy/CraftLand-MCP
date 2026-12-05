@@ -60,22 +60,22 @@ One `proxy_batch` request runs three calls, then `proxy_search_assets` finds a l
 
 "Yes" means the behavior is covered by the automated test suite, which runs against a mock Craftland server.
 
-### Versus the built-in Craftland assistant
+### Versus AI Smith, the AI built into Craftland Studio
 
-Craftland Studio already has an AI assistant inside the editor. Per the [official Craftland docs](https://ffcraftland.garena.com/en/tutorial/cl/4-79), it is there to help players resolve issues and give simple answers to questions while they edit. CraftLand MCP does a different job, so this is less "which one" and more "which one for what".
+Craftland Studio has its own AI chat panel, AI Smith, where you pick a provider and a model and can use MCP. CraftLand MCP does not replace it. It is for when you want to drive Craftland from your own agent (Claude Code, Codex CLI, Cursor and other MCP clients), with fewer round trips and some safety nets. Both can work on the same project.
 
-| | Built-in Craftland assistant | CraftLand MCP |
+| | AI Smith (built into the editor) | CraftLand MCP |
 |---|---|---|
-| What it is | An assistant inside the editor | A proxy between your own AI agent and the `craftland_studio` MCP server |
-| Main job | Answers questions while you edit | Lets an agent do the work: read, edit, search and batch changes in your project |
-| Editing scripts and assets | Not described in the public docs | Yes: `proxy_write_asset` with backup, refresh and verification |
-| Many calls in one request | Not described in the public docs | Yes: `proxy_batch`, up to 50 |
-| Undo for agent edits | Not described in the public docs | Yes: `proxy_restore_asset` |
-| Limiting what the agent may do | Not described in the public docs | Yes: `CRAFTLAND_DENY` |
-| Which AI you use | Chosen by Craftland | Your own agent: Claude Code, Codex CLI, Cursor and other MCP clients |
-| Needs | The Craftland editor | Craftland Studio running, plus an MCP client and Node.js 20 or newer |
+| Where you work | In a chat panel inside Craftland Studio | In your own MCP client, next to your code and your other tools |
+| Which AI | A provider and model picked in the panel | Whatever your own agent uses |
+| Many calls in one request | Not verified | Yes: `proxy_batch`, up to 50 |
+| Backup before an edit, and undo | Not verified | Yes: `proxy_write_asset` and `proxy_restore_asset` |
+| Check for new editor errors after an edit | Not verified | Yes: reported by `proxy_write_asset` |
+| Refresh files changed by `git pull` | Not verified | Yes: `proxy_sync_assets` |
+| Block tools such as `asset-delete` | Not verified | Yes: `CRAFTLAND_DENY`, also inside `proxy_batch` |
+| Setup | Nothing to install outside the editor | Node.js 20 or newer, plus registering the proxy in your client |
 
-"Not described in the public docs" means the docs we found do not mention it, not that it is impossible. This table was checked against the docs in December 2026, and Craftland may add features later. You do not have to pick one: keep the built-in assistant for quick questions, and use CraftLand MCP when you want an agent to change the project.
+"Not verified" means we could not confirm it from the editor or the public docs. It does not mean AI Smith lacks it. This was checked in December 2026 and Craftland can change, so look at the editor yourself before you decide. The honest trade-off: AI Smith needs no setup, and CraftLand MCP is worth the setup when you already work in an external agent or want the safety nets above.
 
 ### Is it worth it?
 
