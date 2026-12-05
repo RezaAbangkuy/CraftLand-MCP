@@ -46,6 +46,50 @@ assert.match(await search({ query: "zzz" }), /no matches/);
 const none = await client.callTool({ name: "proxy_search_assets", arguments: {} });
 assert.equal(none.isError, true);
 
+// age filter and newest-first order
+const old = new Date(Date.now() - 30 * 86400000);
+fs.utimesSync(path.join(proj, "Assets/Old/stuff/deep/Door.fcg"), old, old);
+const fresh = await search({ ext: "fcg", days: 7 });
+assert.match(fresh, /1 file\(s\)/);
+assert.match(fresh, /Player\.fcg \(changed \d{4}-\d\d-\d\d \d\d:\d\d UTC\)/);
+const sorted = await search({ ext: "fcg", sort: "recent" });
+assert.ok(sorted.indexOf("Player.fcg") < sorted.indexOf("Door.fcg"), "newest first");
+assert.match(await search({ query: "set hp", sort: "recent", limit: 1 }), /Player\.fcg:1 \(changed/);
 await client.close();
+
+// several projects: one given directly, one found inside a parent folder, one entry that does not exist
+const base = fs.mkdtempSync(path.join(os.tmpdir(), "craftland-many-"));
+const add = (rel, body) => { const f = path.join(base, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, body); };
+add("MapA/Assets/a.fcg", "set coins 1\n");
+add("MapB/Assets/UI/b.fcg", "set coins 2\n");
+add("more/MapC/Assets/c.fcg", "set coins 3\n");
+const many = new Client({ name: "test", version: "0" }, { capabilities: {} });
+await many.connect(new StdioClientTransport({
+  command: "node",
+  args: ["src/index.js"],
+  env: {
+    ...process.env, CRAFTLAND_MCP_COMMAND: "node", CRAFTLAND_MCP_ARGS: JSON.stringify(["test/fake-upstream.js"]),
+    CRAFTLAND_PROJECT_DIR: path.join(base, "MapA"),
+    CRAFTLAND_SEARCH_DIRS: [path.join(base, "MapB"), path.join(base, "more"), path.join(base, "gone")].join(path.delimiter),
+  },
+  stderr: "pipe",
+}));
+const run = (name, args) => many.callTool({ name, arguments: args });
+const find = async (args) => (await run("proxy_search_assets", args)).content[0].text;
+const all = await find({ query: "set coins" });
+assert.match(all, /3 match\(es\)/);
+assert.match(all, /\[MapA\] Assets\/a\.fcg:1:/);
+assert.match(all, /\[MapB \(search only\)\] Assets\/UI\/b\.fcg:1:/);
+assert.match(all, /\[MapC \(search only\)\] Assets\/c\.fcg:1:/);
+assert.match(all, /no Assets folder found: .*gone/);
+const one = await find({ ext: "fcg", project: "mapc" });
+assert.match(one, /1 file\(s\)/);
+assert.doesNotMatch(one, /MapB/);
+assert.equal((await run("proxy_search_assets", { ext: "fcg", project: "nope" })).isError, true);
+// the write tool stays inside the main project
+assert.equal((await run("proxy_write_asset", { path: "../MapB/Assets/UI/b.fcg", content: "x" })).isError, true);
+await many.close();
+
+fs.rmSync(base, { recursive: true, force: true });
 fs.rmSync(proj, { recursive: true, force: true });
 console.log("search tests passed");
