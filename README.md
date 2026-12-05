@@ -40,13 +40,27 @@ One `proxy_batch` request runs three calls, then `proxy_search_assets` finds a l
 
 ## Why use it
 
-| Without the proxy | With CraftLand MCP |
-|---|---|
-| One tool call per round trip | `proxy_batch` runs up to 50 calls in one request |
-| The agent loads all 104 tool schemas to find the right one | `proxy_find_tools` searches by keyword or category |
-| The same static lookups are repeated | A read cache answers them for five minutes |
-| Editing a script on disk means closing the editor | `proxy_write_asset` edits it while the editor stays open |
-| Destructive tools are always reachable | `CRAFTLAND_DENY` hides and blocks the ones you list |
+<div align="center">
+
+<img src="assets/compare.svg" alt="Round trips for 3, 10, 50 and 100 independent calls: direct 3, 10, 50, 100; with CraftLand MCP 1, 1, 1, 2" width="860">
+
+</div>
+
+| Need | Direct | With CraftLand MCP | Test in suite |
+|---|---|---|---|
+| Several calls in a row | One round trip per call | `proxy_batch` runs up to 50 in one request | Yes |
+| Finding the right tool | Read all 104 tool schemas | `proxy_find_tools` searches by keyword or category | Yes |
+| Repeated static lookups | Asked again every time | Cached for five minutes, and any write clears the cache | Yes |
+| Editing a script on disk | Close the editor first | `proxy_write_asset` saves, backs up, writes, refreshes and verifies while the editor stays open | Yes |
+| Destructive tools | Always reachable | `CRAFTLAND_DENY` hides and blocks the ones you list, also inside `proxy_batch` | Yes |
+
+"Yes" means the behavior is covered by the automated test suite, which runs against a mock Craftland server.
+
+### Is it worth it?
+
+It depends on how many calls your agent makes per task. The more a task needs, the more it pays off: importing a model, refreshing, listing and editing a script becomes one batch instead of several round trips, and a repeated lookup is answered from the cache.
+
+If your agent only makes a handful of single calls per session, the difference is small, and the proxy adds one more process and up to six more tools (2 proxy tools, 4 file tools). The chart above counts round trips by design. Latency and token savings are not published because they have not been measured on a live Craftland Studio install yet.
 
 ## Quick start
 
@@ -265,11 +279,24 @@ src/files.js     file tools: write, restore, sync and search assets
 src/doctor.js    setup checks for the doctor command
 test/            mock upstream server and end-to-end proxy tests
 docs/            configuration and tool catalog (English and Indonesian), short translations
-assets/          banner, feature cards, diagram, demo and the old plain-text logo
+assets/          banner, feature cards, diagrams, demo and the old plain-text logo
 llms.txt         compact reference for AI agents
 ```
 
 Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+
+## Made by the community
+
+CraftLand MCP is made with all our heart by the Indonesian Craftland community, for Craftland creators everywhere. Terima kasih sudah mampir.
+
+What went into it:
+
+- An automated test suite that runs the real proxy against a mock Craftland server. It covers mirroring, call forwarding, the deny list, the cache, batching, tool search, the file tools, unsafe paths, and starting through a symlink the way npm installs it.
+- `doctor`, a setup check that exits with code 1 when something is wrong.
+- Docs in English and Bahasa Indonesia, plus short READMEs in nine more languages.
+- `llms.txt`, so agents can read a compact reference instead of the whole repository.
+
+It keeps growing through issues, tests on real installs and pull requests. You are welcome to join from Indonesia or anywhere else.
 
 ---
 
