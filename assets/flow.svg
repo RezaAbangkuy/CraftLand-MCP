@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="230" viewBox="0 0 860 230" role="img" aria-label="AI agent to CraftLand MCP proxy to Craftland Studio" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="860" height="230" rx="14" fill="#0D1117"/>
+<path d="M230 78 H320" fill="none" stroke="#484F58" stroke-width="2"/><circle r="4" fill="#F0F6FC"><animateMotion dur="1.6s" repeatCount="indefinite" path="M230 78 H320"/></circle>
+<path d="M540 78 H630" fill="none" stroke="#484F58" stroke-width="2"/><circle r="4" fill="#F0F6FC"><animateMotion dur="1.6s" repeatCount="indefinite" path="M540 78 H630"/></circle>
+<path d="M430 116 V160" fill="none" stroke="#484F58" stroke-width="2"/><circle r="4" fill="#F0F6FC"><animateMotion dur="1.2s" repeatCount="indefinite" path="M430 116 V160"/></circle>
+<rect x="30" y="40" width="200" height="76" rx="12" fill="#161B22" stroke="#8B949E"/><text x="130" y="74" text-anchor="middle" font-size="17" font-weight="600" fill="#F0F6FC">AI agent</text><text x="130" y="97" text-anchor="middle" font-size="12" fill="#8B949E">Claude Code, Codex, Cursor</text>
+<rect x="320" y="40" width="220" height="76" rx="12" fill="#161B22" stroke="#8B949E"/><text x="430" y="74" text-anchor="middle" font-size="17" font-weight="600" fill="#F0F6FC">CraftLand MCP</text><text x="430" y="97" text-anchor="middle" font-size="12" fill="#8B949E">proxy</text>
+<rect x="630" y="40" width="200" height="76" rx="12" fill="#161B22" stroke="#8B949E"/><text x="730" y="74" text-anchor="middle" font-size="17" font-weight="600" fill="#F0F6FC">Craftland Studio</text><text x="730" y="97" text-anchor="middle" font-size="12" fill="#8B949E">MCP server</text>
+<text x="275" y="66" text-anchor="middle" font-size="11" fill="#8B949E">stdio</text><text x="585" y="66" text-anchor="middle" font-size="11" fill="#8B949E">URL / command</text>
+<rect x="230" y="160" width="400" height="44" rx="22" fill="#161B22" stroke="#30363D"/><text x="430" y="187" text-anchor="middle" font-size="13" fill="#C9D1D9">Batch  ·  Tool search  ·  Read cache  ·  File tools</text>
+</svg>
