@@ -132,4 +132,25 @@ assert.match(w.content[0].text, /new editor errors \(1\):\n- compile error: unex
 await c.close();
 fs.rmSync(proj, { recursive: true, force: true });
 
+// 9. entry point starts with an absolute path and through a symlink (how npm installs bins)
+{
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cl link-"));
+  const entry = path.resolve("src/index.js");
+  const link = path.join(dir, "craftland-mcp");
+  const entries = [entry];
+  try { fs.symlinkSync(entry, link); entries.push(link); } catch {} // symlinks can need privileges on Windows
+  for (const e of entries) {
+    const cl = new Client({ name: "test", version: "0" }, { capabilities: {} });
+    await cl.connect(new StdioClientTransport({
+      command: "node",
+      args: [e],
+      env: { ...process.env, CRAFTLAND_MCP_COMMAND: "node", CRAFTLAND_MCP_ARGS: JSON.stringify([path.resolve("test/fake-upstream.js")]) },
+      stderr: "pipe",
+    }));
+    assert.ok((await cl.listTools()).tools.length > 0, e);
+    await cl.close();
+  }
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+
 console.log("all proxy tests passed");
