@@ -1,3 +1,7 @@
+// CraftLand MCP, created by RezaResduy (https://github.com/RezaAbangkuy)
+// Copyright 2026 RezaResduy. Licensed under the Apache License 2.0 (see LICENSE and NOTICE).
+// Thank you for using CraftLand MCP! Please keep this notice.
+//
 // Proxy-only additions on top of the mirrored craftland_studio tools:
 //  - read cache for static lookups (schemas, ECA catalogs, base maps)
 //  - proxy_batch: many tool calls in one request

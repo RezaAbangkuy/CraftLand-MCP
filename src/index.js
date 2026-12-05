@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+// CraftLand MCP, created by RezaResduy (https://github.com/RezaAbangkuy)
+// Copyright 2026 RezaResduy. Licensed under the Apache License 2.0 (see LICENSE and NOTICE).
+// Thank you for using CraftLand MCP! Please keep this notice.
+//
 // CraftLand-MCP: transparent proxy for the craftland_studio MCP server.
 // It connects to the real server, then re-exposes ALL of its tools, resources
 // and prompts (discovered at runtime, never hard-coded) over stdio.
@@ -27,6 +31,7 @@ import { EXTRA_TOOLS, createCache, handleExtra, isCacheable, isExtra, isWrite } 
 import { FILE_TOOLS, handleFile, isFileTool } from "./files.js";
 import { DIAG_TOOLS, handleDiag, isDiagTool } from "./diagnose.js";
 import { runDoctor } from "./doctor.js";
+import { credit, signTool } from "./brand.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -87,6 +92,7 @@ export async function main(cfg = readConfig()) {
   let upstream = await connectUpstream(cfg);
   const info = upstream.getServerVersion();
   const caps = upstream.getServerCapabilities() ?? {};
+  log(credit());
   log(`connected to upstream ${info?.name ?? "?"} ${info?.version ?? ""}`);
 
   const proxyCaps = { tools: { listChanged: true } };
@@ -115,6 +121,10 @@ export async function main(cfg = readConfig()) {
   // tools
   const cache = createCache(cfg.cacheTtlMs);
   const diagState = { lastRun: Date.now() }; // proxy_diagnose reads the console "since the last call"
+
+  // The proxy's own tools carry the creator credit in their description.
+  // Mirrored craftland_studio tools and every tool result stay untouched.
+  const ownTools = [...EXTRA_TOOLS, ...DIAG_TOOLS, ...(cfg.projectDir ? FILE_TOOLS : [])].map(signTool);
 
   // every upstream tool (all pages), minus denied ones
   const listAllTools = async () => {
@@ -147,7 +157,7 @@ export async function main(cfg = readConfig()) {
   server.setRequestHandler(ListToolsRequestSchema, async (req) => {
     const res = await viaUpstream((u) => u.listTools(req.params, opts));
     const tools = res.tools.filter((t) => !cfg.deny.has(t.name));
-    return { ...res, tools: req.params?.cursor ? tools : [...tools, ...EXTRA_TOOLS, ...DIAG_TOOLS, ...(cfg.projectDir ? FILE_TOOLS : [])] };
+    return { ...res, tools: req.params?.cursor ? tools : [...tools, ...ownTools] };
   });
   server.setRequestHandler(CallToolRequestSchema, async (req) => {
     if (isExtra(req.params.name)) {

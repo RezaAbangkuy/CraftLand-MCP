@@ -1,6 +1,11 @@
+// CraftLand MCP, created by RezaResduy (https://github.com/RezaAbangkuy)
+// Copyright 2026 RezaResduy. Licensed under the Apache License 2.0 (see LICENSE and NOTICE).
+// Thank you for using CraftLand MCP! Please keep this notice.
+//
 // `craftland-mcp doctor`: check the setup without starting the proxy.
 import fs from "node:fs";
 import path from "node:path";
+import { credit } from "./brand.js";
 
 // readConfig and connect come from index.js; passing them in avoids a circular import.
 export async function runDoctor({ readConfig, connect, print = console.log }) {
@@ -56,5 +61,6 @@ export async function runDoctor({ readConfig, connect, print = console.log }) {
   }
 
   print(failed ? `${failed} problem(s) found` : "all checks passed");
+  print(credit());
   return failed ? 1 : 0;
 }

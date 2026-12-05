@@ -1,3 +1,7 @@
+// CraftLand MCP, created by RezaResduy (https://github.com/RezaAbangkuy)
+// Copyright 2026 RezaResduy. Licensed under the Apache License 2.0 (see LICENSE and NOTICE).
+// Thank you for using CraftLand MCP! Please keep this notice.
+//
 // proxy_diagnose: find out what is wrong in the project without the agent playing the game.
 // Optional build, then it reads the editor console, groups repeated messages, maps each one to a
 // file under Assets/ and shows the source around the line, and can capture screenshots.
