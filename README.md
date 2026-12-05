@@ -2,7 +2,6 @@
 
 **English** | [Bahasa Indonesia](README.id.md)
 
-[![CI](https://github.com/cazaalibdiq/CraftLand-MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/cazaalibdiq/CraftLand-MCP/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-339933.svg)](package.json)
 [![MCP](https://img.shields.io/badge/protocol-MCP-6f42c1.svg)](https://modelcontextprotocol.io)
@@ -24,6 +23,16 @@ A transparent MCP proxy for **Craftland Studio**. It sits between your AI agent 
 - `proxy_find_tools` searches the catalog by keyword or category and returns names, short descriptions and required arguments, so an agent does not need all 104 schemas in context.
 - A read cache keeps static lookups (`entity-type-schemas-get`, `component-schema-get`, every `eca-list-*` / `eca-get-*`, `scene-map-list`, and similar) for five minutes. Any tool that looks like a write clears the cache.
 
+### Edit files without closing Craftland
+
+Set `CRAFTLAND_PROJECT_DIR` to your project folder (the one that contains `Assets/`) and the proxy adds three file tools:
+
+- `proxy_write_asset` edits a text asset such as an ECA `.fcg` script on disk while the editor stays open. It saves the editor's copy first, writes the file (the previous version is backed up), refreshes the asset in the editor, then reports whether the editor sees the new content and any new editor errors. Existing line endings are preserved.
+- `proxy_restore_asset` puts a backed-up version back.
+- `proxy_sync_assets` refreshes, in one call, every file under `Assets/` that something else changed on disk (git pull, an external editor).
+
+Writes are confined to `Assets/`. Backups go to `.craftland-mcp/` in the project folder; add it to your `.gitignore`.
+
 ### Stay in control
 
 - `CRAFTLAND_DENY` hides and blocks the tools you list, for example `asset-delete`. Blocked tools also fail inside `proxy_batch`.
@@ -34,7 +43,7 @@ See [Configuration](docs/configuration.md) for every option.
 
 ## Status
 
-The proxy is covered by automated tests that run against a mock upstream server: tool and resource mirroring, call forwarding, the deny list, the cache, `proxy_batch` and `proxy_find_tools`. It has **not** yet been verified end to end against a live Craftland Studio install, because how the Craftland MCP server is exposed (URL or command) depends on your setup. If you hit a problem on a real install, please [open an issue](https://github.com/cazaalibdiq/CraftLand-MCP/issues).
+The proxy is covered by automated tests that run against a mock upstream server: tool and resource mirroring, call forwarding, the deny list, the cache, `proxy_batch` and `proxy_find_tools`. That includes the file tools. It has **not** yet been verified end to end against a live Craftland Studio install, because how the Craftland MCP server is exposed (URL or command) depends on your setup. If you hit a problem on a real install, please [open an issue](https://github.com/cazaalibdiq/CraftLand-MCP/issues).
 
 ## Setup
 
@@ -56,6 +65,7 @@ Open your MCP client's config and look at the existing `craftland_studio` entry.
 |---|---|
 | URL, for example `http://localhost:PORT/mcp` | `CRAFTLAND_MCP_URL` |
 | command and args | `CRAFTLAND_MCP_COMMAND` and `CRAFTLAND_MCP_ARGS` |
+| optional: your project folder (contains `Assets/`) | `CRAFTLAND_PROJECT_DIR` |
 
 ### 3. Register the proxy
 
@@ -98,7 +108,7 @@ On start the proxy prints `proxying N tools` to stderr. Ask your agent to call `
 
 ## Tools
 
-The proxy exposes every Craftland tool plus two of its own.
+The proxy exposes every Craftland tool plus its own tools.
 
 | Category | Tools |
 |---|---|
@@ -115,6 +125,7 @@ The proxy exposes every Craftland tool plus two of its own.
 | Game and editor | 8 |
 | **Mirrored from Craftland** | **104** |
 | Proxy tools: `proxy_batch`, `proxy_find_tools` | 2 |
+| File tools, only with `CRAFTLAND_PROJECT_DIR`: `proxy_write_asset`, `proxy_restore_asset`, `proxy_sync_assets` | 3 |
 
 The full list with descriptions is in [docs/tools.md](docs/tools.md).
 
@@ -148,6 +159,7 @@ npm test
 ```
 src/index.js     proxy server: upstream connection, request forwarding
 src/extras.js    proxy-only features: read cache, proxy_batch, proxy_find_tools
+src/files.js     file tools: proxy_write_asset, proxy_restore_asset, proxy_sync_assets
 test/            mock upstream server and end-to-end proxy tests
 docs/            configuration and tool catalog (English and Indonesian)
 ```
