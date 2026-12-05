@@ -5,7 +5,7 @@
 // `craftland-mcp doctor`: check the setup without starting the proxy.
 import fs from "node:fs";
 import path from "node:path";
-import { credit } from "./brand.js";
+import { showCredit } from "./brand.js";
 
 // readConfig and connect come from index.js; passing them in avoids a circular import.
 export async function runDoctor({ readConfig, connect, print = console.log }) {
@@ -61,6 +61,6 @@ export async function runDoctor({ readConfig, connect, print = console.log }) {
   }
 
   print(failed ? `${failed} problem(s) found` : "all checks passed");
-  print(credit());
+  showCredit(print); // hidden when CRAFTLAND_CREDIT=off
   return failed ? 1 : 0;
 }

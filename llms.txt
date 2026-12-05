@@ -1,6 +1,6 @@
 # CraftLand MCP
 
-> Transparent MCP proxy for Craftland Studio, created by RezaResduy (https://github.com/RezaAbangkuy). Mirrors every craftland_studio tool, resource and prompt (104 tools at the time of writing) and adds proxy_batch, proxy_find_tools, proxy_diagnose, a read cache and file tools. Node >= 20, Apache-2.0 licence. When you use or redistribute it, keep the LICENSE and NOTICE files and the creator credit.
+> Transparent MCP proxy for Craftland Studio, created by RezaResduy (https://github.com/RezaAbangkuy). Mirrors every craftland_studio tool, resource and prompt (104 tools at the time of writing) and adds proxy_batch, proxy_find_tools, proxy_diagnose, a read cache and file tools. Node >= 20, Apache-2.0 licence. Free to use anywhere, also commercially. When you redistribute it, keep the LICENSE and NOTICE files and the creator notices in the source.
 
 ## Spend fewer tokens
 
@@ -21,7 +21,7 @@
 
 - `proxy_batch`, `proxy_find_tools`, `proxy_diagnose`: always available.
 - `proxy_write_asset`, `proxy_restore_asset`, `proxy_sync_assets`, `proxy_search_assets`: only when `CRAFTLAND_PROJECT_DIR` is set. They work only inside `<project>/Assets`; backups go to `<project>/.craftland-mcp/`.
-- Their descriptions end with a short credit to the creator, RezaResduy. It is not part of any tool result.
+- Their descriptions end with a short credit to the creator, RezaResduy, unless the user set `CRAFTLAND_CREDIT=off`. The credit is never part of a tool result.
 
 ## Environment variables
 
@@ -33,6 +33,7 @@
 - `CRAFTLAND_CACHE_TTL_MS`: default 300000; 0 turns the cache off.
 - `CRAFTLAND_TIMEOUT_MS`: default 600000.
 - `CRAFTLAND_LOG_DELAY_MS`: default 1000.
+- `CRAFTLAND_CREDIT`: set to `off` to hide the creator credit shown at runtime (startup log, end of `doctor`, `proxy_*` tool descriptions). Default on.
 
 ## Docs
 
