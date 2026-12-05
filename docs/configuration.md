@@ -32,7 +32,7 @@ Setting `CRAFTLAND_PROJECT_DIR` turns on the file tools. Without it they are not
 | Variable | Flag | Default | Description |
 |---|---|---|---|
 | `CRAFTLAND_PROJECT_DIR` | `--project` | none | Absolute path of the Craftland project folder, the one that contains `Assets/`. |
-| `CRAFTLAND_LOG_DELAY_MS` | | `1000` | How long `proxy_write_asset` waits after a refresh before it reads editor errors, so the compile step can report. |
+| `CRAFTLAND_LOG_DELAY_MS` | | `1000` | How long `proxy_write_asset` waits after a refresh before it reads editor errors, and `proxy_diagnose` waits after a build, so the compile step can report. |
 
 All file tools work only inside `<project>/Assets`. Backups and temporary files go to `<project>/.craftland-mcp/`; add that folder to `.gitignore`. At most 50 backup versions are kept. Only text files up to 5 MB are edited.
 
@@ -58,6 +58,10 @@ Restores a file from its backup and refreshes it. Arguments: `path`, optional `v
 ### `proxy_sync_assets`
 
 Refreshes the files under `Assets/` that changed on disk since the last sync (`.meta` files and hidden folders are skipped). Arguments: `since` (minutes back as a number, or an ISO time; default is the previous sync, or proxy start) and `dryRun` to only list the files.
+
+### `proxy_search_assets`
+
+Searches the text of files under `Assets/` on disk and returns `path:line` matches, to find where a variable, event or asset reference is used. Case-insensitive plain text; binary files, `.meta` files and files over 5 MB are skipped. Read-only. Arguments: `query` (required), `ext` to limit to one extension such as `fcg`, and `limit` (default `50` matching lines).
 
 ## Client setup
 
@@ -135,6 +139,28 @@ Searches the tool catalog.
 
 With no arguments it returns the number of tools and the categories.
 
+### `proxy_diagnose`
+
+Finds out what is wrong in the project and points at the file to fix. It does **not** run the game: the Craftland MCP server has no playtest tool. Play the map in the editor first, then call `proxy_diagnose` to read what the console collected. Always listed; the source snippets need `CRAFTLAND_PROJECT_DIR`.
+
+Steps: optional `game-build`, wait `CRAFTLAND_LOG_DELAY_MS`, read `game-console-get-logs` (one call per severity), keep the entries in the time window, group identical messages, find an `Assets/...` path with a line number in each message and show the source around that line, then optional `camera-screenshot` and `ui-snapshot`. A step that fails is noted in the report instead of failing the call.
+
+| Argument | Type | Description |
+|---|---|---|
+| `build` | `"debug"` or `"release"` | Run `game-build` first. Omit to only read the console. |
+| `since` | number or string | `"last"` (since the previous `proxy_diagnose`, or proxy start; default), `"all"`, minutes back, or an ISO time. With `build`, the default is only entries from that build. |
+| `types` | array | `"error"` and/or `"warning"`. Default `["error"]`. |
+| `category` | string | Only one log source: `editor`, `client`, `server`, `ai`, `system`, `build`, `resource`, `release`. |
+| `keyword` | string | Only entries that contain this text. |
+| `context` | number | Source lines shown above and below the error line. Default `3`, max `20`. |
+| `maxIssues` | number | Default `20`, max `100`. |
+| `screenshot` | boolean | Also capture `camera-screenshot` (editor 3D view, not a playtest). |
+| `ui` | boolean | Also capture `ui-snapshot`. |
+
+An empty report only means the console has no new entries. It does not prove the game works, because the console only shows code that has already run.
+
+A typical loop: play the map, `proxy_diagnose`, fix the file with `proxy_write_asset`, then `proxy_diagnose` with `build: "debug"` to check.
+
 ## Troubleshooting
 
 - **`Set CRAFTLAND_MCP_URL ...`**: no connection mode is configured. Set a URL or a command.
@@ -142,5 +168,6 @@ With no arguments it returns the number of tools and the categories.
 - **A call times out**: raise `CRAFTLAND_TIMEOUT_MS`.
 - **File tools are missing**: set `CRAFTLAND_PROJECT_DIR` to the folder that contains `Assets/`.
 - **`editor refresh failed`**: the file is already written on disk. Check that Craftland is running, then call `proxy_sync_assets`.
+- **`proxy_diagnose` finds nothing**: the console only holds code that has already run. Play the map, then call it again, or pass `since: "all"` to read older entries.
 - **Stale schema results**: set `CRAFTLAND_CACHE_TTL_MS=0` to rule the cache out.
 - **Logs**: the proxy writes to stderr. Check your client's MCP log for lines starting with `[craftland-mcp]`.

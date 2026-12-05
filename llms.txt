@@ -1,6 +1,6 @@
 # CraftLand MCP
 
-> Transparent MCP proxy for Craftland Studio. Mirrors every craftland_studio tool, resource and prompt (104 tools at the time of writing) and adds proxy_batch, proxy_find_tools, a read cache and file tools. Node >= 20, MIT licence.
+> Transparent MCP proxy for Craftland Studio. Mirrors every craftland_studio tool, resource and prompt (104 tools at the time of writing) and adds proxy_batch, proxy_find_tools, proxy_diagnose, a read cache and file tools. Node >= 20, MIT licence.
 
 ## Spend fewer tokens
 
@@ -10,10 +10,17 @@
 - Edit a file with `proxy_write_asset` and `edits` (`[{ "old_str": "...", "new_str": "..." }]`, each `old_str` must match exactly once) instead of resending the whole `content`.
 - Use `proxy_sync_assets` with `dryRun: true` to see which files changed on disk before refreshing them.
 
+## Find what is broken
+
+- There is no playtest tool. Ask the user to play the map, then call `proxy_diagnose` (default: errors since the previous call). It groups repeated console messages and shows the source lines under `Assets/` that each error points at.
+- Fix with `proxy_write_asset`, then call `proxy_diagnose` with `{ "build": "debug" }` to rebuild and read only that build's errors.
+- Options: `since` ("last", "all", minutes, ISO time), `types` (["error", "warning"]), `category`, `keyword`, `context`, `maxIssues`, `screenshot`, `ui`.
+- An empty report does not prove the game works: the console only shows code that has run.
+
 ## Tools added by the proxy
 
-- `proxy_batch`, `proxy_find_tools`: always available.
-- `proxy_write_asset`, `proxy_restore_asset`, `proxy_sync_assets`: only when `CRAFTLAND_PROJECT_DIR` is set. They work only inside `<project>/Assets`; backups go to `<project>/.craftland-mcp/`.
+- `proxy_batch`, `proxy_find_tools`, `proxy_diagnose`: always available.
+- `proxy_write_asset`, `proxy_restore_asset`, `proxy_sync_assets`, `proxy_search_assets`: only when `CRAFTLAND_PROJECT_DIR` is set. They work only inside `<project>/Assets`; backups go to `<project>/.craftland-mcp/`.
 
 ## Environment variables
 

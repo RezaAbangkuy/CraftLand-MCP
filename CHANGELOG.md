@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.5.0]
+
+### Added
+- `proxy_diagnose`: optionally builds, reads the editor console, groups repeated messages, maps each error to a file and line under `Assets/` with the source around it, and can add screenshots. It does not run the game; play the map, then call it. / `proxy_diagnose`: build opsional, baca console editor, gabungkan pesan berulang, petakan tiap error ke file dan baris di `Assets/` beserta source di sekitarnya, dan bisa menambah screenshot. Tidak menjalankan game; mainkan map dulu, lalu panggil tool ini.
+
+### Changed
+- Tool catalog and configuration docs now cover `proxy_search_assets`. / Katalog tool dan dokumentasi konfigurasi sekarang mencakup `proxy_search_assets`.
+
 ## [0.4.0]
 
 ### Added

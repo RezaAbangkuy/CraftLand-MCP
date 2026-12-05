@@ -4,28 +4,30 @@
 
 Every tool in the Craftland sections below is mirrored from the `craftland_studio` MCP server (104 at the time of writing). The proxy adds its own tools on top. This page is a snapshot: the proxy always serves the live list it reads from Craftland on startup. Use `proxy_find_tools` to see the current descriptions and required arguments.
 
-- [Proxy tools](#proxy-tools-2) · [File tools](#file-tools-3)
+- [Proxy tools](#proxy-tools-3) · [File tools](#file-tools-4)
 - [Asset](#asset-14) · [Entities and components](#entities-and-components-12) · [Create new assets](#create-new-assets-11) · [Prefabs](#prefabs-5)
 - [Scene, camera, UI](#scene-camera-ui-9) · [Timeline](#timeline-8) · [Behavior tree and definitions](#behavior-tree-and-definitions-5)
 - [ECA catalog](#eca-catalog-12) · [ECA graph and scripts](#eca-graph-and-scripts-17)
 - [FC registration](#fc-registration-3) · [Game and editor](#game-and-editor-8)
 
-## Proxy tools (2)
+## Proxy tools (3)
 
 | Tool | Description |
 |---|---|
 | `proxy_batch` | Run up to 50 tool calls in one request, in order or in parallel. Stops at the first error unless `stopOnError` is `false`. |
 | `proxy_find_tools` | Search the catalog by keyword or category. Returns names, short descriptions and required arguments. |
+| `proxy_diagnose` | Find what is wrong: optional build, then read the editor console, group repeats, point each error at a file and line under `Assets/` with the source around it, optional screenshots. Does not run the game. |
 
 Arguments and behavior are documented in [Configuration](configuration.md#proxy-tools).
 
-## File tools (3)
+## File tools (4)
 
 | Tool | Description |
 |---|---|
 | `proxy_write_asset` | Edit a text asset on disk while the editor stays open: save, back up, write, refresh, verify, report editor errors. Takes `content` or exact-match `edits`. |
 | `proxy_restore_asset` | Restore a file from its backup (latest by default) and refresh it. `list` shows the versions. |
 | `proxy_sync_assets` | Refresh every file under `Assets/` that changed on disk since the last sync, in one call. |
+| `proxy_search_assets` | Search the text of files under `Assets/` on disk and return `path:line` matches. Read-only. |
 
 Only listed when `CRAFTLAND_PROJECT_DIR` is set. Arguments and safety rules are in [Configuration](configuration.md#file-tools). These tools cannot be nested inside `proxy_batch`.
 

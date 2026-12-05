@@ -56,6 +56,7 @@ One `proxy_batch` request runs three calls, then `proxy_search_assets` finds a l
 | Undoing a bad edit | Hope the editor's undo covers it | The previous version is backed up (the 50 most recent are kept) and `proxy_restore_asset` puts it back | Yes |
 | Files changed by `git pull` | Work out which files changed, then refresh them yourself | `proxy_sync_assets` finds them and refreshes them in one call | Yes |
 | Finding where something is used | Open files one by one | `proxy_search_assets` returns file and line for a text search | Not yet |
+| Finding out why the game breaks | Read the whole console and look up each file yourself | `proxy_diagnose` builds, reads the console, groups repeats and shows the source line each error points at | Yes |
 | Destructive tools | Always reachable | `CRAFTLAND_DENY` hides and blocks the ones you list, also inside `proxy_batch` | Yes |
 
 "Yes" means the behavior is covered by the automated test suite, which runs against a mock Craftland server.
@@ -81,7 +82,7 @@ Craftland Studio has its own AI chat panel, AI Smith, where you pick a provider 
 
 It depends on how many calls your agent makes per task. The more a task needs, the more it pays off: importing a model, refreshing, listing and editing a script becomes one batch instead of several round trips, and a repeated lookup is answered from the cache.
 
-If your agent only makes a handful of single calls per session, the difference is small, and the proxy adds one more process and up to six more tools (2 proxy tools, 4 file tools). The chart above counts round trips by design. Latency and token savings are not published because they have not been measured on a live Craftland Studio install yet.
+If your agent only makes a handful of single calls per session, the difference is small, and the proxy adds one more process and up to seven more tools (3 proxy tools, 4 file tools). The chart above counts round trips by design. Latency and token savings are not published because they have not been measured on a live Craftland Studio install yet.
 
 ## Quick start
 
@@ -109,12 +110,14 @@ Replace `PORT` with the port of your Craftland MCP server. For Windows, other cl
 
 Writes are confined to `Assets/`. Backups go to `.craftland-mcp/` in the project folder; add it to your `.gitignore`.
 
+**Finds what is broken.** `proxy_diagnose` can run `game-build`, then reads the editor console, groups repeated messages and, for each error that names a file under `Assets/` with a line number, shows the source around that line. It can add a screenshot of the editor view. It does not play the game, because the Craftland MCP server has no playtest tool: play the map yourself, then let the agent call `proxy_diagnose`, fix the file with `proxy_write_asset` and call it again with `build` to check.
+
 **Limits what agents can do.** `CRAFTLAND_DENY` hides and blocks the tools you list, for example `asset-delete`, also inside `proxy_batch`. The default timeout is 10 minutes so slow tools such as `game-build` can finish. Logs go to stderr only, so they never corrupt the MCP stream. See [Configuration](docs/configuration.md) for every option.
 
 ## Status
 
 > [!IMPORTANT]
-> The proxy is covered by automated tests that run against a mock upstream server: tool and resource mirroring, call forwarding, the deny list, the cache, `proxy_batch`, `proxy_find_tools` and the file tools (`proxy_search_assets` does not have a test in the suite yet).
+> The proxy is covered by automated tests that run against a mock upstream server: tool and resource mirroring, call forwarding, the deny list, the cache, `proxy_batch`, `proxy_find_tools`, `proxy_diagnose` and the file tools (`proxy_search_assets` does not have a test in the suite yet).
 >
 > It has **not** yet been verified end to end against a live Craftland Studio install, because how the Craftland MCP server is exposed (URL or command) depends on your setup. If you hit a problem on a real install, please [open an issue](https://github.com/RezaAbangkuy/CraftLand-MCP/issues), in Bahasa Indonesia or English. Results from real installs are the most useful help right now.
 
@@ -200,7 +203,7 @@ In Windows PowerShell, set `$env:CRAFTLAND_MCP_URL="http://localhost:PORT/mcp"` 
 
 ## Tools
 
-The proxy exposes every Craftland tool (**104**) plus **2** proxy tools and **4** file tools. The full list with descriptions is in [docs/tools.md](docs/tools.md).
+The proxy exposes every Craftland tool (**104**) plus **3** proxy tools and **4** file tools. The full list with descriptions is in [docs/tools.md](docs/tools.md).
 
 <details>
 <summary><b>Show tool count by category</b></summary>
@@ -219,7 +222,7 @@ The proxy exposes every Craftland tool (**104**) plus **2** proxy tools and **4*
 | FC registration | 3 |
 | Game and editor | 8 |
 | **Mirrored from Craftland** | **104** |
-| Proxy tools: `proxy_batch`, `proxy_find_tools` | 2 |
+| Proxy tools: `proxy_batch`, `proxy_find_tools`, `proxy_diagnose` | 3 |
 | File tools, only with `CRAFTLAND_PROJECT_DIR`: `proxy_write_asset`, `proxy_restore_asset`, `proxy_sync_assets`, `proxy_search_assets` | 4 |
 
 </details>
@@ -270,6 +273,13 @@ Yes. Set `CRAFTLAND_DENY=asset-delete` (comma-separated for more tools). Blocked
 </details>
 
 <details>
+<summary><b>Can the agent playtest the game?</b></summary>
+
+Not yet. The Craftland MCP server has no tool to start a play session or send input, so the proxy cannot add one. What it can do: play the map yourself, then the agent calls `proxy_diagnose` to read the errors, see the source lines they point at, fix the files and build again to check. If Craftland adds a playtest tool, the proxy mirrors it automatically.
+
+</details>
+
+<details>
 <summary><b>Where do the logs go?</b></summary>
 
 To stderr, prefixed with `[craftland-mcp]`, so they never mix with the MCP stream on stdout.
@@ -297,6 +307,7 @@ npm test
 src/index.js     proxy server: upstream connection, request forwarding
 src/extras.js    proxy-only features: read cache, proxy_batch, proxy_find_tools
 src/files.js     file tools: write, restore, sync and search assets
+src/diagnose.js  proxy_diagnose: build, read the console, map errors to source lines
 src/doctor.js    setup checks for the doctor command
 test/            mock upstream server and end-to-end proxy tests
 docs/            configuration and tool catalog (English and Indonesian), short translations
@@ -312,7 +323,7 @@ CraftLand MCP is made with all our heart by the Indonesian Craftland community, 
 
 What went into it:
 
-- An automated test suite that runs the real proxy against a mock Craftland server. It covers mirroring, call forwarding, the deny list, the cache, batching, tool search, the file tools, unsafe paths, and starting through a symlink the way npm installs it.
+- An automated test suite that runs the real proxy against a mock Craftland server. It covers mirroring, call forwarding, the deny list, the cache, batching, tool search, console diagnosis, the file tools, unsafe paths, and starting through a symlink the way npm installs it.
 - `doctor`, a setup check that exits with code 1 when something is wrong.
 - Docs in English and Bahasa Indonesia, plus short READMEs in nine more languages.
 - `llms.txt`, so agents can read a compact reference instead of the whole repository.
