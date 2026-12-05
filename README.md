@@ -227,7 +227,7 @@ src/extras.js    proxy-only features: read cache, proxy_batch, proxy_find_tools
 src/files.js     file tools: proxy_write_asset, proxy_restore_asset, proxy_sync_assets
 test/            mock upstream server and end-to-end proxy tests
 docs/            configuration and tool catalog (English and Indonesian), short translations
-assets/          ASCII art banner (banner.svg) and plain-text version (ascii-logo.txt)
+assets/          logo banner (banner.svg) and the old plain-text logo (ascii-logo.txt)
 llms.txt         compact reference for AI agents
 ```
 
