@@ -52,9 +52,30 @@ One `proxy_batch` request runs three calls, then `proxy_search_assets` finds a l
 | Finding the right tool | Read all 104 tool schemas | `proxy_find_tools` searches by keyword or category | Yes |
 | Repeated static lookups | Asked again every time | Cached for five minutes, and any write clears the cache | Yes |
 | Editing a script on disk | Close the editor first | `proxy_write_asset` saves, backs up, writes, refreshes and verifies while the editor stays open | Yes |
+| Knowing if an edit broke something | Find out later in the editor | `proxy_write_asset` reports whether the editor sees the new content and lists any new editor errors right away | Yes |
+| Undoing a bad edit | Hope the editor's undo covers it | The previous version is backed up (the 50 most recent are kept) and `proxy_restore_asset` puts it back | Yes |
+| Files changed by `git pull` | Work out which files changed, then refresh them yourself | `proxy_sync_assets` finds them and refreshes them in one call | Yes |
+| Finding where something is used | Open files one by one | `proxy_search_assets` returns file and line for a text search | Not yet |
 | Destructive tools | Always reachable | `CRAFTLAND_DENY` hides and blocks the ones you list, also inside `proxy_batch` | Yes |
 
 "Yes" means the behavior is covered by the automated test suite, which runs against a mock Craftland server.
+
+### Versus the built-in Craftland assistant
+
+Craftland Studio already has an AI assistant inside the editor. Per the [official Craftland docs](https://ffcraftland.garena.com/en/tutorial/cl/4-79), it is there to help players resolve issues and give simple answers to questions while they edit. CraftLand MCP does a different job, so this is less "which one" and more "which one for what".
+
+| | Built-in Craftland assistant | CraftLand MCP |
+|---|---|---|
+| What it is | An assistant inside the editor | A proxy between your own AI agent and the `craftland_studio` MCP server |
+| Main job | Answers questions while you edit | Lets an agent do the work: read, edit, search and batch changes in your project |
+| Editing scripts and assets | Not described in the public docs | Yes: `proxy_write_asset` with backup, refresh and verification |
+| Many calls in one request | Not described in the public docs | Yes: `proxy_batch`, up to 50 |
+| Undo for agent edits | Not described in the public docs | Yes: `proxy_restore_asset` |
+| Limiting what the agent may do | Not described in the public docs | Yes: `CRAFTLAND_DENY` |
+| Which AI you use | Chosen by Craftland | Your own agent: Claude Code, Codex CLI, Cursor and other MCP clients |
+| Needs | The Craftland editor | Craftland Studio running, plus an MCP client and Node.js 20 or newer |
+
+"Not described in the public docs" means the docs we found do not mention it, not that it is impossible. This table was checked against the docs in December 2026, and Craftland may add features later. You do not have to pick one: keep the built-in assistant for quick questions, and use CraftLand MCP when you want an agent to change the project.
 
 ### Is it worth it?
 
