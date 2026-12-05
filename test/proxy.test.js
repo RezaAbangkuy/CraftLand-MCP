@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
@@ -66,5 +69,67 @@ assert.match(f, /^1 match/);
 assert.match(f, /asset-delete - Delete an asset \| required: assetId/);
 assert.match(await txt("proxy_find_tools", { category: "scene" }), /scene-map-list/);
 await c.close();
+
+// 8. file tools: only exposed with CRAFTLAND_PROJECT_DIR; edit on disk, backup, refresh, verify, restore, sync
+const proj = fs.mkdtempSync(path.join(os.tmpdir(), "cl-proj-"));
+const asset = (p) => path.join(proj, p);
+fs.mkdirSync(asset("Assets/ECA"), { recursive: true });
+fs.writeFileSync(asset("Assets/ECA/a.fcg"), "hello\r\nworld\r\n");
+fs.writeFileSync(asset("secret.txt"), "outside");
+c = await startProxy({ CRAFTLAND_PROJECT_DIR: proj, FAKE_PROJECT_DIR: proj, CRAFTLAND_LOG_DELAY_MS: "0" });
+const names = (await c.listTools()).tools.map((t) => t.name);
+for (const n of ["proxy_write_asset", "proxy_restore_asset", "proxy_sync_assets"]) assert.ok(names.includes(n), n);
+const res = async (name, args) => c.callTool({ name, arguments: args });
+const callsLog = async () => JSON.parse((await res("fake-calls", {})).content[0].text).map((x) => x.name);
+
+// edit keeps CRLF, backs up, saves before and refreshes after
+let w = await res("proxy_write_asset", { path: "Assets/ECA/a.fcg", edits: [{ old_str: "hello\nworld", new_str: "hi\nworld" }] });
+assert.ok(!w.isError, w.content[0].text);
+assert.equal(fs.readFileSync(asset("Assets/ECA/a.fcg"), "utf8"), "hi\r\nworld\r\n");
+assert.match(w.content[0].text, /editor refreshed[\s\S]*editor content: matches[\s\S]*new editor errors: none/);
+const order = await callsLog();
+assert.ok(order.indexOf("asset-save") !== -1 && order.indexOf("asset-save") < order.indexOf("asset-refresh"));
+const backups = fs.readdirSync(asset(".craftland-mcp/backups"));
+assert.equal(fs.readFileSync(asset(`.craftland-mcp/backups/${backups[0]}/Assets/ECA/a.fcg`), "utf8"), "hello\r\nworld\r\n");
+
+// bad edits and unsafe paths write nothing
+w = await res("proxy_write_asset", { path: "Assets/ECA/a.fcg", edits: [{ old_str: "nope", new_str: "x" }] });
+assert.equal(w.isError, true);
+assert.match(w.content[0].text, /found 0 times/);
+for (const bad of ["Assets/../secret.txt", "../secret.txt", "secret.txt", path.join(proj, "secret.txt")]) {
+  assert.equal((await res("proxy_write_asset", { path: bad, content: "pwn" })).isError, true, bad);
+}
+assert.equal(fs.readFileSync(asset("secret.txt"), "utf8"), "outside");
+assert.equal((await res("proxy_write_asset", { path: "Assets/ECA/new.fcg", content: "x" })).isError, true); // needs create
+w = await res("proxy_write_asset", { path: "Assets/ECA/new.fcg", content: "x", create: true });
+assert.match(w.content[0].text, /created/);
+assert.equal((await res("proxy_write_asset", { path: "Assets/ECA/new.fcg", content: "x" })).content[0].text.includes("no change"), true);
+
+// restore: list, then put the original back
+assert.equal((await res("proxy_restore_asset", { path: "Assets/ECA/a.fcg", list: true })).content[0].text, backups[0]);
+w = await res("proxy_restore_asset", { path: "Assets/ECA/a.fcg" });
+assert.ok(!w.isError, w.content[0].text);
+assert.equal(fs.readFileSync(asset("Assets/ECA/a.fcg"), "utf8"), "hello\r\nworld\r\n");
+
+// sync: only files newer than `since`, .meta skipped
+const old = new Date("2020-01-01");
+fs.utimesSync(asset("Assets/ECA/a.fcg"), old, old);
+fs.utimesSync(asset("Assets/ECA/new.fcg"), old, old);
+fs.writeFileSync(asset("Assets/ECA/b.fcg"), "b");
+fs.writeFileSync(asset("Assets/ECA/b.fcg.meta"), "m");
+let sy = await res("proxy_sync_assets", { since: 5, dryRun: true });
+assert.match(sy.content[0].text, /1 changed file\(s\):\nAssets\/ECA\/b\.fcg$/);
+sy = await res("proxy_sync_assets", { since: 5 });
+assert.match(sy.content[0].text, /1 file\(s\) refreshed/);
+const lastRefresh = JSON.parse((await res("fake-calls", {})).content[0].text).filter((x) => x.name === "asset-refresh").pop();
+assert.deepEqual(lastRefresh.args.targets, ["Assets/ECA/b.fcg"]);
+await c.close();
+
+// editor errors after a write are reported
+c = await startProxy({ CRAFTLAND_PROJECT_DIR: proj, FAKE_PROJECT_DIR: proj, CRAFTLAND_LOG_DELAY_MS: "0", FAKE_ERRORS: "1" });
+w = await res("proxy_write_asset", { path: "Assets/ECA/b.fcg", content: "broken" });
+assert.match(w.content[0].text, /new editor errors \(1\):\n- compile error: unexpected token/);
+await c.close();
+fs.rmSync(proj, { recursive: true, force: true });
 
 console.log("all proxy tests passed");
