@@ -9,6 +9,7 @@
 [![Stars](https://img.shields.io/github/stars/RezaAbangkuy/CraftLand-MCP?color=FFB000)](https://github.com/RezaAbangkuy/CraftLand-MCP/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/RezaAbangkuy/CraftLand-MCP?color=FFB000)](https://github.com/RezaAbangkuy/CraftLand-MCP/commits/main)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Made in Pati, Indonesia](https://img.shields.io/badge/made%20in-Pati%2C%20Indonesia-CE1126.svg)](#indonesian-community-from-pati)
 
 **English** | [Bahasa Indonesia](README.id.md) | [Bahasa Melayu](docs/translations/README.ms.md) | [简体中文](docs/translations/README.zh-CN.md) | [日本語](docs/translations/README.ja.md) | [العربية](docs/translations/README.ar.md) | [Español](docs/translations/README.es.md) | [Français](docs/translations/README.fr.md) | [Deutsch](docs/translations/README.de.md) | [Português (BR)](docs/translations/README.pt-BR.md) | [Русский](docs/translations/README.ru.md)
 
@@ -53,6 +54,7 @@ Replace `PORT` with the port of your Craftland MCP server. For Windows, other cl
 - [FAQ](#faq)
 - [Documentation](#documentation)
 - [Development](#development)
+- [Indonesian community from Pati](#indonesian-community-from-pati)
 - [Contributors](#contributors)
 - [Star history](#star-history)
 
@@ -235,6 +237,23 @@ llms.txt         compact reference for AI agents
 
 Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
+## Indonesian community from Pati
+
+<div align="center">
+
+🇮🇩 **Built in Pati, Central Java. Open to Craftland creators everywhere.**
+
+</div>
+
+CraftLand MCP grows from Pati, and creators and developers from all over Indonesia and beyond are welcome to shape it.
+
+| Want to | Start here |
+|---|---|
+| Ask for help | [Open an issue](https://github.com/RezaAbangkuy/CraftLand-MCP/issues), in Bahasa Indonesia or English |
+| Suggest a feature | [Use the feature request template](https://github.com/RezaAbangkuy/CraftLand-MCP/issues/new/choose) |
+| Contribute code or docs | [Read the contributing guide](CONTRIBUTING.md) |
+| Test on a real Craftland Studio install | [Share your results](https://github.com/RezaAbangkuy/CraftLand-MCP/issues), this is the help the project needs most |
+
 ## Contributors
 
 <a href="https://github.com/RezaAbangkuy/CraftLand-MCP/graphs/contributors">
@@ -252,5 +271,7 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 <div align="center">
 
 [Report issues](https://github.com/RezaAbangkuy/CraftLand-MCP/issues) · [Report a security vulnerability](SECURITY.md) · MIT Licensed
+
+Made with care in Pati, Indonesia 🇮🇩
 
 </div>

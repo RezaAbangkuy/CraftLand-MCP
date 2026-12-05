@@ -11,6 +11,7 @@ Bolak-balik dikit, konteks irit, semua tool tetap ada. W banget buat agen AI kam
 [![Stars](https://img.shields.io/github/stars/RezaAbangkuy/CraftLand-MCP?color=FFB000)](https://github.com/RezaAbangkuy/CraftLand-MCP/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/RezaAbangkuy/CraftLand-MCP?color=FFB000)](https://github.com/RezaAbangkuy/CraftLand-MCP/commits/main)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Dibuat di Pati, Indonesia](https://img.shields.io/badge/dibuat%20di-Pati%2C%20Indonesia-CE1126.svg)](#komunitas-indonesia-dari-pati)
 
 [English](README.md) | **Bahasa Indonesia** | [Bahasa Melayu](docs/translations/README.ms.md) | [简体中文](docs/translations/README.zh-CN.md) | [日本語](docs/translations/README.ja.md) | [العربية](docs/translations/README.ar.md) | [Español](docs/translations/README.es.md) | [Français](docs/translations/README.fr.md) | [Deutsch](docs/translations/README.de.md) | [Português (BR)](docs/translations/README.pt-BR.md) | [Русский](docs/translations/README.ru.md)
 
@@ -55,6 +56,7 @@ Ganti `PORT` dengan port server MCP Craftland kamu. Buat Windows, client lain, d
 - [FAQ](#faq)
 - [Dokumentasi](#dokumentasi)
 - [Pengembangan](#pengembangan)
+- [Komunitas Indonesia dari Pati](#komunitas-indonesia-dari-pati)
 
 ## Fitur
 
@@ -235,10 +237,29 @@ llms.txt         referensi ringkas untuk agen AI
 
 Kontribusi sangat diterima, baca [CONTRIBUTING.md](CONTRIBUTING.md) dulu ya.
 
+## Komunitas Indonesia dari Pati
+
+<div align="center">
+
+🇮🇩 **Dibangun di Pati, Jawa Tengah. Terbuka untuk kreator Craftland di mana pun.**
+
+</div>
+
+CraftLand MCP tumbuh dari Pati, dan kreator serta developer dari seluruh Indonesia (dan luar negeri) dipersilakan ikut membentuknya.
+
+| Mau apa | Mulai dari sini |
+|---|---|
+| Tanya atau minta bantuan | [Buka issue](https://github.com/RezaAbangkuy/CraftLand-MCP/issues), boleh pakai Bahasa Indonesia atau Inggris |
+| Usul fitur | [Pakai template feature request](https://github.com/RezaAbangkuy/CraftLand-MCP/issues/new/choose) |
+| Bantu kode atau dokumentasi | [Baca panduan kontribusi](CONTRIBUTING.md) |
+| Coba di Craftland Studio sungguhan | [Bagikan hasilnya](https://github.com/RezaAbangkuy/CraftLand-MCP/issues), ini bantuan yang paling dibutuhkan proyek |
+
 ---
 
 <div align="center">
 
 [Laporkan masalah](https://github.com/RezaAbangkuy/CraftLand-MCP/issues) · [Laporkan celah keamanan](SECURITY.md) · Lisensi MIT
+
+Dibuat sepenuh hati di Pati, Indonesia 🇮🇩
 
 </div>
