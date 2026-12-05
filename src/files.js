@@ -98,7 +98,7 @@ async function up(callTool, name, args) {
   }
 }
 
-function resolveAsset(projectDir, input) {
+export function resolveAsset(projectDir, input) {
   if (typeof input !== "string" || !input) throw new Error("path is required");
   const rel0 = input.replace(/^asset:\/\//, "").replace(/\\/g, "/").replace(/^\.\//, "");
   if (!rel0.startsWith("Assets/")) throw new Error(`path must start with Assets/ (got ${input})`);
@@ -110,7 +110,7 @@ function resolveAsset(projectDir, input) {
 }
 
 // The nearest existing ancestor must really live inside the project (guards against symlinks).
-async function assertInside(root, abs) {
+export async function assertInside(root, abs) {
   const realRoot = await fs.realpath(root);
   for (let p = abs; ; p = path.dirname(p)) {
     try {
@@ -123,7 +123,7 @@ async function assertInside(root, abs) {
   }
 }
 
-async function readText(abs) {
+export async function readText(abs) {
   try {
     const buf = await fs.readFile(abs);
     if (buf.includes(0)) throw new Error("binary file: only text assets can be edited");

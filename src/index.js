@@ -25,6 +25,7 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import { EXTRA_TOOLS, createCache, handleExtra, isCacheable, isExtra, isWrite } from "./extras.js";
 import { FILE_TOOLS, handleFile, isFileTool } from "./files.js";
+import { DIAG_TOOLS, handleDiag, isDiagTool } from "./diagnose.js";
 import { runDoctor } from "./doctor.js";
 import fs from "node:fs";
 import path from "node:path";
@@ -59,7 +60,7 @@ function readConfig(argv = process.argv.slice(2), env = process.env) {
 
 // ---- upstream connection ----
 async function connectUpstream(cfg) {
-  const client = new Client({ name: "craftland-mcp-proxy", version: "0.4.0" }, { capabilities: {} });
+  const client = new Client({ name: "craftland-mcp-proxy", version: "0.5.0" }, { capabilities: {} });
   if (cfg.command) {
     await client.connect(new StdioClientTransport({
       command: cfg.command,
@@ -113,6 +114,7 @@ export async function main(cfg = readConfig()) {
 
   // tools
   const cache = createCache(cfg.cacheTtlMs);
+  const diagState = { lastRun: Date.now() }; // proxy_diagnose reads the console "since the last call"
 
   // every upstream tool (all pages), minus denied ones
   const listAllTools = async () => {
@@ -145,11 +147,14 @@ export async function main(cfg = readConfig()) {
   server.setRequestHandler(ListToolsRequestSchema, async (req) => {
     const res = await viaUpstream((u) => u.listTools(req.params, opts));
     const tools = res.tools.filter((t) => !cfg.deny.has(t.name));
-    return { ...res, tools: req.params?.cursor ? tools : [...tools, ...EXTRA_TOOLS, ...(cfg.projectDir ? FILE_TOOLS : [])] };
+    return { ...res, tools: req.params?.cursor ? tools : [...tools, ...EXTRA_TOOLS, ...DIAG_TOOLS, ...(cfg.projectDir ? FILE_TOOLS : [])] };
   });
   server.setRequestHandler(CallToolRequestSchema, async (req) => {
     if (isExtra(req.params.name)) {
       return handleExtra(req.params.name, req.params.arguments, { callTool, listTools: listAllTools });
+    }
+    if (isDiagTool(req.params.name)) {
+      return handleDiag(req.params.name, req.params.arguments, { callTool, projectDir: cfg.projectDir, logDelayMs: cfg.logDelayMs, state: diagState });
     }
     if (cfg.projectDir && isFileTool(req.params.name)) {
       return handleFile(req.params.name, req.params.arguments, { callTool, projectDir: cfg.projectDir, logDelayMs: cfg.logDelayMs });

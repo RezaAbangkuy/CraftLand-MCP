@@ -1,7 +1,7 @@
 {
   "name": "craftland-mcp",
-  "version": "0.4.0",
-  "description": "Transparent MCP proxy for Craftland Studio: mirrors every craftland_studio tool, resource and prompt, and adds batching, tool search, a read cache and file tools that work while the editor stays open.",
+  "version": "0.5.0",
+  "description": "Transparent MCP proxy for Craftland Studio: mirrors every craftland_studio tool, resource and prompt, and adds batching, tool search, a read cache, console diagnosis and file tools that work while the editor stays open.",
   "type": "module",
   "main": "src/index.js",
   "bin": { "craftland-mcp": "src/index.js" },
@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node src/index.js",
     "doctor": "node src/index.js doctor",
-    "test": "node test/proxy.test.js && node test/doctor.test.js"
+    "test": "node test/proxy.test.js && node test/doctor.test.js && node test/diagnose.test.js"
   },
   "keywords": ["mcp", "model-context-protocol", "mcp-server", "mcp-proxy", "craftland", "craftland-studio", "proxy", "ai-agents", "claude-code", "codex", "game-development"],
   "repository": { "type": "git", "url": "git+https://github.com/RezaAbangkuy/CraftLand-MCP.git" },

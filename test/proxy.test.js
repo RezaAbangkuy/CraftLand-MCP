@@ -19,7 +19,7 @@ async function startProxy(extraEnv = {}) {
 // 1. every upstream tool is mirrored, with schema intact
 let c = await startProxy();
 const { tools } = await c.listTools();
-assert.deepEqual(tools.map((t) => t.name).sort(), ["asset-delete", "asset-refresh", "proxy_batch", "proxy_find_tools", "scene-map-list"]);
+assert.deepEqual(tools.map((t) => t.name).sort(), ["asset-delete", "asset-refresh", "proxy_batch", "proxy_diagnose", "proxy_find_tools", "scene-map-list"]);
 assert.deepEqual(tools.find((t) => t.name === "asset-refresh").inputSchema.required, ["targets"]);
 assert.equal(c.getServerVersion().name, "fake-craftland");
 assert.equal(c.getInstructions(), "fake instructions");
@@ -35,7 +35,7 @@ await c.close();
 
 // 4. CRAFTLAND_DENY hides and blocks a tool
 c = await startProxy({ CRAFTLAND_DENY: "asset-delete" });
-assert.deepEqual((await c.listTools()).tools.map((t) => t.name).sort(), ["asset-refresh", "proxy_batch", "proxy_find_tools", "scene-map-list"]);
+assert.deepEqual((await c.listTools()).tools.map((t) => t.name).sort(), ["asset-refresh", "proxy_batch", "proxy_diagnose", "proxy_find_tools", "scene-map-list"]);
 await assert.rejects(c.callTool({ name: "asset-delete", arguments: { assetId: "x" } }), /blocked/);
 await c.close();
 
@@ -129,6 +129,11 @@ await c.close();
 c = await startProxy({ CRAFTLAND_PROJECT_DIR: proj, FAKE_PROJECT_DIR: proj, CRAFTLAND_LOG_DELAY_MS: "0", FAKE_ERRORS: "1" });
 w = await res("proxy_write_asset", { path: "Assets/ECA/b.fcg", content: "broken" });
 assert.match(w.content[0].text, /new editor errors \(1\):\n- compile error: unexpected token/);
+
+// proxy_diagnose through the proxy: reads the console and shows the issue (works without the file tools too)
+const d = await res("proxy_diagnose", { since: "all" });
+assert.ok(!d.isError, d.content[0].text);
+assert.match(d.content[0].text, /1 distinct issue\(s\)[\s\S]*\[error\] editor: compile error: unexpected token/);
 await c.close();
 fs.rmSync(proj, { recursive: true, force: true });
 
