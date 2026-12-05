@@ -86,12 +86,29 @@ Kalau agen kamu cuma bikin beberapa call tunggal per sesi, selisihnya kecil, dan
 
 ## Mulai cepat
 
+Butuh Node.js 20 atau lebih baru dan git. Nggak perlu clone, nggak perlu `npm install`. Ganti `PORT` dengan port server MCP Craftland kamu.
+
 ```bash
-git clone https://github.com/RezaAbangkuy/CraftLand-MCP.git && cd CraftLand-MCP && npm install
-claude mcp add craftland -e CRAFTLAND_MCP_URL=http://localhost:PORT/mcp -- node "$(pwd)/src/index.js"
+# 1. Cek koneksi (sekalian ngisi cache npx, jadi start pertama di client kamu cepat)
+CRAFTLAND_MCP_URL=http://localhost:PORT/mcp npx -y github:RezaAbangkuy/CraftLand-MCP doctor
+
+# 2. Daftarin ke client (contoh Claude Code)
+claude mcp add craftland --scope user -e CRAFTLAND_MCP_URL=http://localhost:PORT/mcp -- npx -y github:RezaAbangkuy/CraftLand-MCP
 ```
 
-Ganti `PORT` dengan port server MCP Craftland kamu. Buat Windows, client lain, dan setup berbasis command, lanjut ke [Instalasi](#instalasi).
+Bukan pakai Claude Code? Di [Instalasi](#instalasi) ada config siap copy-paste buat Codex, Gemini CLI, Qwen Code, OpenCode, Cursor, VS Code, Cline, Roo Code, Kilo Code, Continue, Windsurf, Zed, Antigravity, dan Claude Desktop, plus catatan buat Windows, Linux, macOS, WSL, dan 9Router.
+
+### Suruh AI kamu yang masangin
+
+Paste ini ke agen kamu, biar dia yang ngerjain setup-nya:
+
+```text
+Pasangin proxy CraftLand MCP (https://github.com/RezaAbangkuy/CraftLand-MCP) di client ini.
+Ikuti bagian "Install (for AI agents)" di
+https://raw.githubusercontent.com/RezaAbangkuy/CraftLand-MCP/main/llms.txt
+Cari dulu entry craftland_studio yang sudah ada, tanya aku kalau URL atau command-nya nggak ketemu,
+ganti entry itu (jangan sentuh MCP server lain punyaku), lalu jalanin doctor dan kasih tahu hasilnya.
+```
 
 ## Fitur
 
@@ -123,15 +140,17 @@ Penulisan dibatasi di `Assets/`. Backup masuk ke `.craftland-mcp/` di folder pro
 
 ## Instalasi
 
-### 1. Install
+Tiga langkah: pilih cara jalanin proxy, cari tahu cara client kamu nyambung ke Craftland, lalu daftarin proxy ke client. Butuh Node.js 20 atau lebih baru. Git dibutuhkan buat install `github:` dan buat clone.
 
-```bash
-git clone https://github.com/RezaAbangkuy/CraftLand-MCP.git
-cd CraftLand-MCP
-npm install
-```
+### 1. Pilih cara jalanin
 
-Butuh Node.js 20 atau lebih baru.
+| | Caranya | Cocok buat |
+|---|---|---|
+| **A. npx (disarankan)** | `npx -y github:RezaAbangkuy/CraftLand-MCP` | Nggak perlu clone atau install apa-apa. Start pertama download paketnya (sekitar 10 detik), start berikutnya pakai cache npx. |
+| **B. Install global** | `npm install -g github:RezaAbangkuy/CraftLand-MCP`, lalu jalanin `craftland-mcp` | Start cepat terus. Update dengan jalanin perintah yang sama lagi. |
+| **C. Clone** | `git clone https://github.com/RezaAbangkuy/CraftLand-MCP.git`, lalu `cd CraftLand-MCP && npm install`, lalu jalanin `node /path/absolut/ke/CraftLand-MCP/src/index.js` | Development, pemakaian offline, atau client yang nggak bisa jalanin `npx` (sering kejadian dengan nvm di Linux dan macOS, lihat [Windows, Linux, macOS, dan WSL](#windows-linux-macos-dan-wsl)). |
+
+Contoh di bawah pakai **A**. Buat **B** ganti `npx -y github:RezaAbangkuy/CraftLand-MCP` dengan `craftland-mcp`. Buat **C** pakai `node` sebagai command dan path ke `src/index.js` sebagai argumennya.
 
 ### 2. Cari tahu cara client kamu nyalain Craftland
 
@@ -143,54 +162,358 @@ Buka config MCP client kamu, lalu lihat entry `craftland_studio` yang sudah ada.
 | command dan args | `CRAFTLAND_MCP_COMMAND` dan `CRAFTLAND_MCP_ARGS` |
 | opsional: folder project kamu (ada `Assets/`-nya) | `CRAFTLAND_PROJECT_DIR` |
 
-### 3. Daftarin proxy
+Berguna juga: `CRAFTLAND_DENY=asset-delete` buat ngeblokir hapus aset. Semua opsi ada di [Konfigurasi](docs/id/configuration.md).
 
-Ganti entry `craftland_studio` yang asli dengan proxy ini. Kalau nggak diganti, tool-nya muncul dobel.
+Isi ini di blok `env` client (atau flag `-e`), bukan di shell kamu, karena yang nyalain proxy itu client.
 
-**Claude Code**
+### 3. Daftarin proxy ke client
+
+Ganti entry `craftland_studio` yang asli dengan proxy ini. Kalau nggak diganti, tool-nya muncul dobel. Klik client kamu buat lihat config-nya. `~` artinya folder home kamu (di Windows `C:\Users\kamu`).
+
+#### Agen terminal
+
+<details>
+<summary><b>Claude Code</b></summary>
 
 ```bash
-claude mcp add craftland -e CRAFTLAND_MCP_URL=http://localhost:PORT/mcp -- node /path/absolut/ke/CraftLand-MCP/src/index.js
+claude mcp add craftland --scope user \
+  -e CRAFTLAND_MCP_URL=http://localhost:PORT/mcp \
+  -e CRAFTLAND_PROJECT_DIR=/path/ke/project/kamu \
+  -- npx -y github:RezaAbangkuy/CraftLand-MCP
 ```
 
-**Codex CLI** (`~/.codex/config.toml`)
+`--scope user` bikin proxy tersedia di semua folder. Hapus kalau mau buat project yang lagi dibuka aja. Di Windows taruh `cmd /c` sebelum `npx`: `-- cmd /c npx -y github:RezaAbangkuy/CraftLand-MCP`.
 
-```toml
-[mcp_servers.craftland]
-command = "node"
-args = ["/path/absolut/ke/CraftLand-MCP/src/index.js"]
-env = { CRAFTLAND_MCP_URL = "http://localhost:PORT/mcp" }
-```
-
-**Client lain (Cursor, Claude Desktop, dll.)**
+Mau dibagi ke tim? Taruh di `.mcp.json` di root project:
 
 ```json
 {
   "mcpServers": {
     "craftland": {
-      "command": "node",
-      "args": ["/path/absolut/ke/CraftLand-MCP/src/index.js"],
+      "command": "npx",
+      "args": ["-y", "github:RezaAbangkuy/CraftLand-MCP"],
       "env": { "CRAFTLAND_MCP_URL": "http://localhost:PORT/mcp" }
     }
   }
 }
 ```
 
-Di Windows pakai path kayak `C:/Users/kamu/CraftLand-MCP/src/index.js`.
+Cek pakai `claude mcp list`, atau `/mcp` di dalam Claude Code.
 
-### 4. Restart client
+</details>
+
+<details>
+<summary><b>Codex CLI</b> (<code>~/.codex/config.toml</code>)</summary>
+
+```bash
+codex mcp add craftland --env CRAFTLAND_MCP_URL=http://localhost:PORT/mcp -- npx -y github:RezaAbangkuy/CraftLand-MCP
+```
+
+Atau edit filenya sendiri:
+
+```toml
+[mcp_servers.craftland]
+command = "npx"
+args = ["-y", "github:RezaAbangkuy/CraftLand-MCP"]
+env = { CRAFTLAND_MCP_URL = "http://localhost:PORT/mcp" }
+```
+
+Di Windows pakai `command = "cmd"` dan `args = ["/c", "npx", "-y", "github:RezaAbangkuy/CraftLand-MCP"]`.
+
+</details>
+
+<details>
+<summary><b>Gemini CLI</b> (<code>~/.gemini/settings.json</code>) dan <b>Qwen Code</b> (<code>~/.qwen/settings.json</code>)</summary>
+
+Bentuknya sama. Tambahin ini ke file settings punya salah satunya yang kamu pakai (project juga bisa punya `.gemini/settings.json` atau `.qwen/settings.json` sendiri):
+
+```json
+{
+  "mcpServers": {
+    "craftland": {
+      "command": "npx",
+      "args": ["-y", "github:RezaAbangkuy/CraftLand-MCP"],
+      "env": { "CRAFTLAND_MCP_URL": "http://localhost:PORT/mcp" }
+    }
+  }
+}
+```
+
+Cek pakai `/mcp` di dalam CLI-nya.
+
+</details>
+
+<details>
+<summary><b>OpenCode</b> (<code>opencode.json</code> di project, atau <code>~/.config/opencode/opencode.json</code>)</summary>
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "craftland": {
+      "type": "local",
+      "command": ["npx", "-y", "github:RezaAbangkuy/CraftLand-MCP"],
+      "enabled": true,
+      "environment": { "CRAFTLAND_MCP_URL": "http://localhost:PORT/mcp" }
+    }
+  }
+}
+```
+
+Di OpenCode, `command` itu satu array (program dan argumen jadi satu) dan variabelnya masuk ke `environment`. Dokumen OpenCode yang lebih baru nampilin entry yang sama di bawah `mcp.servers`; kalau `mcp.craftland` nggak kebaca, ikutin dokumen versi kamu.
+
+</details>
+
+#### Editor dan ekstensi
+
+<details>
+<summary><b>Cursor</b> (<code>~/.cursor/mcp.json</code>, atau <code>.cursor/mcp.json</code> di project)</summary>
+
+```json
+{
+  "mcpServers": {
+    "craftland": {
+      "command": "npx",
+      "args": ["-y", "github:RezaAbangkuy/CraftLand-MCP"],
+      "env": { "CRAFTLAND_MCP_URL": "http://localhost:PORT/mcp" }
+    }
+  }
+}
+```
+
+Lalu buka Cursor Settings, MCP, dan nyalain `craftland`.
+
+</details>
+
+<details>
+<summary><b>VS Code dengan GitHub Copilot</b> (<code>.vscode/mcp.json</code>)</summary>
+
+VS Code pakai `servers`, bukan `mcpServers`:
+
+```json
+{
+  "servers": {
+    "craftland": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "github:RezaAbangkuy/CraftLand-MCP"],
+      "env": { "CRAFTLAND_MCP_URL": "http://localhost:PORT/mcp" }
+    }
+  }
+}
+```
+
+Buat semua project sekaligus, jalanin **MCP: Open User Configuration** dari Command Palette dan taruh entry yang sama di situ. Pakai Copilot Chat dalam mode Agent.
+
+</details>
+
+<details>
+<summary><b>Cline, Roo Code, dan Kilo Code</b> (ekstensi VS Code)</summary>
+
+Buka panel ekstensinya, klik ikon MCP Servers, lalu pilih opsi buat edit setting MCP (di Cline: Configure, lalu **Configure MCP Servers**; di Roo Code: **Edit Global MCP** atau **Edit Project MCP**; Kilo Code alurnya sama). Tambahin:
+
+```json
+{
+  "mcpServers": {
+    "craftland": {
+      "command": "npx",
+      "args": ["-y", "github:RezaAbangkuy/CraftLand-MCP"],
+      "env": { "CRAFTLAND_MCP_URL": "http://localhost:PORT/mcp" }
+    }
+  }
+}
+```
+
+Simpan, lalu servernya muncul di daftar MCP beserta tool-nya.
+
+</details>
+
+<details>
+<summary><b>Continue</b> (ekstensi VS Code dan JetBrains)</summary>
+
+Buat file `.continue/mcpServers/craftland.yaml` di project kamu:
+
+```yaml
+name: CraftLand MCP
+version: 0.0.1
+schema: v1
+mcpServers:
+  - name: craftland
+    command: npx
+    args:
+      - "-y"
+      - "github:RezaAbangkuy/CraftLand-MCP"
+    env:
+      CRAFTLAND_MCP_URL: "http://localhost:PORT/mcp"
+```
+
+Tool MCP cuma tersedia di mode Agent Continue.
+
+</details>
+
+<details>
+<summary><b>Windsurf</b> (<code>~/.codeium/windsurf/mcp_config.json</code>)</summary>
+
+Filenya juga bisa dibuka dari Cascade: klik ikon MCPs, lalu Configure.
+
+```json
+{
+  "mcpServers": {
+    "craftland": {
+      "command": "npx",
+      "args": ["-y", "github:RezaAbangkuy/CraftLand-MCP"],
+      "env": { "CRAFTLAND_MCP_URL": "http://localhost:PORT/mcp" }
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><b>Zed</b> (<code>settings.json</code>)</summary>
+
+Zed pakai `context_servers`, bukan `mcpServers`. Buka filenya lewat action `zed: open settings file`:
+
+```json
+{
+  "context_servers": {
+    "craftland": {
+      "command": "npx",
+      "args": ["-y", "github:RezaAbangkuy/CraftLand-MCP"],
+      "env": { "CRAFTLAND_MCP_URL": "http://localhost:PORT/mcp" }
+    }
+  }
+}
+```
+
+Titik hijau di sebelah `craftland` di setting Agent Panel artinya sudah jalan.
+
+</details>
+
+<details>
+<summary><b>Google Antigravity</b></summary>
+
+Di panel agen buka menu, pilih **MCP Servers**, lalu **Manage MCP Servers**, lalu **View raw config**, dan tambahin entry `mcpServers` seperti biasa:
+
+```json
+{
+  "mcpServers": {
+    "craftland": {
+      "command": "npx",
+      "args": ["-y", "github:RezaAbangkuy/CraftLand-MCP"],
+      "env": { "CRAFTLAND_MCP_URL": "http://localhost:PORT/mcp" }
+    }
+  }
+}
+```
+
+</details>
+
+#### Aplikasi desktop
+
+<details>
+<summary><b>Claude Desktop</b></summary>
+
+Buka **Settings, Developer, Edit Config**. Filenya `~/Library/Application Support/Claude/claude_desktop_config.json` di macOS dan `%APPDATA%\Claude\claude_desktop_config.json` di Windows. Tambahin:
+
+```json
+{
+  "mcpServers": {
+    "craftland": {
+      "command": "npx",
+      "args": ["-y", "github:RezaAbangkuy/CraftLand-MCP"],
+      "env": { "CRAFTLAND_MCP_URL": "http://localhost:PORT/mcp" }
+    }
+  }
+}
+```
+
+Tutup aplikasinya sepenuhnya lalu buka lagi. Di Windows pakai bentuk `cmd /c` di bawah kalau `npx` nggak ketemu.
+
+</details>
+
+#### Client lain
+
+Client MCP apa pun yang bisa nyalain server stdio lokal bisa dipakai. Cari menu "add MCP server" atau "MCP settings", lalu isi:
+
+| Kolom | Isi |
+|---|---|
+| command | `npx` |
+| args | `-y` dan `github:RezaAbangkuy/CraftLand-MCP` |
+| env | `CRAFTLAND_MCP_URL` (atau `CRAFTLAND_MCP_COMMAND` dan `CRAFTLAND_MCP_ARGS`), opsional `CRAFTLAND_PROJECT_DIR` |
+
+Kebanyakan client nerimanya dalam bentuk JSON `mcpServers` di atas. Kalau client kamu minta bentuk lain, yang beda cuma nama field-nya.
+
+### Windows, Linux, macOS, dan WSL
+
+**Windows.** Kalau client bilang `spawn npx ENOENT` atau nggak nemu `npx`, jalanin lewat `cmd`:
+
+```json
+"command": "cmd",
+"args": ["/c", "npx", "-y", "github:RezaAbangkuy/CraftLand-MCP"]
+```
+
+Tulis path pakai garis miring biasa (`C:/Users/kamu/ProjectKu`) atau backslash ganda di JSON.
+
+**Linux dan macOS dengan nvm, fnm, atau asdf.** Agen terminal ngelihat `PATH` shell kamu, tapi aplikasi yang dibuka dari desktop (Cursor, VS Code, Claude Desktop, Zed) sering nggak, jadi `npx` dan `node` "nggak ketemu" di situ. Pakai cara **C** dengan path absolut. Cari dengan `which node`:
+
+```json
+"command": "/home/kamu/.nvm/versions/node/v22.0.0/bin/node",
+"args": ["/home/kamu/CraftLand-MCP/src/index.js"]
+```
+
+Install Node lewat package manager atau dari nodejs.org juga nyelesaiin masalah ini.
+
+**WSL.** Usahain client dan proxy jalan di sisi yang sama. Kalau client jalan di dalam WSL tapi Craftland Studio jalan di Windows, `localhost` bisa jadi nggak nyampe ke Windows. Nyalain mirrored networking (`networkingMode=mirrored` di bawah `[wsl2]` di `%UserProfile%\.wslconfig`, lalu `wsl --shutdown`) atau pakai IP host Windows di `CRAFTLAND_MCP_URL`. `CRAFTLAND_PROJECT_DIR` harus path yang bisa dilihat langsung oleh proses proxy-nya.
+
+### Pakai bareng 9Router, LiteLLM, OpenRouter, dan router model lain
+
+Tool kayak [9Router](https://github.com/decolua/9router) ngatur request **model** kamu: client, lalu router, lalu provider AI. CraftLand MCP itu lapisan yang beda: client, lalu proxy, lalu Craftland Studio. Keduanya nggak saling nyentuh, jadi nggak ada yang perlu diatur di 9Router. Kerjain dua hal terpisah:
+
+1. Arahin client kamu ke router sesuai dokumentasi router itu (Claude Code, Codex, Cline, Roo Code, Cursor, OpenCode, dan lainnya didukung 9Router).
+2. Tambahin CraftLand MCP ke client yang sama seperti contoh di atas.
+
+Satu hal yang perlu dicek: model yang dirouting harus support tool calling, kalau nggak agen nggak bisa pakai tool MCP apa pun. Model kecil dan gratisan biasanya lebih kuat kalau daftar tool-nya pendek, jadi mulai dari `proxy_find_tools` daripada muat semua 104 schema. Kombinasi dengan router tertentu belum dites satu per satu.
+
+### Yang nggak bisa
+
+Aplikasi chat di browser (ChatGPT, Gemini, atau Claude web) nggak bisa nyalain program di komputer kamu, jadi nggak bisa pakai proxy ini. Client yang cuma nerima **URL remote** buat MCP juga belum didukung: proxy ngobrol lewat stdio dan sengaja nggak buka port.
+
+### 4. Restart client dan cek
 
 Pas start, proxy nyetak `proxying N tools` ke stderr. Suruh agen kamu manggil `proxy_find_tools` tanpa argumen buat lihat daftar kategori.
+
+### Update dan hapus
+
+- **A. npx:** npx nyimpen cache. Buat dapet versi terbaru, hapus cache-nya (`rm -rf ~/.npm/_npx` di Linux dan macOS, `Remove-Item -Recurse -Force "$env:LOCALAPPDATA\npm-cache\_npx"` di PowerShell), lalu restart client.
+- **B. Global:** jalanin lagi `npm install -g github:RezaAbangkuy/CraftLand-MCP`.
+- **C. Clone:** `git pull && npm install`.
+- **Hapus:** hapus entry `craftland` dari client kamu (`claude mcp remove craftland` buat Claude Code) dan, kalau mau, balikin entry `craftland_studio` yang asli.
+
+### Pemecahan masalah
+
+| Gejala | Solusi |
+|---|---|
+| `spawn npx ENOENT`, atau `npx` nggak ketemu | Di Windows pakai bentuk `cmd /c`. Di Linux dan macOS dengan nvm pakai cara C dengan path absolut. |
+| Client bilang server timeout pas start pertama | Jalanin perintah `doctor` sekali di terminal supaya downloadnya ke-cache, atau pakai cara B. |
+| `Set CRAFTLAND_MCP_URL ...` | Variabelnya belum ada di blok `env` client. Isi di shell nggak nyampe ke client yang nyalain proxy. |
+| `ECONNREFUSED` | Craftland Studio belum jalan, port salah, atau kamu di WSL (lihat di atas). |
+| Tool muncul dobel | Entry `craftland_studio` yang asli masih terdaftar di samping proxy. |
+| `git` nggak ketemu pas download | Install git, atau pakai cara C dengan download ZIP. |
+| Hasil tool terasa basi | Isi `CRAFTLAND_CACHE_TTL_MS=0` buat nyingkirin cache sebagai penyebab. |
+
+Lebih lengkap di [Konfigurasi](docs/id/configuration.md). Kalau tetap nggak beres, [buka issue](https://github.com/RezaAbangkuy/CraftLand-MCP/issues) dan tempel baris `[craftland-mcp]` dari log MCP client kamu.
 
 ## Cek setup
 
 Jalanin `doctor` pakai environment variable yang sama kayak di config client. Yang dicek: versi Node, koneksi ke Craftland, deny list, dan folder project. Kalau ada yang salah, exit code-nya 1.
 
 ```bash
-CRAFTLAND_MCP_URL=http://localhost:PORT/mcp npm run doctor
+CRAFTLAND_MCP_URL=http://localhost:PORT/mcp npx -y github:RezaAbangkuy/CraftLand-MCP doctor
 ```
 
-Di Windows PowerShell, isi dulu `$env:CRAFTLAND_MCP_URL="http://localhost:PORT/mcp"`, baru `npm run doctor`. Tanpa clone: `npx github:RezaAbangkuy/CraftLand-MCP doctor`.
+Di Windows PowerShell, isi dulu `$env:CRAFTLAND_MCP_URL="http://localhost:PORT/mcp"`, baru jalanin perintah `npx` yang sama. Kalau pakai clone, boleh `npm run doctor`.
 
 ## Tool
 
@@ -245,7 +568,21 @@ Nggak. Proxy cuma nyambung ke server itu lalu nampilin ulang isinya, jadi Craftl
 <details>
 <summary><b>Bisa dipakai di client apa aja?</b></summary>
 
-Client MCP apa pun yang bisa menjalankan server stdio: Claude Code, Codex CLI, Cursor, Claude Desktop, dan lainnya. Contoh config tiap client ada di [Instalasi](#instalasi).
+Client MCP apa pun yang bisa menjalankan server stdio lokal: Claude Code, Codex CLI, Gemini CLI, Qwen Code, OpenCode, Cursor, VS Code dengan Copilot, Cline, Roo Code, Kilo Code, Continue, Windsurf, Zed, Antigravity, Claude Desktop, dan lainnya. Contoh config tiap client ada di [Instalasi](#instalasi).
+
+</details>
+
+<details>
+<summary><b>Harus clone repo-nya?</b></summary>
+
+Nggak. `npx -y github:RezaAbangkuy/CraftLand-MCP` jalanin langsung dari GitHub. Butuh Node.js 20 atau lebih baru dan git. Clone cuma perlu buat development atau client yang nggak bisa jalanin `npx`.
+
+</details>
+
+<details>
+<summary><b>Bisa dipakai bareng 9Router atau router model lain?</b></summary>
+
+Bisa, keduanya independen. Router kayak 9Router ngurus request model dari client kamu, dan CraftLand MCP ditambahin ke client yang sama sebagai server MCP. Model yang dirouting harus support tool calling. Lihat [Pakai bareng 9Router](#pakai-bareng-9router-litellm-openrouter-dan-router-model-lain).
 
 </details>
 
@@ -327,7 +664,7 @@ Yang tetap ada, karena Apache 2.0 mewajibkannya ikut di setiap salinan: file `LI
 |---|---|
 | **Setup dan penggunaan** | [Konfigurasi](docs/id/configuration.md) · [Daftar tool](docs/id/tools.md) |
 | **Proyek** | [Kontribusi](CONTRIBUTING.md) · [Kode Etik](CODE_OF_CONDUCT.md) · [Kebijakan keamanan](SECURITY.md) · [Changelog](CHANGELOG.md) · [Lisensi](LICENSE) · [Notice](NOTICE) |
-| **Untuk agen AI** | [llms.txt](llms.txt): referensi ringkas yang hemat token |
+| **Untuk agen AI** | [llms.txt](llms.txt): referensi ringkas yang hemat token, lengkap dengan panduan install |
 | **English** | [README](README.md) · [Configuration](docs/configuration.md) · [Tool catalog](docs/tools.md) |
 | **Bahasa lain** | README singkat di [docs/translations](docs/translations): Melayu, 简体中文, 日本語, العربية, Español, Français, Deutsch, Português (BR), Русский |
 

@@ -2,6 +2,17 @@
 
 > Transparent MCP proxy for Craftland Studio, created by RezaResduy (https://github.com/RezaAbangkuy). Mirrors every craftland_studio tool, resource and prompt (104 tools at the time of writing) and adds proxy_batch, proxy_find_tools, proxy_diagnose, a read cache and file tools. Node >= 20, Apache-2.0 licence. Free to use anywhere, also commercially. When you redistribute it, keep the LICENSE and NOTICE files and the creator notices in the source.
 
+## Install (for AI agents)
+
+Goal: register this proxy in the user's MCP client in place of the `craftland_studio` entry. Needs Node >= 20 and git. No clone needed.
+
+1. Find how the client starts `craftland_studio`: a URL (use `CRAFTLAND_MCP_URL`) or a command with args (use `CRAFTLAND_MCP_COMMAND` and `CRAFTLAND_MCP_ARGS`). If you cannot find it, ask the user. Do not guess a port.
+2. Optional: the project folder that contains `Assets/` (`CRAFTLAND_PROJECT_DIR`) turns on the file tools. Ask the user if they want them.
+3. Replace the `craftland_studio` entry with command `npx`, args `["-y", "github:RezaAbangkuy/CraftLand-MCP"]` and an `env` block with the variables from steps 1 and 2. Leave the user's other MCP entries alone. On Windows, if the client reports `spawn npx ENOENT`, use command `cmd` with args `["/c", "npx", "-y", "github:RezaAbangkuy/CraftLand-MCP"]`. On Linux or macOS with nvm, GUI clients may not see `npx`: use command `node` (absolute path from `which node`) with args `["<absolute path to a clone>/src/index.js"]`.
+4. Config shape by client: most use `mcpServers` with `command`, `args`, `env` (Claude Desktop, Cursor, Windsurf, Cline, Roo Code, Kilo Code, Gemini CLI at ~/.gemini/settings.json, Qwen Code at ~/.qwen/settings.json, Antigravity). VS Code uses `servers` in .vscode/mcp.json with `"type": "stdio"`. Zed uses `context_servers` in settings.json. OpenCode uses `mcp` in opencode.json with `"type": "local"`, one `command` array and `environment`. Codex CLI uses `[mcp_servers.craftland]` in ~/.codex/config.toml, or `codex mcp add craftland --env KEY=value -- npx -y github:RezaAbangkuy/CraftLand-MCP`. Continue uses a YAML file in .continue/mcpServers/. Claude Code: `claude mcp add craftland --scope user -e KEY=value -- npx -y github:RezaAbangkuy/CraftLand-MCP`. Full examples are in the README, section Setup.
+5. Verify: run `npx -y github:RezaAbangkuy/CraftLand-MCP doctor` with the same variables (exit code 1 means a problem), then restart the client. The startup log says `proxying N tools`.
+6. Do not print secrets or tokens from the user's config. Model routers such as 9Router need no change: they route model requests, this proxy is an MCP server in the client. The model must support tool calling.
+
 ## Spend fewer tokens
 
 - Do not load every tool schema. Call `proxy_find_tools` with no arguments to get the categories, then `{ "category": "eca" }` or `{ "query": "words" }` (optional `limit`, default 15).

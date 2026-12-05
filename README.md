@@ -86,12 +86,29 @@ If your agent only makes a handful of single calls per session, the difference i
 
 ## Quick start
 
+Needs Node.js 20 or newer and git. No clone, no `npm install`. Replace `PORT` with the port of your Craftland MCP server.
+
 ```bash
-git clone https://github.com/RezaAbangkuy/CraftLand-MCP.git && cd CraftLand-MCP && npm install
-claude mcp add craftland -e CRAFTLAND_MCP_URL=http://localhost:PORT/mcp -- node "$(pwd)/src/index.js"
+# 1. Check the connection (also fills the npx cache, so the first start in your client is fast)
+CRAFTLAND_MCP_URL=http://localhost:PORT/mcp npx -y github:RezaAbangkuy/CraftLand-MCP doctor
+
+# 2. Add it to your client (Claude Code shown)
+claude mcp add craftland --scope user -e CRAFTLAND_MCP_URL=http://localhost:PORT/mcp -- npx -y github:RezaAbangkuy/CraftLand-MCP
 ```
 
-Replace `PORT` with the port of your Craftland MCP server. For Windows, other clients and the command-based setup, see [Setup](#setup).
+Not using Claude Code? [Setup](#setup) has copy-paste configs for Codex, Gemini CLI, Qwen Code, OpenCode, Cursor, VS Code, Cline, Roo Code, Kilo Code, Continue, Windsurf, Zed, Antigravity and Claude Desktop, plus notes for Windows, Linux, macOS, WSL and 9Router.
+
+### Let your AI install it
+
+Paste this into your agent and it does the setup for you:
+
+```text
+Install the CraftLand MCP proxy (https://github.com/RezaAbangkuy/CraftLand-MCP) in this client.
+Follow the "Install (for AI agents)" section of
+https://raw.githubusercontent.com/RezaAbangkuy/CraftLand-MCP/main/llms.txt
+Find my existing craftland_studio entry first, ask me if you cannot find the URL or command,
+replace that entry (do not touch my other MCP servers), then run doctor and tell me the result.
+```
 
 ## What it does
 
@@ -123,15 +140,17 @@ Writes are confined to `Assets/`. Backups go to `.craftland-mcp/` in the project
 
 ## Setup
 
-### 1. Install
+Three steps: pick how to run the proxy, find how your client reaches Craftland, add the proxy to your client. You need Node.js 20 or newer. Git is needed for the `github:` install and for cloning.
 
-```bash
-git clone https://github.com/RezaAbangkuy/CraftLand-MCP.git
-cd CraftLand-MCP
-npm install
-```
+### 1. Pick how to run it
 
-Requires Node.js 20 or newer.
+| | How | Good for |
+|---|---|---|
+| **A. npx (recommended)** | `npx -y github:RezaAbangkuy/CraftLand-MCP` | Nothing to clone or install. The first start downloads the package (about 10 seconds), later starts use the npx cache. |
+| **B. Global install** | `npm install -g github:RezaAbangkuy/CraftLand-MCP`, then run `craftland-mcp` | Fast start every time. Update by running the same command again. |
+| **C. Clone** | `git clone https://github.com/RezaAbangkuy/CraftLand-MCP.git`, then `cd CraftLand-MCP && npm install`, then run `node /absolute/path/to/CraftLand-MCP/src/index.js` | Development, offline use, or a client that cannot run `npx` (common with nvm on Linux and macOS, see [Windows, Linux, macOS and WSL](#windows-linux-macos-and-wsl)). |
+
+The examples below use **A**. For **B** replace `npx -y github:RezaAbangkuy/CraftLand-MCP` with `craftland-mcp`. For **C** use `node` as the command and the path to `src/index.js` as its argument.
 
 ### 2. Find how your client starts Craftland
 
@@ -143,40 +162,206 @@ Open your MCP client's config and look at the existing `craftland_studio` entry.
 | command and args | `CRAFTLAND_MCP_COMMAND` and `CRAFTLAND_MCP_ARGS` |
 | optional: your project folder (contains `Assets/`) | `CRAFTLAND_PROJECT_DIR` |
 
-### 3. Register the proxy
+Also handy: `CRAFTLAND_DENY=asset-delete` blocks deletes. All options are in [Configuration](docs/configuration.md).
 
-Replace the original `craftland_studio` entry with the proxy so the tools do not appear twice. Click your client to open its config.
+These go in the client's `env` block (or `-e` flags), not in your shell, because the client starts the proxy.
+
+### 3. Add the proxy to your client
+
+Replace the original `craftland_studio` entry with the proxy so the tools do not appear twice. Click your client to open its config. `~` is your home folder (on Windows `C:\Users\you`).
+
+#### Terminal agents
 
 <details>
 <summary><b>Claude Code</b></summary>
 
 ```bash
-claude mcp add craftland -e CRAFTLAND_MCP_URL=http://localhost:PORT/mcp -- node /absolute/path/to/CraftLand-MCP/src/index.js
+claude mcp add craftland --scope user \
+  -e CRAFTLAND_MCP_URL=http://localhost:PORT/mcp \
+  -e CRAFTLAND_PROJECT_DIR=/path/to/your/project \
+  -- npx -y github:RezaAbangkuy/CraftLand-MCP
 ```
+
+`--scope user` makes it available in every folder. Leave it out for the current project only. On Windows put `cmd /c` before `npx`: `-- cmd /c npx -y github:RezaAbangkuy/CraftLand-MCP`.
+
+To share it with your team, put it in `.mcp.json` at the root of the project:
+
+```json
+{
+  "mcpServers": {
+    "craftland": {
+      "command": "npx",
+      "args": ["-y", "github:RezaAbangkuy/CraftLand-MCP"],
+      "env": { "CRAFTLAND_MCP_URL": "http://localhost:PORT/mcp" }
+    }
+  }
+}
+```
+
+Check with `claude mcp list`, or `/mcp` inside Claude Code.
 
 </details>
 
 <details>
 <summary><b>Codex CLI</b> (<code>~/.codex/config.toml</code>)</summary>
 
+```bash
+codex mcp add craftland --env CRAFTLAND_MCP_URL=http://localhost:PORT/mcp -- npx -y github:RezaAbangkuy/CraftLand-MCP
+```
+
+Or edit the file yourself:
+
 ```toml
 [mcp_servers.craftland]
-command = "node"
-args = ["/absolute/path/to/CraftLand-MCP/src/index.js"]
+command = "npx"
+args = ["-y", "github:RezaAbangkuy/CraftLand-MCP"]
 env = { CRAFTLAND_MCP_URL = "http://localhost:PORT/mcp" }
 ```
+
+On Windows use `command = "cmd"` and `args = ["/c", "npx", "-y", "github:RezaAbangkuy/CraftLand-MCP"]`.
 
 </details>
 
 <details>
-<summary><b>Other clients</b> (Cursor, Claude Desktop, etc.)</summary>
+<summary><b>Gemini CLI</b> (<code>~/.gemini/settings.json</code>) and <b>Qwen Code</b> (<code>~/.qwen/settings.json</code>)</summary>
+
+Both use the same shape. Add this to the settings file of the one you use (a project can have its own `.gemini/settings.json` or `.qwen/settings.json`):
 
 ```json
 {
   "mcpServers": {
     "craftland": {
-      "command": "node",
-      "args": ["/absolute/path/to/CraftLand-MCP/src/index.js"],
+      "command": "npx",
+      "args": ["-y", "github:RezaAbangkuy/CraftLand-MCP"],
+      "env": { "CRAFTLAND_MCP_URL": "http://localhost:PORT/mcp" }
+    }
+  }
+}
+```
+
+Check with `/mcp` inside the CLI.
+
+</details>
+
+<details>
+<summary><b>OpenCode</b> (<code>opencode.json</code> in the project, or <code>~/.config/opencode/opencode.json</code>)</summary>
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "craftland": {
+      "type": "local",
+      "command": ["npx", "-y", "github:RezaAbangkuy/CraftLand-MCP"],
+      "enabled": true,
+      "environment": { "CRAFTLAND_MCP_URL": "http://localhost:PORT/mcp" }
+    }
+  }
+}
+```
+
+OpenCode's `command` is one array (program and arguments together) and the variables go under `environment`. Newer OpenCode docs show the same entry under `mcp.servers`; if `mcp.craftland` is not picked up, follow the docs of your version.
+
+</details>
+
+#### Editors and extensions
+
+<details>
+<summary><b>Cursor</b> (<code>~/.cursor/mcp.json</code>, or <code>.cursor/mcp.json</code> in the project)</summary>
+
+```json
+{
+  "mcpServers": {
+    "craftland": {
+      "command": "npx",
+      "args": ["-y", "github:RezaAbangkuy/CraftLand-MCP"],
+      "env": { "CRAFTLAND_MCP_URL": "http://localhost:PORT/mcp" }
+    }
+  }
+}
+```
+
+Then open Cursor Settings, MCP, and switch `craftland` on.
+
+</details>
+
+<details>
+<summary><b>VS Code with GitHub Copilot</b> (<code>.vscode/mcp.json</code>)</summary>
+
+VS Code uses `servers`, not `mcpServers`:
+
+```json
+{
+  "servers": {
+    "craftland": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "github:RezaAbangkuy/CraftLand-MCP"],
+      "env": { "CRAFTLAND_MCP_URL": "http://localhost:PORT/mcp" }
+    }
+  }
+}
+```
+
+For every project instead of one, run **MCP: Open User Configuration** from the Command Palette and add the same entry there. Use Copilot Chat in Agent mode.
+
+</details>
+
+<details>
+<summary><b>Cline, Roo Code and Kilo Code</b> (VS Code extensions)</summary>
+
+Open the extension's panel, click the MCP Servers icon, and choose the option to edit the MCP settings (for Cline: Configure, then **Configure MCP Servers**; for Roo Code: **Edit Global MCP** or **Edit Project MCP**; Kilo Code has the same flow). Add:
+
+```json
+{
+  "mcpServers": {
+    "craftland": {
+      "command": "npx",
+      "args": ["-y", "github:RezaAbangkuy/CraftLand-MCP"],
+      "env": { "CRAFTLAND_MCP_URL": "http://localhost:PORT/mcp" }
+    }
+  }
+}
+```
+
+Save, and the server shows up in the MCP list with its tools.
+
+</details>
+
+<details>
+<summary><b>Continue</b> (VS Code and JetBrains extension)</summary>
+
+Create `.continue/mcpServers/craftland.yaml` in your project:
+
+```yaml
+name: CraftLand MCP
+version: 0.0.1
+schema: v1
+mcpServers:
+  - name: craftland
+    command: npx
+    args:
+      - "-y"
+      - "github:RezaAbangkuy/CraftLand-MCP"
+    env:
+      CRAFTLAND_MCP_URL: "http://localhost:PORT/mcp"
+```
+
+MCP tools are only available in Continue's Agent mode.
+
+</details>
+
+<details>
+<summary><b>Windsurf</b> (<code>~/.codeium/windsurf/mcp_config.json</code>)</summary>
+
+You can also reach the file from Cascade: click the MCPs icon, then Configure.
+
+```json
+{
+  "mcpServers": {
+    "craftland": {
+      "command": "npx",
+      "args": ["-y", "github:RezaAbangkuy/CraftLand-MCP"],
       "env": { "CRAFTLAND_MCP_URL": "http://localhost:PORT/mcp" }
     }
   }
@@ -185,21 +370,150 @@ env = { CRAFTLAND_MCP_URL = "http://localhost:PORT/mcp" }
 
 </details>
 
-On Windows use a path such as `C:/Users/you/CraftLand-MCP/src/index.js`.
+<details>
+<summary><b>Zed</b> (<code>settings.json</code>)</summary>
 
-### 4. Restart your client
+Zed uses `context_servers`, not `mcpServers`. Open the file with the `zed: open settings file` action:
+
+```json
+{
+  "context_servers": {
+    "craftland": {
+      "command": "npx",
+      "args": ["-y", "github:RezaAbangkuy/CraftLand-MCP"],
+      "env": { "CRAFTLAND_MCP_URL": "http://localhost:PORT/mcp" }
+    }
+  }
+}
+```
+
+A green dot next to `craftland` in the Agent Panel settings means it is running.
+
+</details>
+
+<details>
+<summary><b>Google Antigravity</b></summary>
+
+In the agent panel open the menu, choose **MCP Servers**, then **Manage MCP Servers**, then **View raw config**, and add the usual `mcpServers` entry:
+
+```json
+{
+  "mcpServers": {
+    "craftland": {
+      "command": "npx",
+      "args": ["-y", "github:RezaAbangkuy/CraftLand-MCP"],
+      "env": { "CRAFTLAND_MCP_URL": "http://localhost:PORT/mcp" }
+    }
+  }
+}
+```
+
+</details>
+
+#### Desktop apps
+
+<details>
+<summary><b>Claude Desktop</b></summary>
+
+Open **Settings, Developer, Edit Config**. The file is `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS and `%APPDATA%\Claude\claude_desktop_config.json` on Windows. Add:
+
+```json
+{
+  "mcpServers": {
+    "craftland": {
+      "command": "npx",
+      "args": ["-y", "github:RezaAbangkuy/CraftLand-MCP"],
+      "env": { "CRAFTLAND_MCP_URL": "http://localhost:PORT/mcp" }
+    }
+  }
+}
+```
+
+Fully quit and reopen the app. On Windows use the `cmd /c` form below if it cannot find `npx`.
+
+</details>
+
+#### Any other client
+
+Any MCP client that can start a local stdio server works. Look for "add MCP server" or "MCP settings" and give it:
+
+| Field | Value |
+|---|---|
+| command | `npx` |
+| args | `-y` and `github:RezaAbangkuy/CraftLand-MCP` |
+| env | `CRAFTLAND_MCP_URL` (or `CRAFTLAND_MCP_COMMAND` and `CRAFTLAND_MCP_ARGS`), optionally `CRAFTLAND_PROJECT_DIR` |
+
+Most clients take it as the `mcpServers` JSON shown above. If your client wants a different shape, only the field names change.
+
+### Windows, Linux, macOS and WSL
+
+**Windows.** If the client says `spawn npx ENOENT` or cannot find `npx`, run it through `cmd`:
+
+```json
+"command": "cmd",
+"args": ["/c", "npx", "-y", "github:RezaAbangkuy/CraftLand-MCP"]
+```
+
+Write paths with forward slashes (`C:/Users/you/MyProject`) or doubled backslashes in JSON.
+
+**Linux and macOS with nvm, fnm or asdf.** Terminal agents see your shell's `PATH`, but apps started from the desktop (Cursor, VS Code, Claude Desktop, Zed) often do not, so `npx` and `node` are "not found" there. Use way **C** with absolute paths. Find them with `which node`:
+
+```json
+"command": "/home/you/.nvm/versions/node/v22.0.0/bin/node",
+"args": ["/home/you/CraftLand-MCP/src/index.js"]
+```
+
+Installing Node from your package manager or from nodejs.org also fixes it.
+
+**WSL.** Run the client and the proxy on the same side where you can. If the client runs inside WSL but Craftland Studio runs on Windows, `localhost` may not reach Windows. Turn on mirrored networking (`networkingMode=mirrored` under `[wsl2]` in `%UserProfile%\.wslconfig`, then `wsl --shutdown`) or use the Windows host IP in `CRAFTLAND_MCP_URL`. `CRAFTLAND_PROJECT_DIR` must be a path that the proxy process itself can see.
+
+### Using it with 9Router, LiteLLM, OpenRouter and other model routers
+
+Tools like [9Router](https://github.com/decolua/9router) route your **model** requests: client, then router, then the AI provider. CraftLand MCP is a different layer: client, then proxy, then Craftland Studio. They do not touch each other, so there is nothing to configure in 9Router. Do two separate things:
+
+1. Point your client at the router the way that router's docs say (Claude Code, Codex, Cline, Roo Code, Cursor, OpenCode and others are supported by 9Router).
+2. Add CraftLand MCP to the same client as shown above.
+
+One thing to check: the model you route to must support tool calling, otherwise the agent cannot use any MCP tool. Smaller and free models tend to cope better with a short tool list, so start with `proxy_find_tools` instead of loading all 104 schemas. Combinations with specific routers are not individually tested.
+
+### What does not work
+
+Web chat apps (ChatGPT, Gemini or Claude in the browser) cannot start a program on your computer, so they cannot use the proxy. Clients that only accept a **remote URL** for MCP are not supported either: the proxy talks over stdio and deliberately opens no port.
+
+### 4. Restart your client and check
 
 On start the proxy prints `proxying N tools` to stderr. Ask your agent to call `proxy_find_tools` with no arguments to see the categories.
+
+### Update and remove
+
+- **A. npx:** npx keeps a cache. To get the newest version delete it (`rm -rf ~/.npm/_npx` on Linux and macOS, `Remove-Item -Recurse -Force "$env:LOCALAPPDATA\npm-cache\_npx"` in PowerShell), then restart the client.
+- **B. Global:** run `npm install -g github:RezaAbangkuy/CraftLand-MCP` again.
+- **C. Clone:** `git pull && npm install`.
+- **Remove:** delete the `craftland` entry from your client (`claude mcp remove craftland` for Claude Code) and, if you want, put the original `craftland_studio` entry back.
+
+### Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `spawn npx ENOENT`, or `npx` not found | On Windows use the `cmd /c` form. On Linux and macOS with nvm use way C with absolute paths. |
+| The client says the server timed out on its first start | Run the `doctor` command once in a terminal so the download is cached, or use way B. |
+| `Set CRAFTLAND_MCP_URL ...` | The variable is missing from the client's `env` block. Setting it in your shell does not reach a client that starts the proxy. |
+| `ECONNREFUSED` | Craftland Studio is not running, the port is wrong, or you are in WSL (see above). |
+| Tools appear twice | The original `craftland_studio` entry is still registered next to the proxy. |
+| `git` not found while downloading | Install git, or use way C with a ZIP download. |
+| Tool results look stale | Set `CRAFTLAND_CACHE_TTL_MS=0` to rule the cache out. |
+
+More in [Configuration](docs/configuration.md). If nothing helps, [open an issue](https://github.com/RezaAbangkuy/CraftLand-MCP/issues) and paste the `[craftland-mcp]` lines from your client's MCP log.
 
 ## Check your setup
 
 Run `doctor` with the same environment variables as your client config. It checks the Node version, the connection to Craftland, the deny list and the project folder, and exits with code 1 if something is wrong.
 
 ```bash
-CRAFTLAND_MCP_URL=http://localhost:PORT/mcp npm run doctor
+CRAFTLAND_MCP_URL=http://localhost:PORT/mcp npx -y github:RezaAbangkuy/CraftLand-MCP doctor
 ```
 
-In Windows PowerShell, set `$env:CRAFTLAND_MCP_URL="http://localhost:PORT/mcp"` first, then `npm run doctor`. Without cloning: `npx github:RezaAbangkuy/CraftLand-MCP doctor`.
+In Windows PowerShell, set `$env:CRAFTLAND_MCP_URL="http://localhost:PORT/mcp"` first, then run the same `npx` command. With a clone you can use `npm run doctor` instead.
 
 ## Tools
 
@@ -254,7 +568,21 @@ No. The proxy connects to it and re-exposes it, so Craftland Studio must still b
 <details>
 <summary><b>Which clients does it work with?</b></summary>
 
-Any MCP client that can start a stdio server: Claude Code, Codex CLI, Cursor, Claude Desktop and others. Config examples for each are in [Setup](#setup).
+Any MCP client that can start a local stdio server: Claude Code, Codex CLI, Gemini CLI, Qwen Code, OpenCode, Cursor, VS Code with Copilot, Cline, Roo Code, Kilo Code, Continue, Windsurf, Zed, Antigravity, Claude Desktop and others. Config examples for each are in [Setup](#setup).
+
+</details>
+
+<details>
+<summary><b>Do I have to clone the repository?</b></summary>
+
+No. `npx -y github:RezaAbangkuy/CraftLand-MCP` runs it straight from GitHub. You need Node.js 20 or newer and git. Cloning is only needed for development or a client that cannot run `npx`.
+
+</details>
+
+<details>
+<summary><b>Does it work with 9Router or other model routers?</b></summary>
+
+Yes, they are independent. A router like 9Router handles the model requests of your client, and CraftLand MCP is added to that same client as an MCP server. The routed model has to support tool calling. See [Using it with 9Router](#using-it-with-9router-litellm-openrouter-and-other-model-routers).
 
 </details>
 
@@ -336,7 +664,7 @@ What stays, because Apache 2.0 requires it to travel with every copy: the `LICEN
 |---|---|
 | **Setup and usage** | [Configuration](docs/configuration.md) · [Tool catalog](docs/tools.md) · [Support](SUPPORT.md) |
 | **Project** | [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) · [Changelog](CHANGELOG.md) · [License](LICENSE) · [Notice](NOTICE) |
-| **For AI agents** | [llms.txt](llms.txt): a compact reference that saves tokens |
+| **For AI agents** | [llms.txt](llms.txt): a compact reference that saves tokens, with an install guide |
 | **Bahasa Indonesia** | [README](README.id.md) · [Konfigurasi](docs/id/configuration.md) · [Daftar tool](docs/id/tools.md) |
 | **Other languages** | Short READMEs in [docs/translations](docs/translations): Melayu, 简体中文, 日本語, العربية, Español, Français, Deutsch, Português (BR), Русский |
 
