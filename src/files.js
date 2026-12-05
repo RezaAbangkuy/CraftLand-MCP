@@ -147,7 +147,7 @@ function computeNext(original, args) {
   if (hasContent) {
     let c = args.content;
     if (original !== null) {
-      if (original.startsWith("﻿") && !c.startsWith("﻿")) c = "﻿" + c;
+      if (original.startsWith("\u{FEFF}") && !c.startsWith("\u{FEFF}")) c = "\u{FEFF}" + c;
       if (original.includes("\r\n") && !c.includes("\r\n")) c = toCRLF(c);
     }
     return c;
@@ -216,7 +216,7 @@ async function writeAsset(args, ctx) {
   lines.push(refreshed.ok ? "editor refreshed" : `WRITTEN TO DISK BUT editor refresh failed: ${firstLine(refreshed.text)}`);
 
   if (args.check !== false && refreshed.ok) {
-    const norm = (s) => toLF(s).replace(/^﻿/, "").trimEnd();
+    const norm = (s) => toLF(s).replace(/^\u{FEFF}/u, "").trimEnd();
     const seen = await up(ctx.callTool, "read-raw-asset", { assetId: `asset://${rel}` });
     lines.push(!seen.ok ? "editor content: not checked" : norm(seen.text) === norm(next) ? "editor content: matches" : "editor content: not confirmed (editor returned different text)");
     await sleep(ctx.logDelayMs ?? 1000); // let the editor's compile step report
