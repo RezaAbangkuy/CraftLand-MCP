@@ -28,6 +28,17 @@ CraftLand MCP duduk di tengah, antara agen AI kamu dan server MCP `craftland_stu
 
 </div>
 
+## Apa itu Craftland?
+
+Craftland adalah platform kreator dari Garena untuk [Free Fire](https://ffcraftland.garena.com): pemain membuat map dan mode game sendiri, membagikannya ke komunitas, lalu memainkannya bareng teman. Map buatan Craftland bisa dimainkan di Free Fire dan Free Fire MAX. Yang dibuat adalah map dan mode game (scene, UI, aturan, dan script) yang jalan di dalam Free Fire, bukan aplikasi mandiri.
+
+Ada dua editor:
+
+- **Craftland Mobile**: editor map di dalam Free Fire MAX. Membuat map di HP hanya bisa di Free Fire MAX.
+- **Craftland Studio PC**: editor desktop. Kamu bikin map custom dari template, scene custom, UI custom, dan resource game lain, dan bisa menambah script buat logika yang lebih rumit. CraftLand MCP dibuat untuk editor ini.
+
+**Website resmi: <https://ffcraftland.garena.com>** (tutorial, user manual Craftland Studio PC, patch notes, galeri kreator, dan toolbox).
+
 ## Contoh
 
 Satu request `CraftLand_batch` jalanin tiga call, lalu `CraftLand_search_assets` nemuin satu baris di project. Output di bawah ini ilustrasi alurnya.
@@ -100,15 +111,48 @@ Bukan pakai Claude Code? Di [Instalasi](#instalasi) ada config siap copy-paste b
 
 ### Suruh AI kamu yang masangin
 
-Paste ini ke agen kamu, biar dia yang ngerjain setup-nya:
+Males edit file config sendiri? Paste salah satu prompt ini ke agen AI kamu (Claude Code, Codex, Cursor, ...), biar dia yang ngerjain setup-nya. Kedua prompt sudah lengkap, nggak perlu penjelasan tambahan.
+
+**Di PC** (setup biasa, lewat stdio):
 
 ```text
 Pasangin proxy CraftLand MCP (https://github.com/RezaAbangkuy/CraftLand-MCP) di client ini.
-Ikuti bagian "Install (for AI agents)" di
+Latar belakang: Craftland Studio adalah editor map PC dari Garena untuk Free Fire (https://ffcraftland.garena.com).
+Proxy ini duduk di antara kamu dan server MCP craftland_studio, dan menyalin semua tool-nya.
+Butuh Node.js 20 atau lebih baru. Ikuti bagian "Install (for AI agents)" di
 https://raw.githubusercontent.com/RezaAbangkuy/CraftLand-MCP/main/llms.txt
-Cari dulu entry craftland_studio yang sudah ada, tanya aku kalau URL atau command-nya nggak ketemu,
-ganti entry itu (jangan sentuh MCP server lain punyaku), lalu jalanin doctor dan kasih tahu hasilnya.
+Cari dulu entry craftland_studio yang sudah ada (URL, atau command beserta args-nya). Tanya aku kalau
+nggak ketemu, dan jangan nebak port. Tanya aku apakah mau tool file (CRAFTLAND_PROJECT_DIR).
+Ganti entry itu saja (jangan sentuh MCP server lain punyaku), isi CRAFTLAND_DENY dengan
+asset-delete,fc-asset-registration-remove kecuali aku bilang lain, lalu jalankan
+`npx -y github:RezaAbangkuy/CraftLand-MCP doctor` dengan variabel yang sama dan kasih tahu hasilnya.
+Jangan pernah mencetak token atau rahasia dari config-ku.
 ```
+
+**Buat HP** (mode remote: proxy tetap jalan di PC, HP nyambung pakai URL dan token):
+
+```text
+Siapkan mode remote CraftLand MCP di PC ini supaya aku bisa pakai Craftland Studio dari HP.
+Proyek: https://github.com/RezaAbangkuy/CraftLand-MCP (panduan: docs/id/remote.md di repo itu).
+Craftland Studio adalah editor map PC dari Garena untuk Free Fire (https://ffcraftland.garena.com).
+Kerjakan berurutan:
+1. Cek `node -v` minimal 20. Cari tahu cara client-ku menyalakan craftland_studio (URL atau command).
+   Tanya aku kalau nggak ketemu, dan jangan nebak port.
+2. Buat token acak minimal 24 karakter. Simpan hanya di environment proses yang kamu jalankan.
+   Jangan tulis ke file, repo git, atau config kecuali aku minta.
+3. Isi CRAFTLAND_DENY=asset-delete,fc-asset-registration-remove (tanya aku kalau mau blokir tool lain).
+4. Jalankan `npx -y -p github:RezaAbangkuy/CraftLand-MCP craftland-mcp-remote` di latar belakang dengan
+   CRAFTLAND_REMOTE_TOKEN terisi. Pakai host default 127.0.0.1 dan jangan pernah 0.0.0.0.
+   Cek http://127.0.0.1:8787/healthz menjawab {"ok":true}.
+5. Tanya aku sebelum memasang apa pun. Lalu buka tunnel HTTPS ke http://127.0.0.1:8787
+   (Cloudflare quick tunnel: `cloudflared tunnel --url http://127.0.0.1:8787`, atau Tailscale)
+   dan cek https://<alamat-tunnel>/healthz juga menjawab di alamat itu.
+6. Kasih aku URL connector https://<alamat-tunnel>/mcp?token=<token> dan suruh aku menambahkannya di HP
+   sebagai custom connector di aplikasi Claude (Settings, Connectors, Add custom connector).
+   Ingatkan bahwa URL itu rahasia, dan beri tahu cara mematikan semuanya (Ctrl+C) dan mengganti token.
+```
+
+HP tidak perlu memasang apa pun: ia cuma nyambung ke URL. Langkah manual dan catatan keamanannya ada di [Pakai dari HP](docs/id/remote.md).
 
 ## Fitur
 
@@ -128,6 +172,8 @@ ganti entry itu (jangan sentuh MCP server lain punyaku), lalu jalanin doctor dan
 Penulisan dibatasi di `Assets/`. Backup masuk ke `.craftland-mcp/` di folder project, jadi tambahin ke `.gitignore`.
 
 **Nemuin yang rusak.** `CraftLand_diagnose` bisa jalanin `game-build`, lalu baca console editor, gabungin pesan yang berulang, dan buat tiap error yang nyebut file di `Assets/` plus nomor baris, nampilin source di sekitar baris itu. Bisa sekalian ambil screenshot tampilan editor. Tool ini nggak mainin game, karena server MCP Craftland belum punya tool playtest: kamu main map-nya dulu, terus agen manggil `CraftLand_diagnose`, benerin file pakai `CraftLand_write_asset`, lalu panggil lagi dengan `build` buat ngecek.
+
+**Jalan dari HP.** Program opsional `craftland-mcp-remote` menyajikan proxy lewat HTTPS (via tunnel) dengan token akses, jadi HP bisa nyambung ke Craftland Studio di PC kamu. Mati secara default. Lihat [Pakai dari HP](docs/id/remote.md).
 
 **Kamu yang pegang kendali.** `CRAFTLAND_DENY` nyembunyiin dan ngeblokir tool yang kamu daftarin, misalnya `asset-delete`, termasuk di dalam `CraftLand_batch`. Timeout default-nya 10 menit supaya tool lambat kayak `game-build` bisa selesai. Log cuma ke stderr, jadi stream MCP di stdout aman. Semua opsi ada di [Konfigurasi](docs/id/configuration.md).
 
@@ -478,7 +524,7 @@ Satu hal yang perlu dicek: model yang dirouting harus support tool calling, kala
 
 ### Yang nggak bisa
 
-Aplikasi chat di browser (ChatGPT, Gemini, atau Claude web) nggak bisa nyalain program di komputer kamu, jadi nggak bisa pakai proxy ini. Client yang cuma nerima **URL remote** buat MCP juga belum didukung: proxy ngobrol lewat stdio dan sengaja nggak buka port.
+Aplikasi chat di browser (ChatGPT, Gemini, atau Claude web) nggak bisa nyalain program di komputer kamu, jadi nggak bisa pakai proxy ini. Client yang cuma nerima **URL remote** buat MCP (misalnya HP) juga nggak bisa pakai proxy biasa: proxy ngobrol lewat stdio dan sengaja nggak buka port. Buat itu, pakai mode remote yang opsional: lihat [Pakai dari HP](docs/id/remote.md).
 
 ### 4. Restart client dan cek
 
@@ -589,7 +635,7 @@ Bisa, keduanya independen. Router kayak 9Router ngurus request model dari client
 <details>
 <summary><b>Proxy ini buka port jaringan?</b></summary>
 
-Nggak. Proxy ngobrol sama client lewat stdio doang dan nggak buka port sendiri. Detailnya di [kebijakan keamanan](SECURITY.md).
+Nggak. Proxy ngobrol sama client lewat stdio doang dan nggak buka port sendiri. Satu-satunya pengecualian adalah program opsional `craftland-mcp-remote`, yang membuka port HTTP berpengaman token hanya saat kamu menjalankannya (lihat [Pakai dari HP](docs/id/remote.md)). Detailnya di [kebijakan keamanan](SECURITY.md).
 
 </details>
 
@@ -662,7 +708,7 @@ Yang tetap ada, karena Apache 2.0 mewajibkannya ikut di setiap salinan: file `LI
 
 | Topik | Panduan |
 |---|---|
-| **Setup dan penggunaan** | [Konfigurasi](docs/id/configuration.md) · [Daftar tool](docs/id/tools.md) · [Indeks tool](docs/id/tool-index.md) |
+| **Setup dan penggunaan** | [Konfigurasi](docs/id/configuration.md) · [Pakai dari HP](docs/id/remote.md) · [Daftar tool](docs/id/tools.md) · [Indeks tool](docs/id/tool-index.md) |
 | **Proyek** | [Kontribusi](CONTRIBUTING.md) · [Kode Etik](CODE_OF_CONDUCT.md) · [Kebijakan keamanan](SECURITY.md) · [Changelog](CHANGELOG.md) · [Lisensi](LICENSE) · [Notice](NOTICE) |
 | **Untuk agen AI** | [llms.txt](llms.txt): referensi ringkas yang hemat token, lengkap dengan panduan install |
 | **English** | [README](README.md) · [Configuration](docs/configuration.md) · [Tool catalog](docs/tools.md) · [Tool index](docs/tool-index.md) |
@@ -681,6 +727,8 @@ src/extras.js    fitur khusus proxy: cache baca, CraftLand_batch, CraftLand_find
 src/files.js     tool file: tulis, restore, sync, dan cari aset
 src/diagnose.js  CraftLand_diagnose: build, baca console, petakan error ke baris source
 src/doctor.js    pengecekan setup buat perintah doctor
+src/remote.js    craftland-mcp-remote: jembatan HTTP opsional dengan token akses, untuk HP
+src/remote-auth.js  config dan helper token untuk jembatan remote
 src/brand.js     kredit pembuat: log startup, doctor, dan deskripsi tool CraftLand_* (CRAFTLAND_CREDIT=off menyembunyikannya)
 test/            server upstream tiruan dan tes end-to-end proxy
 docs/            konfigurasi dan katalog tool (Inggris dan Indonesia), terjemahan singkat
