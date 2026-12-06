@@ -30,11 +30,11 @@ CraftLand MCP duduk di tengah, antara agen AI kamu dan server MCP `craftland_stu
 
 ## Contoh
 
-Satu request `proxy_batch` jalanin tiga call, lalu `proxy_search_assets` nemuin satu baris di project. Output di bawah ini ilustrasi alurnya.
+Satu request `CraftLand_batch` jalanin tiga call, lalu `CraftLand_search_assets` nemuin satu baris di project. Output di bawah ini ilustrasi alurnya.
 
 <div align="center">
 
-<a href="https://github.com/RezaAbangkuy/CraftLand-MCP"><img src="assets/demo.svg" alt="Ilustrasi: satu request proxy_batch jalanin tiga call, lalu proxy_search_assets nemuin satu baris" width="860"></a>
+<a href="https://github.com/RezaAbangkuy/CraftLand-MCP"><img src="assets/demo.svg" alt="Ilustrasi: satu request CraftLand_batch jalanin tiga call, lalu CraftLand_search_assets nemuin satu baris" width="860"></a>
 
 </div>
 
@@ -48,16 +48,16 @@ Satu request `proxy_batch` jalanin tiga call, lalu `proxy_search_assets` nemuin 
 
 | Kebutuhan | Langsung | Dengan CraftLand MCP | Tes otomatis |
 |---|---|---|---|
-| Beberapa call berurutan | Satu round trip per call | `proxy_batch` jalanin sampai 50 call dalam satu request | Ada |
-| Nyari tool yang pas | Baca semua 104 schema tool | `proxy_find_tools` nyari lewat kata kunci atau kategori | Ada |
+| Beberapa call berurutan | Satu round trip per call | `CraftLand_batch` jalanin sampai 50 call dalam satu request | Ada |
+| Nyari tool yang pas | Baca semua 104 schema tool | `CraftLand_find_tools` nyari lewat kata kunci atau kategori | Ada |
 | Lookup statis yang berulang | Ditanyakan lagi tiap kali | Di-cache lima menit, dan tiap operasi tulis ngosongin cache | Ada |
-| Edit script di disk | Editor harus ditutup dulu | `proxy_write_asset` simpan, backup, tulis, refresh, dan verifikasi selagi editor tetap kebuka | Ada |
-| Tahu edit-an bikin rusak atau nggak | Baru ketahuan nanti di editor | `proxy_write_asset` langsung lapor apakah editor ngelihat isi baru dan nampilin error baru di editor kalau ada | Ada |
-| Batalin edit yang salah | Berharap undo di editor cukup | Versi lama di-backup (50 terbaru disimpan) dan `proxy_restore_asset` balikin lagi | Ada |
-| File berubah gara-gara `git pull` | Cari sendiri file mana yang berubah, lalu refresh satu-satu | `proxy_sync_assets` nemuin dan refresh semuanya dalam satu call | Ada |
-| Nyari di mana sesuatu dipakai | Buka file satu per satu | `proxy_search_assets` ngasih nama file dan nomor baris dari pencarian teks | Belum |
-| Nyari tahu kenapa game error | Baca seluruh console lalu cari filenya sendiri | `proxy_diagnose` build, baca console, gabungin pesan yang berulang, dan nunjukin baris source yang dimaksud tiap error | Ada |
-| Tool yang bisa ngerusak | Selalu kejangkau | `CRAFTLAND_DENY` sembunyiin dan blokir tool yang kamu daftarin, termasuk di dalam `proxy_batch` | Ada |
+| Edit script di disk | Editor harus ditutup dulu | `CraftLand_write_asset` simpan, backup, tulis, refresh, dan verifikasi selagi editor tetap kebuka | Ada |
+| Tahu edit-an bikin rusak atau nggak | Baru ketahuan nanti di editor | `CraftLand_write_asset` langsung lapor apakah editor ngelihat isi baru dan nampilin error baru di editor kalau ada | Ada |
+| Batalin edit yang salah | Berharap undo di editor cukup | Versi lama di-backup (50 terbaru disimpan) dan `CraftLand_restore_asset` balikin lagi | Ada |
+| File berubah gara-gara `git pull` | Cari sendiri file mana yang berubah, lalu refresh satu-satu | `CraftLand_sync_assets` nemuin dan refresh semuanya dalam satu call | Ada |
+| Nyari di mana sesuatu dipakai | Buka file satu per satu | `CraftLand_search_assets` ngasih nama file dan nomor baris dari pencarian teks | Belum |
+| Nyari tahu kenapa game error | Baca seluruh console lalu cari filenya sendiri | `CraftLand_diagnose` build, baca console, gabungin pesan yang berulang, dan nunjukin baris source yang dimaksud tiap error | Ada |
+| Tool yang bisa ngerusak | Selalu kejangkau | `CRAFTLAND_DENY` sembunyiin dan blokir tool yang kamu daftarin, termasuk di dalam `CraftLand_batch` | Ada |
 
 "Ada" artinya perilakunya sudah dicakup tes otomatis yang jalan terhadap server Craftland tiruan.
 
@@ -69,11 +69,11 @@ Craftland Studio punya panel chat AI sendiri, namanya AI Smith, tempat kamu mili
 |---|---|---|
 | Tempat kerja | Di panel chat dalam Craftland Studio | Di client MCP kamu sendiri, bareng kode dan tool kamu yang lain |
 | AI yang dipakai | Provider dan model yang dipilih di panel | Apa pun yang dipakai agen kamu |
-| Banyak call dalam satu request | Belum diverifikasi | Bisa: `proxy_batch`, sampai 50 |
-| Backup sebelum edit, dan undo | Belum diverifikasi | Bisa: `proxy_write_asset` dan `proxy_restore_asset` |
-| Cek error baru di editor setelah edit | Belum diverifikasi | Bisa: dilaporkan `proxy_write_asset` |
-| Refresh file yang berubah gara-gara `git pull` | Belum diverifikasi | Bisa: `proxy_sync_assets` |
-| Blokir tool kayak `asset-delete` | Belum diverifikasi | Bisa: `CRAFTLAND_DENY`, termasuk di dalam `proxy_batch` |
+| Banyak call dalam satu request | Belum diverifikasi | Bisa: `CraftLand_batch`, sampai 50 |
+| Backup sebelum edit, dan undo | Belum diverifikasi | Bisa: `CraftLand_write_asset` dan `CraftLand_restore_asset` |
+| Cek error baru di editor setelah edit | Belum diverifikasi | Bisa: dilaporkan `CraftLand_write_asset` |
+| Refresh file yang berubah gara-gara `git pull` | Belum diverifikasi | Bisa: `CraftLand_sync_assets` |
+| Blokir tool kayak `asset-delete` | Belum diverifikasi | Bisa: `CRAFTLAND_DENY`, termasuk di dalam `CraftLand_batch` |
 | Setup | Nggak ada yang perlu dipasang di luar editor | Node.js 20 atau lebih baru, plus daftarin proxy di client kamu |
 
 "Belum diverifikasi" artinya kami nggak bisa memastikannya dari editor atau dokumentasi publik, bukan berarti AI Smith nggak punya. Dicek pada Desember 2026 dan Craftland bisa berubah, jadi lihat sendiri di editor sebelum memutuskan. Jujurnya begini: AI Smith nggak butuh setup, dan CraftLand MCP layak di-setup kalau kamu memang sudah kerja pakai agen eksternal atau mau jaring pengaman di atas.
@@ -114,27 +114,27 @@ ganti entry itu (jangan sentuh MCP server lain punyaku), lalu jalanin doctor dan
 
 **Semua tool ikut kebawa.** Semua tool, resource (`instructions://...`, `schema://...`), dan prompt disalin dari server Craftland asli pas start. Saat ini ada 104 tool, daftarnya di [docs/id/tools.md](docs/id/tools.md). Nggak ada yang ditulis manual, jadi kalau Craftland nambah atau ngubah tool, proxy ikut otomatis. `instructions` server dan notifikasi `list_changed` diteruskan, hasil diteruskan apa adanya (termasuk gambar dari `camera-screenshot` dan `ui-snapshot`), dan kalau koneksi ke Craftland putus, proxy reconnect satu kali lalu ngulang panggilannya.
 
-**Lebih sedikit bolak-balik.** `proxy_batch` jalanin sampai 50 tool call dalam satu request, berurutan atau paralel. Berurutan berarti berhenti di error pertama kecuali `stopOnError` diisi `false`. `proxy_find_tools` nyari katalog lewat kata kunci atau kategori, lalu ngasih nama, deskripsi singkat, dan argumen wajib, jadi agen nggak perlu muat 104 schema sekaligus. Lookup statis (`entity-type-schemas-get`, `component-schema-get`, semua `eca-list-*` dan `eca-get-*`, `scene-map-list`, dan sejenisnya) disimpan lima menit, dan tool yang kelihatan kayak operasi tulis langsung ngosongin cache.
+**Lebih sedikit bolak-balik.** `CraftLand_batch` jalanin sampai 50 tool call dalam satu request, berurutan atau paralel. Berurutan berarti berhenti di error pertama kecuali `stopOnError` diisi `false`. `CraftLand_find_tools` nyari katalog lewat kata kunci atau kategori, lalu ngasih nama, deskripsi singkat, dan argumen wajib, jadi agen nggak perlu muat 104 schema sekaligus. Lookup statis (`entity-type-schemas-get`, `component-schema-get`, semua `eca-list-*` dan `eca-get-*`, `scene-map-list`, dan sejenisnya) disimpan lima menit, dan tool yang kelihatan kayak operasi tulis langsung ngosongin cache.
 
 **Edit file tanpa nutup Craftland.** Isi `CRAFTLAND_PROJECT_DIR` dengan folder project kamu (yang ada `Assets/`-nya), dan proxy nambahin empat tool file:
 
 | Tool | Fungsinya |
 |---|---|
-| `proxy_write_asset` | Ngedit aset teks, misalnya script ECA `.fcg`, langsung di disk selagi editor tetap kebuka: simpan salinan editor, backup versi lama, tulis file, refresh aset di editor, lalu lapor apakah editor sudah ngelihat isi baru dan ada error baru atau nggak. Line ending yang sudah ada dipertahankan |
-| `proxy_restore_asset` | Balikin versi dari backup |
-| `proxy_sync_assets` | Refresh sekaligus semua file di `Assets/` yang diubah pihak lain di disk, misalnya lewat `git pull` |
-| `proxy_search_assets` | Nyari teks di file dalam `Assets/` dan ngasih nama file serta nomor baris |
+| `CraftLand_write_asset` | Ngedit aset teks, misalnya script ECA `.fcg`, langsung di disk selagi editor tetap kebuka: simpan salinan editor, backup versi lama, tulis file, refresh aset di editor, lalu lapor apakah editor sudah ngelihat isi baru dan ada error baru atau nggak. Line ending yang sudah ada dipertahankan |
+| `CraftLand_restore_asset` | Balikin versi dari backup |
+| `CraftLand_sync_assets` | Refresh sekaligus semua file di `Assets/` yang diubah pihak lain di disk, misalnya lewat `git pull` |
+| `CraftLand_search_assets` | Nyari file di `Assets/` lewat nama atau ekstensi, atau teks di dalamnya, di satu atau banyak project |
 
 Penulisan dibatasi di `Assets/`. Backup masuk ke `.craftland-mcp/` di folder project, jadi tambahin ke `.gitignore`.
 
-**Nemuin yang rusak.** `proxy_diagnose` bisa jalanin `game-build`, lalu baca console editor, gabungin pesan yang berulang, dan buat tiap error yang nyebut file di `Assets/` plus nomor baris, nampilin source di sekitar baris itu. Bisa sekalian ambil screenshot tampilan editor. Tool ini nggak mainin game, karena server MCP Craftland belum punya tool playtest: kamu main map-nya dulu, terus agen manggil `proxy_diagnose`, benerin file pakai `proxy_write_asset`, lalu panggil lagi dengan `build` buat ngecek.
+**Nemuin yang rusak.** `CraftLand_diagnose` bisa jalanin `game-build`, lalu baca console editor, gabungin pesan yang berulang, dan buat tiap error yang nyebut file di `Assets/` plus nomor baris, nampilin source di sekitar baris itu. Bisa sekalian ambil screenshot tampilan editor. Tool ini nggak mainin game, karena server MCP Craftland belum punya tool playtest: kamu main map-nya dulu, terus agen manggil `CraftLand_diagnose`, benerin file pakai `CraftLand_write_asset`, lalu panggil lagi dengan `build` buat ngecek.
 
-**Kamu yang pegang kendali.** `CRAFTLAND_DENY` nyembunyiin dan ngeblokir tool yang kamu daftarin, misalnya `asset-delete`, termasuk di dalam `proxy_batch`. Timeout default-nya 10 menit supaya tool lambat kayak `game-build` bisa selesai. Log cuma ke stderr, jadi stream MCP di stdout aman. Semua opsi ada di [Konfigurasi](docs/id/configuration.md).
+**Kamu yang pegang kendali.** `CRAFTLAND_DENY` nyembunyiin dan ngeblokir tool yang kamu daftarin, misalnya `asset-delete`, termasuk di dalam `CraftLand_batch`. Timeout default-nya 10 menit supaya tool lambat kayak `game-build` bisa selesai. Log cuma ke stderr, jadi stream MCP di stdout aman. Semua opsi ada di [Konfigurasi](docs/id/configuration.md).
 
 ## Status
 
 > [!IMPORTANT]
-> Proxy ini sudah dicakup tes otomatis yang jalan terhadap server upstream tiruan: mirror tool dan resource, penerusan call, deny list, cache, `proxy_batch`, `proxy_find_tools`, `proxy_diagnose`, dan tool file (`proxy_search_assets` belum punya tes di suite).
+> Proxy ini sudah dicakup tes otomatis yang jalan terhadap server upstream tiruan: mirror tool dan resource, penerusan call, deny list, cache, `CraftLand_batch`, `CraftLand_find_tools`, `CraftLand_diagnose`, dan tool file (termasuk `CraftLand_search_assets`).
 >
 > Tapi proxy ini **belum** diverifikasi end to end di instalasi Craftland Studio sungguhan, soalnya cara server MCP Craftland diekspos (URL atau command) beda-beda tergantung setup. Nemu masalah di instalasi nyata? [Buka issue](https://github.com/RezaAbangkuy/CraftLand-MCP/issues), boleh pakai Bahasa Indonesia atau Inggris. Hasil dari instalasi sungguhan adalah bantuan yang paling berguna sekarang.
 
@@ -474,7 +474,7 @@ Tool kayak [9Router](https://github.com/decolua/9router) ngatur request **model*
 1. Arahin client kamu ke router sesuai dokumentasi router itu (Claude Code, Codex, Cline, Roo Code, Cursor, OpenCode, dan lainnya didukung 9Router).
 2. Tambahin CraftLand MCP ke client yang sama seperti contoh di atas.
 
-Satu hal yang perlu dicek: model yang dirouting harus support tool calling, kalau nggak agen nggak bisa pakai tool MCP apa pun. Model kecil dan gratisan biasanya lebih kuat kalau daftar tool-nya pendek, jadi mulai dari `proxy_find_tools` daripada muat semua 104 schema. Kombinasi dengan router tertentu belum dites satu per satu.
+Satu hal yang perlu dicek: model yang dirouting harus support tool calling, kalau nggak agen nggak bisa pakai tool MCP apa pun. Model kecil dan gratisan biasanya lebih kuat kalau daftar tool-nya pendek, jadi mulai dari `CraftLand_find_tools` daripada muat semua 104 schema. Kombinasi dengan router tertentu belum dites satu per satu.
 
 ### Yang nggak bisa
 
@@ -482,7 +482,7 @@ Aplikasi chat di browser (ChatGPT, Gemini, atau Claude web) nggak bisa nyalain p
 
 ### 4. Restart client dan cek
 
-Pas start, proxy nyetak `proxying N tools` ke stderr. Suruh agen kamu manggil `proxy_find_tools` tanpa argumen buat lihat daftar kategori.
+Pas start, proxy nyetak `proxying N tools` ke stderr. Suruh agen kamu manggil `CraftLand_find_tools` tanpa argumen buat lihat daftar kategori.
 
 ### Update dan hapus
 
@@ -536,13 +536,13 @@ Proxy nampilin semua tool Craftland (**104**) plus **3** tool proxy dan **4** to
 | Registrasi FC | 3 |
 | Game dan editor | 8 |
 | **Di-mirror dari Craftland** | **104** |
-| Tool proxy: `proxy_batch`, `proxy_find_tools`, `proxy_diagnose` | 3 |
-| Tool file, hanya dengan `CRAFTLAND_PROJECT_DIR`: `proxy_write_asset`, `proxy_restore_asset`, `proxy_sync_assets`, `proxy_search_assets` | 4 |
+| Tool proxy: `CraftLand_batch`, `CraftLand_find_tools`, `CraftLand_diagnose` | 3 |
+| Tool file, hanya dengan `CRAFTLAND_PROJECT_DIR`: `CraftLand_write_asset`, `CraftLand_restore_asset`, `CraftLand_sync_assets`, `CraftLand_search_assets` | 4 |
 
 </details>
 
 <details>
-<summary><b>Contoh panggilan <code>proxy_batch</code></b></summary>
+<summary><b>Contoh panggilan <code>CraftLand_batch</code></b></summary>
 
 ```json
 {
@@ -603,35 +603,35 @@ Santai, nggak perlu ngapa-ngapain. Tool ditemukan pas start, bukan ditulis manua
 <details>
 <summary><b>Agen bisa edit script selagi Craftland Studio kebuka?</b></summary>
 
-Bisa. Isi `CRAFTLAND_PROJECT_DIR`, lalu pakai `proxy_write_asset`. Tool ini nyimpan salinan editor dulu, backup file lama, nulis file baru, refresh di editor, lalu lapor apakah editor ngelihat isi baru dan ada error baru atau nggak. Penulisan dibatasi di `Assets/`. Tanpa `CRAFTLAND_PROJECT_DIR`, tool file nggak ditampilkan sama sekali.
+Bisa. Isi `CRAFTLAND_PROJECT_DIR`, lalu pakai `CraftLand_write_asset`. Tool ini nyimpan salinan editor dulu, backup file lama, nulis file baru, refresh di editor, lalu lapor apakah editor ngelihat isi baru dan ada error baru atau nggak. Penulisan dibatasi di `Assets/`. Tanpa `CRAFTLAND_PROJECT_DIR`, tool file nggak ditampilkan sama sekali.
 
 </details>
 
 <details>
 <summary><b>Bisa batalin edit yang salah?</b></summary>
 
-Bisa. Sebelum tiap edit file yang sudah ada, versi lamanya disimpan di `.craftland-mcp/backups/` (50 terbaru disimpan). `proxy_restore_asset` balikin versi terbaru, atau versi yang kamu pilih, dan dengan `list` dia cuma nampilin versi yang ada. Kalau agen mengirim `backup: false`, edit itu nggak punya backup.
+Bisa. Sebelum tiap edit file yang sudah ada, versi lamanya disimpan di `.craftland-mcp/backups/` (50 terbaru disimpan). `CraftLand_restore_asset` balikin versi terbaru, atau versi yang kamu pilih, dan dengan `list` dia cuma nampilin versi yang ada. Kalau agen mengirim `backup: false`, edit itu nggak punya backup.
 
 </details>
 
 <details>
 <summary><b>File berubah di luar editor (misalnya `git pull`). Gimana editor tahu?</b></summary>
 
-Panggil `proxy_sync_assets`. Tool ini nemuin file di `Assets/` yang berubah di disk sejak sync terakhir dan me-refresh semuanya dalam satu call. Pakai `dryRun` kalau cuma mau lihat daftarnya.
+Panggil `CraftLand_sync_assets`. Tool ini nemuin file di `Assets/` yang berubah di disk sejak sync terakhir dan me-refresh semuanya dalam satu call. Pakai `dryRun` kalau cuma mau lihat daftarnya.
 
 </details>
 
 <details>
 <summary><b>Agen bisa playtest game-nya?</b></summary>
 
-Belum. Server MCP Craftland belum punya tool buat mulai sesi main atau ngirim input, jadi proxy juga nggak bisa nambahin. Yang bisa: kamu main map-nya, terus agen manggil `proxy_diagnose` buat baca error-nya, lihat baris source yang ditunjuk, benerin file-nya, lalu build lagi buat ngecek. Kalau nanti Craftland nambah tool playtest, proxy otomatis ikut nge-mirror.
+Belum. Server MCP Craftland belum punya tool buat mulai sesi main atau ngirim input, jadi proxy juga nggak bisa nambahin. Yang bisa: kamu main map-nya, terus agen manggil `CraftLand_diagnose` buat baca error-nya, lihat baris source yang ditunjuk, benerin file-nya, lalu build lagi buat ngecek. Kalau nanti Craftland nambah tool playtest, proxy otomatis ikut nge-mirror.
 
 </details>
 
 <details>
 <summary><b>Bisa nggak aku cegah agen ngehapus aset?</b></summary>
 
-Bisa. Isi `CRAFTLAND_DENY=asset-delete` (pisahin pakai koma kalau tool-nya banyak). Tool yang diblokir hilang dari daftar tool dan juga gagal di dalam `proxy_batch`.
+Bisa. Isi `CRAFTLAND_DENY=asset-delete` (pisahin pakai koma kalau tool-nya banyak). Tool yang diblokir hilang dari daftar tool dan juga gagal di dalam `CraftLand_batch`.
 
 </details>
 
@@ -652,7 +652,7 @@ Boleh banget, itu memang tujuan lisensi Apache 2.0: dipakai, diubah, dibagikan, 
 <details>
 <summary><b>Boleh nggak kredit pembuatnya disembunyiin?</b></summary>
 
-Kredit yang tampil saat proxy jalan, boleh. Secara default CraftLand MCP nampilin satu baris kredit di log startup, satu baris di akhir `doctor`, dan catatan singkat di deskripsi setiap tool `proxy_*`. Isi `CRAFTLAND_CREDIT=off` untuk menyembunyikan ketiganya. Kredit ini tidak pernah ditambahkan ke hasil tool Craftland.
+Kredit yang tampil saat proxy jalan, boleh. Secara default CraftLand MCP nampilin satu baris kredit di log startup, satu baris di akhir `doctor`, dan catatan singkat di deskripsi setiap tool `CraftLand_*`. Isi `CRAFTLAND_CREDIT=off` untuk menyembunyikan ketiganya. Kredit ini tidak pernah ditambahkan ke hasil tool Craftland.
 
 Yang tetap ada, karena Apache 2.0 mewajibkannya ikut di setiap salinan: file `LICENSE` dan `NOTICE` serta catatan di header source. Menyembunyikan kredit saat jalan tidak menghapusnya, dan menghapusnya dari salinan yang kamu bagikan tidak diperbolehkan.
 
@@ -677,11 +677,11 @@ npm test
 
 ```
 src/index.js     server proxy: koneksi upstream, penerusan request
-src/extras.js    fitur khusus proxy: cache baca, proxy_batch, proxy_find_tools
+src/extras.js    fitur khusus proxy: cache baca, CraftLand_batch, CraftLand_find_tools
 src/files.js     tool file: tulis, restore, sync, dan cari aset
-src/diagnose.js  proxy_diagnose: build, baca console, petakan error ke baris source
+src/diagnose.js  CraftLand_diagnose: build, baca console, petakan error ke baris source
 src/doctor.js    pengecekan setup buat perintah doctor
-src/brand.js     kredit pembuat: log startup, doctor, dan deskripsi tool proxy_* (CRAFTLAND_CREDIT=off menyembunyikannya)
+src/brand.js     kredit pembuat: log startup, doctor, dan deskripsi tool CraftLand_* (CRAFTLAND_CREDIT=off menyembunyikannya)
 test/            server upstream tiruan dan tes end-to-end proxy
 docs/            konfigurasi dan katalog tool (Inggris dan Indonesia), terjemahan singkat
 assets/          banner, kartu fitur, diagram, grafik perbandingan, demo, dan logo teks versi lama
