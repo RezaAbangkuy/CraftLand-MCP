@@ -55,7 +55,7 @@ Satu request `CraftLand_batch` jalanin tiga call, lalu `CraftLand_search_assets`
 | Tahu edit-an bikin rusak atau nggak | Baru ketahuan nanti di editor | `CraftLand_write_asset` langsung lapor apakah editor ngelihat isi baru dan nampilin error baru di editor kalau ada | Ada |
 | Batalin edit yang salah | Berharap undo di editor cukup | Versi lama di-backup (50 terbaru disimpan) dan `CraftLand_restore_asset` balikin lagi | Ada |
 | File berubah gara-gara `git pull` | Cari sendiri file mana yang berubah, lalu refresh satu-satu | `CraftLand_sync_assets` nemuin dan refresh semuanya dalam satu call | Ada |
-| Nyari di mana sesuatu dipakai | Buka file satu per satu | `CraftLand_search_assets` ngasih nama file dan nomor baris dari pencarian teks | Belum |
+| Nyari di mana sesuatu dipakai | Buka file satu per satu | `CraftLand_search_assets` ngasih nama file dan nomor baris dari pencarian teks | Ada |
 | Nyari tahu kenapa game error | Baca seluruh console lalu cari filenya sendiri | `CraftLand_diagnose` build, baca console, gabungin pesan yang berulang, dan nunjukin baris source yang dimaksud tiap error | Ada |
 | Tool yang bisa ngerusak | Selalu kejangkau | `CRAFTLAND_DENY` sembunyiin dan blokir tool yang kamu daftarin, termasuk di dalam `CraftLand_batch` | Ada |
 
