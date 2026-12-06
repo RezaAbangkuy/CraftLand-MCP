@@ -6,7 +6,7 @@
 رحلات ذهاب وإياب أقل. سياق أقل استهلاكًا. جميع الأدوات ما زالت متاحة.
 
 [![CI](https://github.com/RezaAbangkuy/CraftLand-MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/RezaAbangkuy/CraftLand-MCP/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](../../LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-339933.svg)](../../package.json)
 [![MCP](https://img.shields.io/badge/protocol-MCP-6f42c1.svg)](https://modelcontextprotocol.io)
 
@@ -18,7 +18,9 @@
 
 <div dir="rtl">
 
-يقع CraftLand MCP بين وكيل الذكاء الاصطناعي الخاص بك وخادم MCP المسمّى `craftland_studio`. يعكس جميع الأدوات والموارد والـ prompts، ويضيف التنفيذ الدفعي والبحث عن الأدوات وذاكرة تخزين مؤقت للقراءة وأدوات للملفات، ليحتاج الوكيل إلى عدد أقل من الطلبات ويستهلك سياقًا أقل.
+يقع CraftLand MCP بين وكيل الذكاء الاصطناعي الخاص بك وخادم MCP المسمّى `craftland_studio`. يعكس جميع الأدوات والموارد والـ prompts، ويضيف التنفيذ الدفعي والبحث عن الأدوات وذاكرة تخزين مؤقت للقراءة وأدوات للملفات وتشخيص وحدة التحكم (console)، ليحتاج الوكيل إلى عدد أقل من الطلبات ويستهلك سياقًا أقل.
+
+> مشروع مجتمعي. CraftLand MCP ليس منتجًا رسميًا من Garena، وليس تابعًا لـ Garena ولا معتمدًا منها.
 
 > هذه ترجمة مختصرة. التوثيق الكامل متوفر بالإنجليزية، وعند وجود اختلاف تُعتمد النسخة الإنجليزية.
 
@@ -27,45 +29,66 @@
 | بدون الوكيل | مع CraftLand MCP |
 |---|---|
 | استدعاء أداة واحد في كل رحلة | `CraftLand_batch` ينفّذ حتى 50 استدعاءً في طلب واحد |
-| يحمّل الوكيل 104 مخططات للأدوات ليجد المناسب | `CraftLand_find_tools` يبحث بالكلمات المفتاحية أو بالفئة |
-| تتكرر نفس الاستعلامات الثابتة | ذاكرة القراءة المؤقتة تجيب عنها لمدة خمس دقائق |
-| تعديل سكربت على القرص يتطلب إغلاق المحرر | `CraftLand_write_asset` يعدّله والمحرر مفتوح |
-| الأدوات المدمّرة متاحة دائمًا | `CRAFTLAND_DENY` يخفي الأدوات التي تحددها ويحظرها |
+| يحمّل الوكيل مخططات الأدوات الـ 104 كلها ليجد المناسب | `CraftLand_find_tools` يبحث بالكلمات المفتاحية أو بالفئة |
+| تتكرر نفس الاستعلامات الثابتة | ذاكرة القراءة المؤقتة تجيب عنها لمدة خمس دقائق، وأي عملية كتابة تفرّغها |
+| تعديل سكربت على القرص يتطلب إغلاق المحرر | `CraftLand_write_asset` يحفظ وينسخ احتياطيًا ويكتب ويحدّث ويتحقق والمحرر مفتوح |
+| يصعب التراجع عن تعديل خاطئ | تُحفظ النسخة السابقة احتياطيًا (تُحتفظ بآخر 50) و`CraftLand_restore_asset` يعيدها |
+| تتغير الملفات بعد `git pull` | `CraftLand_sync_assets` يعثر عليها ويحدّثها باستدعاء واحد |
+| البحث عن مكان استخدام شيء ما | `CraftLand_search_assets` يعيد الملف ورقم السطر |
+| معرفة سبب تعطل اللعبة | `CraftLand_diagnose` يبني المشروع ويقرأ وحدة التحكم ويجمع الرسائل المتكررة ويعرض سطر المصدر الذي يشير إليه كل خطأ |
+| الأدوات المدمّرة متاحة دائمًا | `CRAFTLAND_DENY` يخفي الأدوات التي تحددها ويحظرها، وكذلك داخل `CraftLand_batch` |
 
 ## البدء السريع
 
+يتطلب Node.js 20 أو أحدث وgit. لا حاجة إلى clone ولا إلى `npm install`. استبدل `PORT` بمنفذ خادم Craftland MCP لديك.
+
 ```bash
-git clone https://github.com/RezaAbangkuy/CraftLand-MCP.git && cd CraftLand-MCP && npm install
-claude mcp add craftland -e CRAFTLAND_MCP_URL=http://localhost:PORT/mcp -- node "$(pwd)/src/index.js"
+# 1. تحقق من الاتصال (يملأ أيضًا ذاكرة npx المؤقتة ليكون أول تشغيل في العميل أسرع)
+CRAFTLAND_MCP_URL=http://localhost:PORT/mcp npx -y github:RezaAbangkuy/CraftLand-MCP doctor
+
+# 2. أضفه إلى العميل لديك (مثال: Claude Code)
+claude mcp add craftland --scope user -e CRAFTLAND_MCP_URL=http://localhost:PORT/mcp -- npx -y github:RezaAbangkuy/CraftLand-MCP
 ```
 
-استبدل `PORT` بمنفذ خادم Craftland MCP لديك. يتطلب Node.js 20 أو أحدث. استبدل إدخال `craftland_studio` الأصلي بهذا الوكيل حتى لا تظهر الأدوات مرتين.
+استبدل إدخال `craftland_studio` الأصلي بهذا الوكيل حتى لا تظهر الأدوات مرتين. للعملاء الآخرين (Codex وCursor وVS Code وغيرها) راجع [قسم Setup في README الإنجليزي](../../README.md#setup).
+
+## الأدوات
+
+يعرض الوكيل كل أدوات Craftland (**104**) إضافة إلى **3** أدوات للوكيل (`CraftLand_batch` و`CraftLand_find_tools` و`CraftLand_diagnose`) و**4** أدوات للملفات (`CraftLand_write_asset` و`CraftLand_restore_asset` و`CraftLand_sync_assets` و`CraftLand_search_assets`)، أي **111** أداة في المجموع. لا تظهر أدوات الملفات إلا عند ضبط `CRAFTLAND_PROJECT_DIR`. القائمة الكاملة في [فهرس الأدوات التفصيلي](../tools.md)، وجدول واحد يضم الأدوات الـ 111 كلها في [Tool index](../tool-index.md).
 
 ## الإعدادات
 
 | المتغير | الوظيفة |
 |---|---|
 | `CRAFTLAND_MCP_URL` | عنوان خادم Craftland MCP (يُجرَّب Streamable HTTP ثم SSE) |
-| `CRAFTLAND_MCP_COMMAND` و `CRAFTLAND_MCP_ARGS` | بديل عبر stdio. تكون الأولوية للأمر إذا ضُبط الاثنان |
-| `CRAFTLAND_PROJECT_DIR` | مجلد المشروع الذي يحتوي على `Assets/`؛ يفعّل أدوات الملفات |
+| `CRAFTLAND_MCP_COMMAND` و `CRAFTLAND_MCP_ARGS` | بديل عبر stdio. إذا ضُبط عنوان URL أيضًا فالأولوية للأمر |
+| `CRAFTLAND_MCP_HEADERS` | كائن JSON لترويسات HTTP إضافية، مثل رمز المصادقة. لوضع URL فقط |
 | `CRAFTLAND_DENY` | أسماء أدوات مفصولة بفواصل ليتم إخفاؤها وحظرها |
+| `CRAFTLAND_TIMEOUT_MS` | الافتراضي `600000`؛ مهلة كل استدعاء، وتُعاد من البداية عندما يبلغ الخادم عن تقدّم |
 | `CRAFTLAND_CACHE_TTL_MS` | الافتراضي `300000`؛ القيمة `0` توقف الذاكرة المؤقتة |
-| `CRAFTLAND_TIMEOUT_MS` | الافتراضي `600000` |
+| `CRAFTLAND_CONNECT_WAIT_MS` | الافتراضي `8000`؛ المدة التي ينتظر فيها الوكيل Craftland عند البدء. بعدها يبدأ الوكيل بالعمل على أي حال (تظهر أدوات `CraftLand_*` فقط) ويواصل المحاولة في الخلفية. القيمة `0` تعني الانتظار والفشل السريع |
+| `CRAFTLAND_HEARTBEAT_MS` | الافتراضي `15000`؛ الفاصل بين إشارات التقدم المرسلة إلى العميل أثناء تنفيذ الاستدعاء. القيمة `0` توقفها |
+| `CRAFTLAND_CREDIT` | الافتراضي `on`؛ القيمة `off` تخفي إشارة المنشئ التي تظهر أثناء التشغيل |
+| `CRAFTLAND_PROJECT_DIR` | مجلد المشروع الذي يحتوي على `Assets/`؛ يفعّل أدوات الملفات |
+| `CRAFTLAND_LOG_DELAY_MS` | الافتراضي `1000`؛ مدة الانتظار قبل قراءة أخطاء المحرر بعد التحديث أو البناء |
+| `CRAFTLAND_SEARCH_DIRS` | مجلدات مشاريع إضافية يبحث فيها `CraftLand_search_assets` أيضًا. الفاصل `;` في Windows و`:` في غيره |
+
+جميع الخيارات: [Configuration](../configuration.md).
 
 ## الحالة
 
-يغطي المشروع اختبارات آلية تعمل على خادم upstream تجريبي. لم يتم **بعد** التحقق منه من البداية إلى النهاية على تثبيت حقيقي من Craftland Studio. إذا واجهت مشكلة فيرجى [فتح issue](https://github.com/RezaAbangkuy/CraftLand-MCP/issues).
+يغطي المشروع اختبارات آلية تعمل على خادم upstream تجريبي. لم يتم **بعد** التحقق منه من البداية إلى النهاية على تثبيت حقيقي من Craftland Studio. إذا واجهت مشكلة فيرجى [فتح issue](https://github.com/RezaAbangkuy/CraftLand-MCP/issues) بالإندونيسية أو بالإنجليزية.
 
 ## التوثيق (بالإنجليزية)
 
-[Configuration](../configuration.md) · [Tool catalog](../tools.md) · [Contributing](../../CONTRIBUTING.md) · [Security](../../SECURITY.md) · [Changelog](../../CHANGELOG.md) · [llms.txt](../../llms.txt)
+[Configuration](../configuration.md) · [Tool catalog](../tools.md) · [Tool index](../tool-index.md) · [Search](../search.md) · [Contributing](../../CONTRIBUTING.md) · [Security](../../SECURITY.md) · [Changelog](../../CHANGELOG.md) · [License](../../LICENSE) · [Notice](../../NOTICE) · [llms.txt](../../llms.txt)
 
 </div>
 
 ---
 
-<div align="center">
+<div align="center" dir="rtl">
 
-رخصة MIT
+مرخّص بموجب Apache 2.0. من إنشاء RezaResduy ([@RezaAbangkuy](https://github.com/RezaAbangkuy)) بالتعاون مع مجتمع Craftland الإندونيسي. يرجى الإبقاء على ملفي [LICENSE](../../LICENSE) و[NOTICE](../../NOTICE) مع كل نسخة وكل fork.
 
 </div>
