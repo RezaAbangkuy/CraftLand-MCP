@@ -19,7 +19,7 @@ let lastSync = startedAt;
 
 export const FILE_TOOLS = [
   {
-    name: "proxy_write_asset",
+    name: "CraftLand_write_asset",
     description:
       "Edit a text file under Assets/ ON DISK while Craftland Studio stays open (no need to close it). " +
       "It saves the editor's copy first, writes the file (previous version is backed up), refreshes the asset in the editor, " +
@@ -43,9 +43,9 @@ export const FILE_TOOLS = [
     },
   },
   {
-    name: "proxy_restore_asset",
+    name: "CraftLand_restore_asset",
     description:
-      "Undo a proxy_write_asset: restore a file under Assets/ from its backup (latest by default) and refresh it in the editor. " +
+      "Undo a CraftLand_write_asset: restore a file under Assets/ from its backup (latest by default) and refresh it in the editor. " +
       "With list=true it only lists the available backup versions. The current file is backed up first.",
     inputSchema: {
       type: "object",
@@ -58,7 +58,7 @@ export const FILE_TOOLS = [
     },
   },
   {
-    name: "proxy_sync_assets",
+    name: "CraftLand_sync_assets",
     description:
       "Tell the open editor about files changed on disk by something else (git pull, an external editor, another tool): " +
       "finds files under Assets/ modified since the last sync and runs asset-refresh on them in one call. " +
@@ -118,7 +118,11 @@ export async function readText(abs) {
   try {
     const buf = await fs.readFile(abs);
     if (buf.includes(0)) throw new Error("binary file: only text assets can be edited");
-    return buf.toString("utf8");
+    try {
+      return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(buf);
+    } catch {
+      throw new Error("not a UTF-8 text file: left untouched, because rewriting it would damage its characters");
+    }
   } catch (err) {
     if (err.code === "ENOENT") return null;
     throw err;
@@ -257,9 +261,9 @@ async function syncAssets(args, ctx) {
 
 export async function handleFile(name, args, ctx) {
   try {
-    if (name === "proxy_write_asset") return await writeAsset(args ?? {}, ctx);
-    if (name === "proxy_restore_asset") return await restoreAsset(args ?? {}, ctx);
-    if (name === "proxy_search_assets") return await searchAssets(args ?? {}, ctx, assertInside);
+    if (name === "CraftLand_write_asset") return await writeAsset(args ?? {}, ctx);
+    if (name === "CraftLand_restore_asset") return await restoreAsset(args ?? {}, ctx);
+    if (name === "CraftLand_search_assets") return await searchAssets(args ?? {}, ctx, assertInside);
     return await syncAssets(args ?? {}, ctx);
   } catch (err) {
     return text(err.message, true);

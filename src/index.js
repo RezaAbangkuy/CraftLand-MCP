@@ -142,7 +142,7 @@ export async function main(cfg = readConfig()) {
 
   // tools
   const cache = createCache(cfg.cacheTtlMs);
-  const diagState = { lastRun: Date.now() }; // proxy_diagnose reads the console "since the last call"
+  const diagState = { lastRun: Date.now() }; // CraftLand_diagnose reads the console "since the last call"
 
   // forward "list changed" so clients refresh when Craftland adds/removes tools
   function wireNotifications() {
@@ -152,7 +152,9 @@ export async function main(cfg = readConfig()) {
   }
   // make a connected client the current upstream
   function adopt(client) {
+    const old = upstream;
     upstream = client;
+    if (old && old !== client) old.close().catch(() => {}); // do not leave the old link (or its child process) hanging
     down = false;
     caps = client.getServerCapabilities() ?? {};
     client.onclose = () => {
