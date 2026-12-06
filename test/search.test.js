@@ -1,4 +1,4 @@
-// proxy_search_assets: find files by name or extension, and text inside them, in any subfolder.
+// CraftLand_search_assets: find files by name or extension, and text inside them, in any subfolder.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -21,7 +21,7 @@ await client.connect(new StdioClientTransport({
   env: { ...process.env, CRAFTLAND_MCP_COMMAND: "node", CRAFTLAND_MCP_ARGS: JSON.stringify(["test/fake-upstream.js"]), CRAFTLAND_PROJECT_DIR: proj },
   stderr: "pipe",
 }));
-const search = async (args) => (await client.callTool({ name: "proxy_search_assets", arguments: args })).content[0].text;
+const search = async (args) => (await client.callTool({ name: "CraftLand_search_assets", arguments: args })).content[0].text;
 
 // by extension: every .fcg, wherever it is (the .meta file is not listed)
 const fcg = await search({ ext: "fcg" });
@@ -43,7 +43,7 @@ assert.match(await search({ query: "open_door", name: "Old" }), /Door\.fcg:1:/);
 assert.match(await search({ query: "zzz" }), /no matches/);
 
 // no filter at all is an error, not a listing of the whole project
-const none = await client.callTool({ name: "proxy_search_assets", arguments: {} });
+const none = await client.callTool({ name: "CraftLand_search_assets", arguments: {} });
 assert.equal(none.isError, true);
 
 // age filter and newest-first order
@@ -75,7 +75,7 @@ await many.connect(new StdioClientTransport({
   stderr: "pipe",
 }));
 const run = (name, args) => many.callTool({ name, arguments: args });
-const find = async (args) => (await run("proxy_search_assets", args)).content[0].text;
+const find = async (args) => (await run("CraftLand_search_assets", args)).content[0].text;
 const all = await find({ query: "set coins" });
 assert.match(all, /3 match\(es\)/);
 assert.match(all, /\[MapA\] Assets\/a\.fcg:1:/);
@@ -85,9 +85,9 @@ assert.match(all, /no Assets folder found: .*gone/);
 const one = await find({ ext: "fcg", project: "mapc" });
 assert.match(one, /1 file\(s\)/);
 assert.doesNotMatch(one, /MapB/);
-assert.equal((await run("proxy_search_assets", { ext: "fcg", project: "nope" })).isError, true);
+assert.equal((await run("CraftLand_search_assets", { ext: "fcg", project: "nope" })).isError, true);
 // the write tool stays inside the main project
-assert.equal((await run("proxy_write_asset", { path: "../MapB/Assets/UI/b.fcg", content: "x" })).isError, true);
+assert.equal((await run("CraftLand_write_asset", { path: "../MapB/Assets/UI/b.fcg", content: "x" })).isError, true);
 await many.close();
 
 fs.rmSync(base, { recursive: true, force: true });

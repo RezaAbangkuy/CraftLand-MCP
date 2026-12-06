@@ -37,7 +37,7 @@ const callTool = async ({ name, arguments: a }) => {
   return { isError: true, content: [{ type: "text", text: "unknown " + name }] };
 };
 const mk = (extra = {}) => ({ callTool, projectDir: proj, logDelayMs: 0, state: { lastRun: now - 60000 }, ...extra });
-const run = async (args, ctx = mk()) => handleDiag("proxy_diagnose", args, ctx);
+const run = async (args, ctx = mk()) => handleDiag("CraftLand_diagnose", args, ctx);
 const body = (r) => r.content[0].text;
 
 // 1. default: errors since the last run, repeats grouped, source shown around the line, warnings and old entries left out
@@ -48,7 +48,7 @@ assert.match(body(r), /1\. \[error x2\] client: attempt to index nil at Assets\/
 assert.match(body(r), /file: Assets\/ECA\/a\.fcg:2\n     1 \| line1\n   > 2 \| line2 broken\n     3 \| line3\n     4 \| line4/);
 assert.match(body(r), /pinned to gfileId g-1, entity e-9/);
 assert.ok(!/ancient|just a warning/.test(body(r)));
-assert.match(body(r), /Next: fix the files with proxy_write_asset/);
+assert.match(body(r), /Next: fix the files with CraftLand_write_asset/);
 
 // 2. a path that escapes Assets/ is reported but its file is never read
 assert.match(body(r), /file: Assets\/\.\.\/secret\.txt:1/);
@@ -71,7 +71,7 @@ const ctx = mk();
 await run({}, ctx);
 r = await run({}, ctx);
 assert.match(body(r), /no error entries/);
-assert.match(body(r), /Play the map, then call proxy_diagnose again/);
+assert.match(body(r), /Play the map, then call CraftLand_diagnose again/);
 
 // 6. build runs first, then the console is read, and the build only reports entries from that build
 calls.length = 0;
