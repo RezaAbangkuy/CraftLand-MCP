@@ -291,12 +291,17 @@ export async function main(cfg = readConfig()) {
     server.setRequestHandler(GetPromptRequestSchema, (req) => viaUpstream((u) => u.getPrompt(req.params, opts), { what: "prompts/get" }));
   }
 
+  // Startup log only: counts every page, leaves out denied tools, and never fails the proxy.
+  const logToolCount = () => listAllTools().then(
+    (tools) => log(`proxying ${tools.length} tools${deny.size ? `, ${deny.size} denied` : ""}`),
+    (err) => log(`could not list tools yet (${err.message})`),
+  );
+
   await server.connect(new StdioServerTransport());
   if (upstream) {
     showCredit(log); // hidden when CRAFTLAND_CREDIT=off
     log(`connected to upstream ${info?.name ?? "?"} ${info?.version ?? ""}`);
-    const { tools } = await upstream.listTools();
-    log(`proxying ${tools.length} tools${cfg.deny.size ? `, ${cfg.deny.size} denied` : ""}`);
+    logToolCount();
   } else {
     showCredit(log);
     // Background: keep trying until Craftland answers, then tell the client its lists changed.
@@ -308,8 +313,7 @@ export async function main(cfg = readConfig()) {
           adopt(await attempt);
           const i = upstream.getServerVersion();
           log(`connected to upstream ${i?.name ?? "?"} ${i?.version ?? ""} (late start: its server instructions are only passed on after a restart)`);
-          const { tools } = await upstream.listTools();
-          log(`proxying ${tools.length} tools${cfg.deny.size ? `, ${cfg.deny.size} denied` : ""}`);
+          logToolCount();
           cache.clear();
           safe(server.sendToolListChanged());
           if (caps.resources) safe(server.sendResourceListChanged());
