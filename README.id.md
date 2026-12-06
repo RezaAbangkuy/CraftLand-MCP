@@ -114,17 +114,30 @@ Bukan pakai Claude Code? Di [Instalasi](#instalasi) ada config siap copy-paste b
 Males edit file config sendiri? Paste prompt ini ke agen AI kamu (Claude Code, Codex, Cursor, ...), biar dia yang ngerjain setup-nya. Prompt-nya sudah lengkap, nggak perlu penjelasan tambahan.
 
 ```text
-Pasangin proxy CraftLand MCP (https://github.com/RezaAbangkuy/CraftLand-MCP) di client ini.
-Latar belakang: Craftland Studio adalah editor map PC dari Garena untuk Free Fire (https://ffcraftland.garena.com).
-Proxy ini duduk di antara kamu dan server MCP craftland_studio, dan menyalin semua tool-nya.
-Butuh Node.js 20 atau lebih baru. Ikuti bagian "Install (for AI agents)" di
-https://raw.githubusercontent.com/RezaAbangkuy/CraftLand-MCP/main/llms.txt
-Cari dulu entry craftland_studio yang sudah ada (URL, atau command beserta args-nya). Tanya aku kalau
-nggak ketemu, dan jangan nebak port. Tanya aku apakah mau tool file (CRAFTLAND_PROJECT_DIR).
-Ganti entry itu saja (jangan sentuh MCP server lain punyaku), isi CRAFTLAND_DENY dengan
-asset-delete,fc-asset-registration-remove kecuali aku bilang lain, lalu jalankan
-`npx -y github:RezaAbangkuy/CraftLand-MCP doctor` dengan variabel yang sama dan kasih tahu hasilnya.
-Jangan pernah mencetak token atau rahasia dari config-ku.
+Pasangin CraftLand MCP di PC-ku.
+Repo: https://github.com/RezaAbangkuy/CraftLand-MCP
+
+CARA KERJA
+- Kalau bisa, kerjain sendiri. Kalau nggak, pandu satu langkah per pesan.
+- Jawab singkat. Sesuaikan perintah dengan OS-ku.
+
+LANGKAH
+1. Pastikan Node.js 20+ dan Git sudah terpasang.
+2. Buka config MCP aplikasi AI-ku.
+3. Ambil alamat dari entry "craftland_studio" yang sudah ada.
+   Kalau nggak ada, tanya aku. Jangan nebak port.
+4. Backup config, lalu ikuti bagian "Install (for AI agents)" di
+   https://raw.githubusercontent.com/RezaAbangkuy/CraftLand-MCP/main/llms.txt
+5. Ganti entry "craftland_studio" saja, dan isi:
+   CRAFTLAND_PREFIX=on
+   CRAFTLAND_DENY=asset-delete,fc-asset-registration-remove
+6. Jalankan doctor dan kasih tahu hasilnya.
+7. Minta aku Quit aplikasi, buka lagi, lalu coba CraftLand_find_tools.
+
+ATURAN
+- Jangan sentuh server MCP lain.
+- Jangan hapus file tanpa izin.
+- Jangan tampilkan token atau rahasia.
 ```
 
 ## Fitur
