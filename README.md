@@ -114,17 +114,30 @@ Not using Claude Code? [Setup](#setup) has copy-paste configs for Codex, Gemini 
 Do not want to edit config files by hand? Paste this prompt into your AI agent (Claude Code, Codex, Cursor, ...) and it does the setup for you. The prompt is self-contained.
 
 ```text
-Install the CraftLand MCP proxy (https://github.com/RezaAbangkuy/CraftLand-MCP) in this client.
-Background: Craftland Studio is Garena's PC map editor for Free Fire (https://ffcraftland.garena.com).
-This proxy sits between you and its craftland_studio MCP server and mirrors all of its tools.
-Needs Node.js 20 or newer. Follow the "Install (for AI agents)" section of
-https://raw.githubusercontent.com/RezaAbangkuy/CraftLand-MCP/main/llms.txt
-Find my existing craftland_studio entry first (a URL, or a command with args). Ask me if you cannot
-find it, and do not guess a port. Ask me if I want the file tools (CRAFTLAND_PROJECT_DIR).
-Replace that entry only (do not touch my other MCP servers), set CRAFTLAND_DENY to
-asset-delete,fc-asset-registration-remove unless I say otherwise, then run
-`npx -y github:RezaAbangkuy/CraftLand-MCP doctor` with the same variables and tell me the result.
-Never print tokens or secrets from my config.
+Install CraftLand MCP on my PC.
+Repo: https://github.com/RezaAbangkuy/CraftLand-MCP
+
+HOW TO WORK
+- Do it yourself if you can. If not, guide me one step per message.
+- Keep it short. Match the commands to my OS.
+
+STEPS
+1. Make sure Node.js 20+ and Git are installed.
+2. Open the MCP config of my AI app.
+3. Take the address from the existing "craftland_studio" entry.
+   If there is none, ask me. Do not guess a port.
+4. Back up the config, then follow the "Install (for AI agents)" section of
+   https://raw.githubusercontent.com/RezaAbangkuy/CraftLand-MCP/main/llms.txt
+5. Replace the "craftland_studio" entry only, and set:
+   CRAFTLAND_PREFIX=on
+   CRAFTLAND_DENY=asset-delete,fc-asset-registration-remove
+6. Run doctor and tell me the result.
+7. Ask me to quit and reopen the app, then try CraftLand_find_tools.
+
+RULES
+- Do not touch other MCP servers.
+- Do not delete files without asking.
+- Never print tokens or secrets.
 ```
 
 ## What it does
