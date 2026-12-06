@@ -32,6 +32,7 @@ import { FILE_TOOLS, handleFile, isFileTool } from "./files.js";
 import { DIAG_TOOLS, handleDiag, isDiagTool } from "./diagnose.js";
 import { runDoctor } from "./doctor.js";
 import { showCredit, signTool } from "./brand.js";
+import { startUpdateCheck } from "./update.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -78,7 +79,7 @@ const withTimeout = (p, ms) => new Promise((resolve) => {
 
 // ---- upstream connection ----
 async function connectUpstream(cfg) {
-  const client = new Client({ name: "craftland-mcp-proxy", version: "0.5.0" }, { capabilities: {} });
+  const client = new Client({ name: "craftland-mcp-proxy", version: "0.6.0" }, { capabilities: {} });
   if (cfg.command) {
     await client.connect(new StdioClientTransport({
       command: cfg.command,
@@ -343,6 +344,6 @@ function isMainModule() {
 if (isMainModule()) {
   const run = process.argv[2] === "doctor"
     ? runDoctor({ readConfig, connect: connectUpstream }).then((code) => process.exit(code))
-    : main();
+    : main().then(() => { startUpdateCheck(log).catch(() => {}); }); // in the background, never blocks or fails the proxy
   run.catch((err) => { log("fatal:", err.message); process.exit(1); });
 }
