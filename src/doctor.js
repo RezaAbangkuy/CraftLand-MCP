@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { showCredit } from "./brand.js";
+import { createNamer } from "./prefix.js";
 import { checkForUpdate, updateCheckEnabled, updateHint } from "./update.js";
 
 // readConfig and connect come from index.js; passing them in avoids a circular import.
@@ -40,7 +41,9 @@ export async function runDoctor({ readConfig, connect, print = console.log }) {
         cursor = res.nextCursor;
       } while (cursor);
       ok(`connected via ${cfg.command ? "command" : "URL"}, ${names.length} tools found`);
-      const unknown = [...cfg.deny].filter((n) => !names.includes(n));
+      // with CRAFTLAND_PREFIX=on a deny entry may be written with the CraftLand_ prefix
+      const namer = createNamer(cfg.prefix, []);
+      const unknown = [...cfg.deny].filter((n) => !names.includes(namer.resolve(n)));
       if (unknown.length) warn(`CRAFTLAND_DENY lists unknown tools: ${unknown.join(", ")}`);
     } catch (err) {
       fail(`cannot reach the Craftland MCP server: ${err.message}`);
@@ -48,6 +51,8 @@ export async function runDoctor({ readConfig, connect, print = console.log }) {
       await upstream?.close().catch(() => {});
     }
   }
+
+  if (cfg.prefix) ok("CRAFTLAND_PREFIX is on: mirrored tools are listed as CraftLand_<name>");
 
   if (!cfg.projectDir) {
     warn("CRAFTLAND_PROJECT_DIR is not set, file tools are off (optional)");

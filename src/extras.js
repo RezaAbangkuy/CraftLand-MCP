@@ -17,7 +17,9 @@ const CACHEABLE = new Set([
   "scene-map-list", "behavior-tree-list-node-templates",
 ]);
 // Anything that looks like a write drops the whole cache (project data may have changed).
-const WRITE_RE = /(create|update|upsert|delete|remove|import|refresh|set-|add-|clone|instantiate|detach|save|build|paste|connect|apply|recommend|report|clear|reset|subscribe)/;
+// `set-` and `add-` only count at the start of a name or after a `-`: a plain substring match would
+// flag reads such as `asset-list` and `asset-get` ("asset-" contains "set-").
+const WRITE_RE = /(create|update|upsert|delete|remove|import|refresh|clone|instantiate|detach|save|build|paste|connect|apply|recommend|report|clear|reset|subscribe)|(^|-)(set|add)-/;
 
 export const isCacheable = (name) => CACHEABLE.has(name);
 export const isWrite = (name) => WRITE_RE.test(name);
@@ -51,7 +53,7 @@ export const EXTRA_TOOLS = [
           type: "array", minItems: 1, maxItems: 50,
           items: {
             type: "object",
-            properties: { name: { type: "string", description: "craftland_studio tool name" }, arguments: { type: "object" } },
+            properties: { name: { type: "string", description: "craftland_studio tool name (with CRAFTLAND_PREFIX=on the CraftLand_ prefix is accepted too)" }, arguments: { type: "object" } },
             required: ["name"],
           },
         },
@@ -70,7 +72,7 @@ export const EXTRA_TOOLS = [
       type: "object",
       properties: {
         query: { type: "string", description: "Words that must all appear in the tool name or description" },
-        category: { type: "string" },
+        category: { type: "string", description: "Part of the tool name before the first '-' (the CraftLand_ prefix is not part of it)" },
         limit: { type: "number", description: "Default 15" },
       },
     },
