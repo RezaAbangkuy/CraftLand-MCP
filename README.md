@@ -55,7 +55,7 @@ One `CraftLand_batch` request runs three calls, then `CraftLand_search_assets` f
 | Knowing if an edit broke something | Find out later in the editor | `CraftLand_write_asset` reports whether the editor sees the new content and lists any new editor errors right away | Yes |
 | Undoing a bad edit | Hope the editor's undo covers it | The previous version is backed up (the 50 most recent are kept) and `CraftLand_restore_asset` puts it back | Yes |
 | Files changed by `git pull` | Work out which files changed, then refresh them yourself | `CraftLand_sync_assets` finds them and refreshes them in one call | Yes |
-| Finding where something is used | Open files one by one | `CraftLand_search_assets` returns file and line for a text search | Not yet |
+| Finding where something is used | Open files one by one | `CraftLand_search_assets` returns file and line for a text search | Yes |
 | Finding out why the game breaks | Read the whole console and look up each file yourself | `CraftLand_diagnose` builds, reads the console, groups repeats and shows the source line each error points at | Yes |
 | Destructive tools | Always reachable | `CRAFTLAND_DENY` hides and blocks the ones you list, also inside `CraftLand_batch` | Yes |
 
