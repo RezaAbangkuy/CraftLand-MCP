@@ -80,14 +80,15 @@ export const EXTRA_TOOLS = [
 const text = (t, isError = false) => ({ content: [{ type: "text", text: t }], ...(isError ? { isError: true } : {}) });
 const category = (name) => name.split("-")[0];
 
-async function batch(args, { callTool, signal }) {
+async function batch(args, { callTool, signal, namer }) {
   const calls = args?.calls;
   if (!Array.isArray(calls) || calls.length === 0 || calls.length > 50) return text("calls must be an array of 1-50 items", true);
   const run = async (c) => {
     if (!c || typeof c.name !== "string") return { name: String(c?.name), isError: true, content: [{ type: "text", text: "missing tool name" }] };
-    if (c.name.startsWith("CraftLand_")) return { name: c.name, isError: true, content: [{ type: "text", text: "nested CraftLand_ tools are not allowed" }] };
+    const name = namer.resolve(c.name);
+    if (name.startsWith("CraftLand_")) return { name: c.name, isError: true, content: [{ type: "text", text: "nested CraftLand_ tools are not allowed" }] };
     try {
-      const r = await callTool({ name: c.name, arguments: c.arguments ?? {} });
+      const r = await callTool({ name, arguments: c.arguments ?? {} });
       return { name: c.name, isError: !!r.isError, content: r.content ?? [] };
     } catch (err) {
       return { name: c.name, isError: true, content: [{ type: "text", text: err.message }] };
@@ -114,7 +115,7 @@ async function batch(args, { callTool, signal }) {
   return { content, ...(results.some((r) => r.isError) ? { isError: true } : {}) };
 }
 
-async function findTools(args, { listTools }) {
+async function findTools(args, { listTools, namer }) {
   const tools = await listTools();
   const q = (args?.query ?? "").toLowerCase().split(/\s+/).filter(Boolean);
   const cat = args?.category?.toLowerCase();
@@ -125,14 +126,14 @@ async function findTools(args, { listTools }) {
   }
   const hits = tools.filter((t) => {
     if (cat && category(t.name) !== cat) return false;
-    const hay = (t.name + " " + (t.description ?? "")).toLowerCase();
+    const hay = (namer.show(t.name) + " " + (t.description ?? "")).toLowerCase();
     return q.every((w) => hay.includes(w));
   });
   const limit = args?.limit > 0 ? args.limit : 15;
   const line = (t) => {
     const desc = (t.description ?? "").replace(/\s+/g, " ").slice(0, 140);
     const req = (t.inputSchema?.required ?? []).join(", ") || "-";
-    return `${t.name} - ${desc} | required: ${req}`;
+    return `${namer.show(t.name)} - ${desc} | required: ${req}`;
   };
   const shown = hits.slice(0, limit).map(line);
   if (!shown.length) return text("no matching tools");

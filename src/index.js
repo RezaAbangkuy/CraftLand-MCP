@@ -33,6 +33,7 @@ import { DIAG_TOOLS, handleDiag, isDiagTool } from "./diagnose.js";
 import { runDoctor } from "./doctor.js";
 import { showCredit, signTool } from "./brand.js";
 import { startUpdateCheck } from "./update.js";
+import { createNamer, prefixEnabled } from "./prefix.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -58,6 +59,7 @@ function readConfig(argv = process.argv.slice(2), env = process.env) {
     headers: env.CRAFTLAND_MCP_HEADERS ? JSON.parse(env.CRAFTLAND_MCP_HEADERS) : {},
     deny: new Set(splitList(cli.deny ?? env.CRAFTLAND_DENY)),
     projectDir: cli.project ?? env.CRAFTLAND_PROJECT_DIR,
+    prefix: prefixEnabled(env.CRAFTLAND_PREFIX),
     logDelayMs: env.CRAFTLAND_LOG_DELAY_MS === undefined ? 1000 : Number(env.CRAFTLAND_LOG_DELAY_MS) || 0,
     timeoutMs: Number(env.CRAFTLAND_TIMEOUT_MS) || 10 * 60 * 1000,
     cacheTtlMs: env.CRAFTLAND_CACHE_TTL_MS === undefined ? 5 * 60 * 1000 : Number(env.CRAFTLAND_CACHE_TTL_MS) || 0,
@@ -207,6 +209,10 @@ export async function main(cfg = readConfig()) {
   // Mirrored craftland_studio tools and every tool result stay untouched.
   const ownTools = [...EXTRA_TOOLS, ...DIAG_TOOLS, ...(cfg.projectDir ? FILE_TOOLS : [])].map((t) => signTool(t));
 
+  // optional prefix on mirrored tool names; CRAFTLAND_DENY accepts either form
+  const namer = createNamer(cfg.prefix, [...EXTRA_TOOLS, ...DIAG_TOOLS, ...FILE_TOOLS].map((t) => t.name));
+  const deny = new Set([...cfg.deny].map(namer.resolve));
+
   // every upstream tool (all pages), minus denied ones
   const listAllTools = async () => {
     const all = [];
@@ -216,13 +222,13 @@ export async function main(cfg = readConfig()) {
       all.push(...res.tools);
       cursor = res.nextCursor;
     } while (cursor);
-    return all.filter((t) => !cfg.deny.has(t.name));
+    return all.filter((t) => !deny.has(t.name));
   };
 
   // one tool call: deny list, read cache, cache invalidation on writes.
   // `call.signal` cancels it (also upstream); `call.onprogress` receives upstream progress.
   const callTool = async (params, call = {}) => {
-    if (cfg.deny.has(params.name)) {
+    if (deny.has(params.name)) {
       throw new McpError(ErrorCode.InvalidParams, `Tool ${params.name} is blocked by CRAFTLAND_DENY`);
     }
     if (call.signal?.aborted) throw new McpError(ErrorCode.InternalError, `${params.name} was cancelled`);
@@ -243,7 +249,7 @@ export async function main(cfg = readConfig()) {
   server.setRequestHandler(ListToolsRequestSchema, async (req) => {
     if (!upstream) return { tools: req.params?.cursor ? [] : ownTools }; // not connected yet: only the proxy's own tools
     const res = await viaUpstream((u) => u.listTools(req.params, opts), { what: "tools/list" });
-    const tools = res.tools.filter((t) => !cfg.deny.has(t.name));
+    const tools = res.tools.filter((t) => !deny.has(t.name)).map((t) => ({ ...t, name: namer.show(t.name) }));
     return { ...res, tools: req.params?.cursor ? tools : [...tools, ...ownTools] };
   });
   server.setRequestHandler(CallToolRequestSchema, async (req, extra) => {
@@ -260,7 +266,7 @@ export async function main(cfg = readConfig()) {
     const boundCall = (params) => callTool(params, call);
     try {
       if (isExtra(req.params.name)) {
-        return await handleExtra(req.params.name, req.params.arguments, { callTool: boundCall, listTools: listAllTools, signal: extra.signal });
+        return await handleExtra(req.params.name, req.params.arguments, { callTool: boundCall, listTools: listAllTools, signal: extra.signal, namer });
       }
       if (isDiagTool(req.params.name)) {
         return await handleDiag(req.params.name, req.params.arguments, { callTool: boundCall, projectDir: cfg.projectDir, logDelayMs: cfg.logDelayMs, state: diagState });
@@ -268,7 +274,7 @@ export async function main(cfg = readConfig()) {
       if (cfg.projectDir && isFileTool(req.params.name)) {
         return await handleFile(req.params.name, req.params.arguments, { callTool: boundCall, projectDir: cfg.projectDir, logDelayMs: cfg.logDelayMs });
       }
-      return await boundCall(req.params);
+      return await boundCall({ ...req.params, name: namer.resolve(req.params.name) });
     } finally {
       if (beat) clearInterval(beat);
     }
