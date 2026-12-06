@@ -26,6 +26,8 @@ If both a command and a URL are set, the command wins. If neither is set, the pr
 | `CRAFTLAND_CACHE_TTL_MS` | | `300000` | Lifetime of cached read results in milliseconds. `0` turns the cache off. |
 | `CRAFTLAND_CONNECT_WAIT_MS` | | `8000` | How long the proxy waits for Craftland at start. After that it starts serving anyway (only the `CraftLand_*` tools are listed) and keeps retrying in the background; the full tool list appears as soon as Craftland answers. `0` waits and fails fast. |
 | `CRAFTLAND_HEARTBEAT_MS` | | `15000` | While a call runs, the proxy sends a progress ping to the client this often, so clients that reset their timeout on progress keep waiting. `0` turns it off. |
+| `CRAFTLAND_UPDATE_CHECK` | | `on` | On start the proxy asks GitHub for the version in `package.json` on `main` (at most once every 12 hours) and logs how to update when a newer one exists. `doctor` shows it too. Set to `off` to never contact GitHub. A fork checks its own repository. |
+| `CRAFTLAND_AUTO_UPDATE` | | `off` | Set to `on` to apply the update for you. A clone is updated with `git pull --ff-only` (only when it has no local changes) and `npm install`; a global install with `npm install -g`; for `npx` the cache entry is removed when the proxy exits, so the next start downloads the new version. A running proxy never changes itself: restart your client to use the new version. Off by default because it runs code from GitHub without you reading it first. |
 | `CRAFTLAND_CREDIT` | | `on` | Set to `off` (also `0`, `false`, `no` or `hide`) to hide the creator credit shown at runtime. See [Creator credit](#creator-credit). |
 
 ### Creator credit

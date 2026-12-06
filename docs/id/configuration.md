@@ -26,6 +26,8 @@ Kalau command dan URL sama-sama diisi, command yang dipakai. Kalau keduanya koso
 | `CRAFTLAND_CACHE_TTL_MS` | | `300000` | Umur hasil baca yang di-cache dalam milidetik. `0` mematikan cache. |
 | `CRAFTLAND_CONNECT_WAIT_MS` | | `8000` | Lama proxy menunggu Craftland saat start. Setelah itu proxy tetap jalan (yang tampil cuma tool `CraftLand_*`) dan terus mencoba nyambung di latar belakang; daftar tool lengkap muncul begitu Craftland menjawab. `0` berarti nunggu dan langsung gagal kalau tidak nyambung. |
 | `CRAFTLAND_HEARTBEAT_MS` | | `15000` | Selama sebuah call jalan, proxy kirim ping progress ke client sebesar interval ini, supaya client yang me-reset timeout saat ada progress tetap menunggu. `0` mematikannya. |
+| `CRAFTLAND_UPDATE_CHECK` | | `on` | Pas start, proxy nanya GitHub versi di `package.json` branch `main` (paling sering sekali per 12 jam) dan nulis di log cara update kalau ada yang lebih baru. `doctor` juga nampilin. Isi `off` supaya nggak pernah ngontak GitHub. Fork ngecek repo-nya sendiri. |
+| `CRAFTLAND_AUTO_UPDATE` | | `off` | Isi `on` supaya update dikerjain otomatis. Clone di-update pakai `git pull --ff-only` (cuma kalau nggak ada perubahan lokal) lalu `npm install`; install global pakai `npm install -g`; buat `npx`, entry cache dihapus pas proxy keluar, jadi start berikutnya download versi baru. Proxy yang lagi jalan nggak ngubah dirinya sendiri: restart client buat pakai versi baru. Default mati karena ini jalanin kode dari GitHub tanpa kamu baca dulu. |
 | `CRAFTLAND_CREDIT` | | `on` | Isi `off` (atau `0`, `false`, `no`, `hide`) untuk menyembunyikan kredit pembuat yang tampil saat proxy jalan. Lihat [Kredit pembuat](#kredit-pembuat). |
 
 ### Kredit pembuat
