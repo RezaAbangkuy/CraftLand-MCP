@@ -2,7 +2,7 @@
 
 [English](../tools.md) | **Bahasa Indonesia**
 
-Semua tool di bagian Craftland di bawah ini di-mirror dari server MCP `craftland_studio` (104 saat dokumen ini ditulis). Proxy menambahkan tool miliknya sendiri di atasnya. Halaman ini hanya snapshot: proxy selalu menyajikan daftar terbaru yang dibaca dari Craftland saat start. Pakai `CraftLand_find_tools` untuk melihat deskripsi dan argumen wajib yang terkini.
+Semua tool di bagian Craftland di bawah ini di-mirror dari server MCP `craftland_studio` (104 saat dokumen ini ditulis). Proxy menambahkan tool miliknya sendiri di atasnya. Halaman ini hanya snapshot: proxy selalu menyajikan daftar terbaru yang dibaca dari Craftland saat start. Pakai `CraftLand_find_tools` untuk melihat deskripsi dan argumen wajib yang terkini. Untuk satu tabel berisi semua tool beserta letaknya, lihat [Indeks tool](tool-index.md).
 
 - [Tool proxy](#tool-proxy-3) · [Tool file](#tool-file-4)
 - [Asset](#asset-14) · [Entitas dan komponen](#entitas-dan-komponen-12) · [Buat aset baru](#buat-aset-baru-11) · [Prefab](#prefab-5)

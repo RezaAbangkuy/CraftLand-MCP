@@ -2,7 +2,7 @@
 
 **English** | [Bahasa Indonesia](id/tools.md)
 
-Every tool in the Craftland sections below is mirrored from the `craftland_studio` MCP server (104 at the time of writing). The proxy adds its own tools on top. This page is a snapshot: the proxy always serves the live list it reads from Craftland on startup. Use `CraftLand_find_tools` to see the current descriptions and required arguments.
+Every tool in the Craftland sections below is mirrored from the `craftland_studio` MCP server (104 at the time of writing). The proxy adds its own tools on top. This page is a snapshot: the proxy always serves the live list it reads from Craftland on startup. Use `CraftLand_find_tools` to see the current descriptions and required arguments. For a single table of every tool and where it lives, see the [Tool index](tool-index.md).
 
 - [Proxy tools](#proxy-tools-3) · [File tools](#file-tools-4)
 - [Asset](#asset-14) · [Entities and components](#entities-and-components-12) · [Create new assets](#create-new-assets-11) · [Prefabs](#prefabs-5)

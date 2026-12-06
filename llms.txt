@@ -53,5 +53,6 @@ Goal: register this proxy in the user's MCP client in place of the `craftland_st
 - [README](https://github.com/RezaAbangkuy/CraftLand-MCP/blob/main/README.md)
 - [Configuration](https://github.com/RezaAbangkuy/CraftLand-MCP/blob/main/docs/configuration.md)
 - [Tool catalog](https://github.com/RezaAbangkuy/CraftLand-MCP/blob/main/docs/tools.md)
+- [Tool index](https://github.com/RezaAbangkuy/CraftLand-MCP/blob/main/docs/tool-index.md): all 111 tools in one table, with the source file or `mirror`
 - [Security policy](https://github.com/RezaAbangkuy/CraftLand-MCP/blob/main/SECURITY.md)
 - [License](https://github.com/RezaAbangkuy/CraftLand-MCP/blob/main/LICENSE) and [Notice](https://github.com/RezaAbangkuy/CraftLand-MCP/blob/main/NOTICE)
