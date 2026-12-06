@@ -21,7 +21,8 @@ Kalau command dan URL sama-sama diisi, command yang dipakai. Kalau keduanya koso
 
 | Variable | Flag | Default | Keterangan |
 |---|---|---|---|
-| `CRAFTLAND_DENY` | `--deny` | kosong | Nama tool dipisah koma yang disembunyikan dan diblokir, misalnya `asset-delete,fc-asset-registration-remove`. |
+| `CRAFTLAND_PREFIX` | | `off` | Isi `on` (atau `1`, `true`, `yes`) supaya semua tool mirror tampil dengan awalan `CraftLand_`, misalnya `CraftLand_asset-list`. Lihat [Awalan nama tool](#awalan-nama-tool). |
+| `CRAFTLAND_DENY` | `--deny` | kosong | Nama tool dipisah koma yang disembunyikan dan diblokir, misalnya `asset-delete,fc-asset-registration-remove`. Kalau awalan aktif, bentuk berawalan (`CraftLand_asset-delete`) juga bisa dipakai. |
 | `CRAFTLAND_TIMEOUT_MS` | | `600000` | Timeout per call dalam milidetik. Timer di-reset saat server melaporkan progress. |
 | `CRAFTLAND_CACHE_TTL_MS` | | `300000` | Umur hasil baca yang di-cache dalam milidetik. `0` mematikan cache. |
 | `CRAFTLAND_CONNECT_WAIT_MS` | | `8000` | Lama proxy menunggu Craftland saat start. Setelah itu proxy tetap jalan (yang tampil cuma tool `CraftLand_*`) dan terus mencoba nyambung di latar belakang; daftar tool lengkap muncul begitu Craftland menjawab. `0` berarti nunggu dan langsung gagal kalau tidak nyambung. |
@@ -29,6 +30,18 @@ Kalau command dan URL sama-sama diisi, command yang dipakai. Kalau keduanya koso
 | `CRAFTLAND_UPDATE_CHECK` | | `on` | Pas start, proxy nanya GitHub versi di `package.json` branch `main` (paling sering sekali per 12 jam) dan nulis di log cara update kalau ada yang lebih baru. `doctor` juga nampilin. Isi `off` supaya nggak pernah ngontak GitHub. Fork ngecek repo-nya sendiri. |
 | `CRAFTLAND_AUTO_UPDATE` | | `off` | Isi `on` supaya update dikerjain otomatis. Clone di-update pakai `git pull --ff-only` (cuma kalau nggak ada perubahan lokal) lalu `npm install`; install global pakai `npm install -g`; buat `npx`, entry cache dihapus pas proxy keluar, jadi start berikutnya download versi baru. Proxy yang lagi jalan nggak ngubah dirinya sendiri: restart client buat pakai versi baru. Default mati karena ini jalanin kode dari GitHub tanpa kamu baca dulu. |
 | `CRAFTLAND_CREDIT` | | `on` | Isi `off` (atau `0`, `false`, `no`, `hide`) untuk menyembunyikan kredit pembuat yang tampil saat proxy jalan. Lihat [Kredit pembuat](#kredit-pembuat). |
+
+### Awalan nama tool
+
+Tool proxy dan tool file `CraftLand_*` selalu berawalan itu. Tool yang di-mirror dari Craftland tetap memakai nama aslinya (`asset-list`, `eca-graph-get`, ...) kecuali kamu mengisi `CRAFTLAND_PREFIX=on`. Kalau aktif, semua tool mirror tampil sebagai `CraftLand_<nama>`, misalnya `CraftLand_asset-list`, jadi semua tool proxy ini berawalan `CraftLand_` dan gampang dibedakan dari server MCP lain. Daftar lengkapnya ada di [Indeks tool](tool-index.md).
+
+Apa yang berubah dan apa yang tidak:
+
+- Yang berubah cuma nama yang dilihat client. Proxy dan Craftland tetap memakai nama polosnya, dan hasil tool diteruskan apa adanya.
+- Kalau awalan aktif, call bisa memakai salah satu bentuk, termasuk di dalam `CraftLand_batch`. `CRAFTLAND_DENY` juga menerima kedua bentuk. Kalau awalan mati, hanya nama polos yang jalan.
+- `CraftLand_find_tools` mencari di nama yang dilihat client, jadi kata kunci seperti `craftland` cocok dengan semua tool mirror saat awalan aktif. `category` tetap berarti bagian nama polos sebelum `-` pertama (`asset`, `eca`, `timeline`).
+- Awalan adalah bagian dari nama tool, jadi apa pun di sisi client yang mencocokkan nama tool (allow list, aturan izin, prompt yang disimpan) harus memakai nama baru setelah kamu menyalakan atau mematikannya.
+- Restart client setelah mengubahnya.
 
 ### Kredit pembuat
 
@@ -83,39 +96,115 @@ Kalau cuma `name` dan/atau `ext`, hasilnya daftar file yang cocok. `limit` memba
 
 ## Setup client
 
-Pakai path absolut. Ganti entry `craftland_studio` yang sudah ada supaya tool tidak muncul dobel.
+Ganti entry `craftland_studio` yang sudah ada dengan proxy supaya tool tidak muncul dobel. Taruh variable di blok `env` client (atau flag `-e`), bukan di shell kamu, karena yang menjalankan proxy adalah client.
+
+Contoh di bawah memakai cara **A**: `npx -y github:RezaAbangkuy/CraftLand-MCP`. Butuh Node.js 20 atau lebih baru dan git, tanpa clone dan tanpa `npm install`.
+
+- **B. Install global:** `npm install -g github:RezaAbangkuy/CraftLand-MCP`, lalu pakai `craftland-mcp` sebagai command, bukan `npx -y github:RezaAbangkuy/CraftLand-MCP`.
+- **C. Clone:** `git clone https://github.com/RezaAbangkuy/CraftLand-MCP.git`, lalu `cd CraftLand-MCP && npm install`. Pakai `node` sebagai command dan path absolut ke `src/index.js` sebagai argumennya. Pilih ini kalau client tidak bisa menjalankan `npx` (sering terjadi dengan nvm di Linux dan macOS).
+
+Di semua contoh, `CRAFTLAND_PREFIX=on` opsional (lihat [Awalan nama tool](#awalan-nama-tool)) dan `CRAFTLAND_PROJECT_DIR` hanya perlu untuk tool file. Ganti `PORT` dengan port server MCP Craftland kamu. Contoh config untuk editor dan aplikasi desktop (Cursor, VS Code, Cline, Roo Code, Kilo Code, Continue, Windsurf, Zed, Antigravity, Claude Desktop) ada di [README](../../README.id.md).
+
+### Terminal agent
 
 **Claude Code**
 
 ```bash
-claude mcp add craftland -e CRAFTLAND_MCP_URL=http://localhost:PORT/mcp -- node /path/absolut/ke/CraftLand-MCP/src/index.js
+claude mcp add craftland --scope user \
+  -e CRAFTLAND_MCP_URL=http://localhost:PORT/mcp \
+  -e CRAFTLAND_PREFIX=on \
+  -e CRAFTLAND_PROJECT_DIR=/path/ke/project/kamu \
+  -- npx -y github:RezaAbangkuy/CraftLand-MCP
 ```
+
+`--scope user` bikin proxy tersedia di semua folder; hilangkan kalau cuma untuk project saat ini. Di Windows taruh `cmd /c` sebelum `npx`. Cek dengan `claude mcp list` atau `/mcp` di dalam Claude Code. Hapus dengan `claude mcp remove craftland`.
 
 **Codex CLI** (`~/.codex/config.toml`)
 
-```toml
-[mcp_servers.craftland]
-command = "node"
-args = ["/path/absolut/ke/CraftLand-MCP/src/index.js"]
-env = { CRAFTLAND_MCP_URL = "http://localhost:PORT/mcp" }
+```bash
+codex mcp add craftland --env CRAFTLAND_MCP_URL=http://localhost:PORT/mcp --env CRAFTLAND_PREFIX=on -- npx -y github:RezaAbangkuy/CraftLand-MCP
 ```
 
-**Client JSON (upstream stdio)**
+Atau edit filenya sendiri:
+
+```toml
+[mcp_servers.craftland]
+command = "npx"
+args = ["-y", "github:RezaAbangkuy/CraftLand-MCP"]
+env = { CRAFTLAND_MCP_URL = "http://localhost:PORT/mcp", CRAFTLAND_PREFIX = "on" }
+```
+
+Di Windows pakai `command = "cmd"` dan `args = ["/c", "npx", "-y", "github:RezaAbangkuy/CraftLand-MCP"]`.
+
+**Gemini CLI** (`~/.gemini/settings.json`) dan **Qwen Code** (`~/.qwen/settings.json`)
+
+Keduanya bentuknya sama. Project bisa punya `.gemini/settings.json` atau `.qwen/settings.json` sendiri.
 
 ```json
 {
   "mcpServers": {
     "craftland": {
-      "command": "node",
-      "args": ["/path/absolut/ke/CraftLand-MCP/src/index.js"],
+      "command": "npx",
+      "args": ["-y", "github:RezaAbangkuy/CraftLand-MCP"],
       "env": {
-        "CRAFTLAND_MCP_COMMAND": "path/ke/craftland-mcp-server",
-        "CRAFTLAND_MCP_ARGS": "[\"--flag\"]"
+        "CRAFTLAND_MCP_URL": "http://localhost:PORT/mcp",
+        "CRAFTLAND_PREFIX": "on"
       }
     }
   }
 }
 ```
+
+**OpenCode** (`opencode.json` di project, atau `~/.config/opencode/opencode.json`)
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "craftland": {
+      "type": "local",
+      "command": ["npx", "-y", "github:RezaAbangkuy/CraftLand-MCP"],
+      "enabled": true,
+      "environment": {
+        "CRAFTLAND_MCP_URL": "http://localhost:PORT/mcp",
+        "CRAFTLAND_PREFIX": "on"
+      }
+    }
+  }
+}
+```
+
+`command` di OpenCode berupa satu array (program dan argumen jadi satu) dan variable-nya ditaruh di `environment`.
+
+**Client JSON, upstream stdio**
+
+Kalau Craftland dijalankan lewat command, bukan URL, kasih proxy `CRAFTLAND_MCP_COMMAND` dan `CRAFTLAND_MCP_ARGS`:
+
+```json
+{
+  "mcpServers": {
+    "craftland": {
+      "command": "npx",
+      "args": ["-y", "github:RezaAbangkuy/CraftLand-MCP"],
+      "env": {
+        "CRAFTLAND_MCP_COMMAND": "path/ke/craftland-mcp-server",
+        "CRAFTLAND_MCP_ARGS": "[\"--flag\"]",
+        "CRAFTLAND_PREFIX": "on"
+      }
+    }
+  }
+}
+```
+
+### Cek hasilnya
+
+Jalankan `doctor` dengan variable yang sama seperti config client kamu. Ia mengecek versi Node, koneksi ke Craftland, deny list, dan folder project, lalu keluar dengan kode 1 kalau ada yang salah.
+
+```bash
+CRAFTLAND_MCP_URL=http://localhost:PORT/mcp npx -y github:RezaAbangkuy/CraftLand-MCP doctor
+```
+
+Setelah itu restart client dan minta agent memanggil `CraftLand_find_tools` tanpa argumen.
 
 ## Cache baca
 
@@ -129,7 +218,7 @@ Cache memakai kunci nama tool + argumen, dan hanya hasil sukses yang disimpan. C
 - tool yang namanya mengandung `create`, `update`, `upsert`, `delete`, `remove`, `import`, `refresh`, `set-`, `add-`, `clone`, `instantiate`, `detach`, `save`, `build`, `paste`, `connect`, `apply`, `recommend`, `report`, `clear`, `reset`, atau `subscribe` berhasil dijalankan, atau
 - Craftland mengirim notifikasi `tools/list_changed`.
 
-Tool yang bergantung pada kondisi project seperti `asset-get`, `asset-list`, dan `asset-entity-get` tidak pernah di-cache.
+Tool yang bergantung pada kondisi project seperti `asset-get`, `asset-list`, dan `asset-entity-get` tidak pernah di-cache. Nama di atas adalah nama polos; cache bekerja sama saja dengan `CRAFTLAND_PREFIX=on`.
 
 ## Tool proxy
 
@@ -139,11 +228,11 @@ Menjalankan beberapa tool call dalam satu request.
 
 | Argumen | Tipe | Keterangan |
 |---|---|---|
-| `calls` | array, 1-50 | Item berbentuk `{ "name": string, "arguments": object }`. |
+| `calls` | array, 1-50 | Item berbentuk `{ "name": string, "arguments": object }`. Dengan `CRAFTLAND_PREFIX=on`, `name` boleh berawalan atau nama polos. |
 | `parallel` | boolean | Jalankan semua call sekaligus. Hanya untuk call yang saling bebas. `stopOnError` diabaikan. |
 | `stopOnError` | boolean | Hanya mode berurutan. Default `true`. |
 
-Tiap call dilaporkan sebagai `[i/n] nama-tool ok|ERROR` diikuti konten call itu sendiri, jadi gambar dan output terstruktur tetap utuh. Call ke tool yang ada di deny list gagal satu per satu. Tool `CraftLand_` bersarang, termasuk tool file, ditolak.
+Tiap call dilaporkan sebagai `[i/n] nama-tool ok|ERROR` diikuti konten call itu sendiri, jadi gambar dan output terstruktur tetap utuh. Call ke tool yang ada di deny list gagal satu per satu. Tool `CraftLand_` milik proxy sendiri yang bersarang, termasuk tool file, ditolak.
 
 ### `CraftLand_find_tools`
 
@@ -151,8 +240,8 @@ Mencari katalog tool.
 
 | Argumen | Tipe | Keterangan |
 |---|---|---|
-| `query` | string | Kata-kata yang semuanya harus ada di nama atau deskripsi tool. |
-| `category` | string | Bagian nama tool sebelum `-` pertama, misalnya `asset`, `eca`, `timeline`. |
+| `query` | string | Kata-kata yang semuanya harus ada di nama tool (seperti yang dilihat client) atau deskripsinya. |
+| `category` | string | Bagian nama tool sebelum `-` pertama, misalnya `asset`, `eca`, `timeline`. Awalan tidak termasuk. |
 | `limit` | number | Jumlah hasil maksimum. Default `15`. |
 
 Tanpa argumen, hasilnya jumlah tool dan daftar kategori.
@@ -181,9 +270,13 @@ Alur yang biasa: mainkan map, `CraftLand_diagnose`, perbaiki file dengan `CraftL
 
 ## Pemecahan masalah
 
-- **`Set CRAFTLAND_MCP_URL ...`**: mode koneksi belum diatur. Isi URL atau command.
+- **`Set CRAFTLAND_MCP_URL ...`**: mode koneksi belum diatur. Isi URL atau command di blok `env` client.
+- **Tool mirror tidak berawalan `CraftLand_`**: `CRAFTLAND_PREFIX` mati (default). Isi `on` di blok `env` client lalu restart client.
+- **Entri `CRAFTLAND_DENY` berawalan tidak memblokir apa-apa**: bentuk berawalan hanya jalan kalau `CRAFTLAND_PREFIX=on`. Pakai nama polos (`asset-delete`) atau nyalakan awalannya.
 - **Tool muncul dobel**: entry `craftland_studio` yang asli masih terdaftar di samping proxy.
+- **`spawn npx ENOENT`**: di Windows jalankan lewat `cmd /c npx ...`. Di Linux dan macOS dengan nvm, pakai cara C dengan path absolut ke `node` dan `src/index.js`.
 - **Call kena timeout**: naikkan `CRAFTLAND_TIMEOUT_MS`.
+- **Client timeout di start pertama**: jalankan perintah `doctor` sekali di terminal supaya download-nya ke-cache, atau pakai cara B.
 - **Craftland ketutup atau crash**: proxy nyambung ulang sendiri di call berikutnya. Call baca diulang sekali setelah nyambung ulang; call tulis tidak diulang karena mungkin sudah terlanjur diterapkan, jadi cek project lalu panggil lagi.
 - **`Craftland Studio is not connected yet`**: Craftland belum jalan waktu proxy start. Jalankan Craftland; proxy terus mencoba dan tool muncul sendiri. Instruksi server baru ikut setelah proxy di-restart.
 - **Tool file tidak muncul**: isi `CRAFTLAND_PROJECT_DIR` dengan folder yang berisi `Assets/`.
