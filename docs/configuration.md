@@ -21,7 +21,8 @@ If both a command and a URL are set, the command wins. If neither is set, the pr
 
 | Variable | Flag | Default | Description |
 |---|---|---|---|
-| `CRAFTLAND_DENY` | `--deny` | none | Comma-separated tool names to hide and block, for example `asset-delete,fc-asset-registration-remove`. |
+| `CRAFTLAND_PREFIX` | | `off` | Set to `on` (also `1`, `true`, `yes`) to show every mirrored tool with the `CraftLand_` prefix, for example `CraftLand_asset-list`. See [Tool name prefix](#tool-name-prefix). |
+| `CRAFTLAND_DENY` | `--deny` | none | Comma-separated tool names to hide and block, for example `asset-delete,fc-asset-registration-remove`. With the prefix on, the prefixed form (`CraftLand_asset-delete`) works too. |
 | `CRAFTLAND_TIMEOUT_MS` | | `600000` | Per-call timeout in milliseconds. The timer resets when the server reports progress. |
 | `CRAFTLAND_CACHE_TTL_MS` | | `300000` | Lifetime of cached read results in milliseconds. `0` turns the cache off. |
 | `CRAFTLAND_CONNECT_WAIT_MS` | | `8000` | How long the proxy waits for Craftland at start. After that it starts serving anyway (only the `CraftLand_*` tools are listed) and keeps retrying in the background; the full tool list appears as soon as Craftland answers. `0` waits and fails fast. |
@@ -29,6 +30,18 @@ If both a command and a URL are set, the command wins. If neither is set, the pr
 | `CRAFTLAND_UPDATE_CHECK` | | `on` | On start the proxy asks GitHub for the version in `package.json` on `main` (at most once every 12 hours) and logs how to update when a newer one exists. `doctor` shows it too. Set to `off` to never contact GitHub. A fork checks its own repository. |
 | `CRAFTLAND_AUTO_UPDATE` | | `off` | Set to `on` to apply the update for you. A clone is updated with `git pull --ff-only` (only when it has no local changes) and `npm install`; a global install with `npm install -g`; for `npx` the cache entry is removed when the proxy exits, so the next start downloads the new version. A running proxy never changes itself: restart your client to use the new version. Off by default because it runs code from GitHub without you reading it first. |
 | `CRAFTLAND_CREDIT` | | `on` | Set to `off` (also `0`, `false`, `no` or `hide`) to hide the creator credit shown at runtime. See [Creator credit](#creator-credit). |
+
+### Tool name prefix
+
+The `CraftLand_*` proxy and file tools always carry the prefix. The tools mirrored from Craftland keep their own names (`asset-list`, `eca-graph-get`, ...) unless you set `CRAFTLAND_PREFIX=on`. Then every mirrored tool is listed as `CraftLand_<name>`, for example `CraftLand_asset-list`, so all tools of this proxy start with `CraftLand_` and are easy to tell apart from other MCP servers. The full list is in the [Tool index](tool-index.md).
+
+What the setting changes and what it does not:
+
+- Only the name the client sees changes. The proxy and Craftland still use the bare name, and results are passed through untouched.
+- With the prefix on, a call works with either form, also inside `CraftLand_batch`. `CRAFTLAND_DENY` accepts either form too. With the prefix off, only the bare name works.
+- `CraftLand_find_tools` searches the name the client sees, so a query such as `craftland` matches every mirrored tool when the prefix is on. `category` still means the part of the bare name before the first `-` (`asset`, `eca`, `timeline`).
+- The prefix is part of the tool name, so anything on the client side that matches tool names (an allow list, a permission rule, a saved prompt) must use the new names after you switch it on or off.
+- Restart your client after changing it.
 
 ### Creator credit
 
@@ -83,39 +96,115 @@ With only `name` and/or `ext` it lists the matching files. `limit` caps the line
 
 ## Client setup
 
-Use absolute paths. Replace the existing `craftland_studio` entry so the tools do not appear twice.
+Replace the existing `craftland_studio` entry with the proxy so the tools do not appear twice. Put the variables in the client's `env` block (or `-e` flags), not in your shell, because the client is the one that starts the proxy.
+
+The examples use way **A**: `npx -y github:RezaAbangkuy/CraftLand-MCP`. It needs Node.js 20 or newer and git, and no clone or `npm install`.
+
+- **B. Global install:** `npm install -g github:RezaAbangkuy/CraftLand-MCP`, then use `craftland-mcp` as the command instead of `npx -y github:RezaAbangkuy/CraftLand-MCP`.
+- **C. Clone:** `git clone https://github.com/RezaAbangkuy/CraftLand-MCP.git`, then `cd CraftLand-MCP && npm install`. Use `node` as the command and the absolute path to `src/index.js` as its argument. Pick this when the client cannot run `npx` (common with nvm on Linux and macOS).
+
+In every example, `CRAFTLAND_PREFIX=on` is optional (see [Tool name prefix](#tool-name-prefix)) and `CRAFTLAND_PROJECT_DIR` is only needed for the file tools. Replace `PORT` with the port of your Craftland MCP server. Config examples for editors and desktop apps (Cursor, VS Code, Cline, Roo Code, Kilo Code, Continue, Windsurf, Zed, Antigravity, Claude Desktop) are in the [README](../README.md#setup).
+
+### Terminal agents
 
 **Claude Code**
 
 ```bash
-claude mcp add craftland -e CRAFTLAND_MCP_URL=http://localhost:PORT/mcp -- node /absolute/path/to/CraftLand-MCP/src/index.js
+claude mcp add craftland --scope user \
+  -e CRAFTLAND_MCP_URL=http://localhost:PORT/mcp \
+  -e CRAFTLAND_PREFIX=on \
+  -e CRAFTLAND_PROJECT_DIR=/path/to/your/project \
+  -- npx -y github:RezaAbangkuy/CraftLand-MCP
 ```
+
+`--scope user` makes it available in every folder; leave it out for the current project only. On Windows put `cmd /c` before `npx`. Check with `claude mcp list` or `/mcp` inside Claude Code. Remove with `claude mcp remove craftland`.
 
 **Codex CLI** (`~/.codex/config.toml`)
 
-```toml
-[mcp_servers.craftland]
-command = "node"
-args = ["/absolute/path/to/CraftLand-MCP/src/index.js"]
-env = { CRAFTLAND_MCP_URL = "http://localhost:PORT/mcp" }
+```bash
+codex mcp add craftland --env CRAFTLAND_MCP_URL=http://localhost:PORT/mcp --env CRAFTLAND_PREFIX=on -- npx -y github:RezaAbangkuy/CraftLand-MCP
 ```
 
-**JSON clients (stdio upstream)**
+Or edit the file yourself:
+
+```toml
+[mcp_servers.craftland]
+command = "npx"
+args = ["-y", "github:RezaAbangkuy/CraftLand-MCP"]
+env = { CRAFTLAND_MCP_URL = "http://localhost:PORT/mcp", CRAFTLAND_PREFIX = "on" }
+```
+
+On Windows use `command = "cmd"` and `args = ["/c", "npx", "-y", "github:RezaAbangkuy/CraftLand-MCP"]`.
+
+**Gemini CLI** (`~/.gemini/settings.json`) and **Qwen Code** (`~/.qwen/settings.json`)
+
+Both use the same shape. A project can have its own `.gemini/settings.json` or `.qwen/settings.json`.
 
 ```json
 {
   "mcpServers": {
     "craftland": {
-      "command": "node",
-      "args": ["/absolute/path/to/CraftLand-MCP/src/index.js"],
+      "command": "npx",
+      "args": ["-y", "github:RezaAbangkuy/CraftLand-MCP"],
       "env": {
-        "CRAFTLAND_MCP_COMMAND": "path/to/craftland-mcp-server",
-        "CRAFTLAND_MCP_ARGS": "[\"--flag\"]"
+        "CRAFTLAND_MCP_URL": "http://localhost:PORT/mcp",
+        "CRAFTLAND_PREFIX": "on"
       }
     }
   }
 }
 ```
+
+**OpenCode** (`opencode.json` in the project, or `~/.config/opencode/opencode.json`)
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "craftland": {
+      "type": "local",
+      "command": ["npx", "-y", "github:RezaAbangkuy/CraftLand-MCP"],
+      "enabled": true,
+      "environment": {
+        "CRAFTLAND_MCP_URL": "http://localhost:PORT/mcp",
+        "CRAFTLAND_PREFIX": "on"
+      }
+    }
+  }
+}
+```
+
+OpenCode's `command` is one array (program and arguments together) and the variables go under `environment`.
+
+**JSON clients, stdio upstream**
+
+If Craftland is started by a command instead of a URL, give the proxy `CRAFTLAND_MCP_COMMAND` and `CRAFTLAND_MCP_ARGS`:
+
+```json
+{
+  "mcpServers": {
+    "craftland": {
+      "command": "npx",
+      "args": ["-y", "github:RezaAbangkuy/CraftLand-MCP"],
+      "env": {
+        "CRAFTLAND_MCP_COMMAND": "path/to/craftland-mcp-server",
+        "CRAFTLAND_MCP_ARGS": "[\"--flag\"]",
+        "CRAFTLAND_PREFIX": "on"
+      }
+    }
+  }
+}
+```
+
+### Check it works
+
+Run `doctor` with the same variables as your client config. It checks the Node version, the connection to Craftland, the deny list and the project folder, and exits with code 1 if something is wrong.
+
+```bash
+CRAFTLAND_MCP_URL=http://localhost:PORT/mcp npx -y github:RezaAbangkuy/CraftLand-MCP doctor
+```
+
+Then restart your client and ask the agent to call `CraftLand_find_tools` with no arguments.
 
 ## Read cache
 
@@ -129,7 +218,7 @@ The cache is keyed by tool name and arguments, and only successful results are s
 - a tool whose name contains `create`, `update`, `upsert`, `delete`, `remove`, `import`, `refresh`, `set-`, `add-`, `clone`, `instantiate`, `detach`, `save`, `build`, `paste`, `connect`, `apply`, `recommend`, `report`, `clear`, `reset` or `subscribe` succeeds, or
 - Craftland sends a `tools/list_changed` notification.
 
-State-dependent tools such as `asset-get`, `asset-list` and `asset-entity-get` are never cached.
+State-dependent tools such as `asset-get`, `asset-list` and `asset-entity-get` are never cached. The names above are the bare names; the cache works the same with `CRAFTLAND_PREFIX=on`.
 
 ## Proxy tools
 
@@ -139,11 +228,11 @@ Runs several tool calls in one request.
 
 | Argument | Type | Description |
 |---|---|---|
-| `calls` | array, 1-50 | Items of `{ "name": string, "arguments": object }`. |
+| `calls` | array, 1-50 | Items of `{ "name": string, "arguments": object }`. With `CRAFTLAND_PREFIX=on`, `name` may be the prefixed or the bare name. |
 | `parallel` | boolean | Run all calls at once. Only for independent calls. `stopOnError` is ignored. |
 | `stopOnError` | boolean | Sequential mode only. Default `true`. |
 
-Each call is reported as `[i/n] tool-name ok|ERROR` followed by that call's own content, so images and structured output are preserved. Calls to tools on the deny list fail individually. Nested `CraftLand_` tools, including the file tools, are rejected.
+Each call is reported as `[i/n] tool-name ok|ERROR` followed by that call's own content, so images and structured output are preserved. Calls to tools on the deny list fail individually. Nested `CraftLand_` tools of the proxy itself, including the file tools, are rejected.
 
 ### `CraftLand_find_tools`
 
@@ -151,8 +240,8 @@ Searches the tool catalog.
 
 | Argument | Type | Description |
 |---|---|---|
-| `query` | string | Words that must all appear in the tool name or description. |
-| `category` | string | The part of the tool name before the first `-`, for example `asset`, `eca`, `timeline`. |
+| `query` | string | Words that must all appear in the tool name (as the client sees it) or description. |
+| `category` | string | The part of the tool name before the first `-`, for example `asset`, `eca`, `timeline`. The prefix is not part of it. |
 | `limit` | number | Maximum results. Default `15`. |
 
 With no arguments it returns the number of tools and the categories.
@@ -181,9 +270,13 @@ A typical loop: play the map, `CraftLand_diagnose`, fix the file with `CraftLand
 
 ## Troubleshooting
 
-- **`Set CRAFTLAND_MCP_URL ...`**: no connection mode is configured. Set a URL or a command.
+- **`Set CRAFTLAND_MCP_URL ...`**: no connection mode is configured. Set a URL or a command in the client's `env` block.
+- **Mirrored tools have no `CraftLand_` prefix**: `CRAFTLAND_PREFIX` is off (the default). Set it to `on` in the client's `env` block and restart the client.
+- **A `CRAFTLAND_DENY` entry with the prefix does not block anything**: the prefixed form only works when `CRAFTLAND_PREFIX=on`. Use the bare name (`asset-delete`) or turn the prefix on.
 - **Tools appear twice**: the original `craftland_studio` entry is still registered next to the proxy.
+- **`spawn npx ENOENT`**: on Windows run it through `cmd /c npx ...`. On Linux and macOS with nvm, use way C with absolute paths to `node` and `src/index.js`.
 - **A call times out**: raise `CRAFTLAND_TIMEOUT_MS`.
+- **The client times out on the first start**: run the `doctor` command once in a terminal so the download is cached, or use way B.
 - **Craftland was closed or crashed**: the proxy reconnects by itself on the next call. A read is repeated once after reconnecting; a write is not repeated, because it may already have been applied, so check the project and call it again.
 - **`Craftland Studio is not connected yet`**: Craftland was not running when the proxy started. Start it; the proxy keeps retrying and the tools appear by themselves. Its server instructions are only passed on after a restart of the proxy.
 - **File tools are missing**: set `CRAFTLAND_PROJECT_DIR` to the folder that contains `Assets/`.
