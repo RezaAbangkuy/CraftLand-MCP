@@ -28,6 +28,17 @@ CraftLand MCP sits between your AI agent and the `craftland_studio` MCP server. 
 
 </div>
 
+## What is Craftland?
+
+Craftland is Garena's creator platform for [Free Fire](https://ffcraftland.garena.com): players build their own maps and game modes, share them with the community and play them with friends. Maps made in Craftland can be played in both Free Fire and Free Fire MAX. What you build are game maps and game modes (scenes, UI, rules and scripts) that run inside Free Fire, not standalone apps.
+
+There are two editors:
+
+- **Craftland Mobile**: the map editor inside Free Fire MAX. Creating on mobile is Free Fire MAX only.
+- **Craftland Studio PC**: the desktop editor. You make custom maps from templates, custom scenes, custom UI and other game resources, and you can add scripts for advanced logic. CraftLand MCP is built for this editor.
+
+**Official website: <https://ffcraftland.garena.com>** (tutorials, the Craftland Studio PC user manual, patch notes, creator gallery and toolbox).
+
 ## Example
 
 One `CraftLand_batch` request runs three calls, then `CraftLand_search_assets` finds a line in the project. The output below is an illustration of that flow.
@@ -100,15 +111,48 @@ Not using Claude Code? [Setup](#setup) has copy-paste configs for Codex, Gemini 
 
 ### Let your AI install it
 
-Paste this into your agent and it does the setup for you:
+Do not want to edit config files by hand? Paste one of these prompts into your AI agent (Claude Code, Codex, Cursor, ...) and it does the setup for you. Both prompts are self-contained.
+
+**On your PC** (the normal setup, over stdio):
 
 ```text
 Install the CraftLand MCP proxy (https://github.com/RezaAbangkuy/CraftLand-MCP) in this client.
-Follow the "Install (for AI agents)" section of
+Background: Craftland Studio is Garena's PC map editor for Free Fire (https://ffcraftland.garena.com).
+This proxy sits between you and its craftland_studio MCP server and mirrors all of its tools.
+Needs Node.js 20 or newer. Follow the "Install (for AI agents)" section of
 https://raw.githubusercontent.com/RezaAbangkuy/CraftLand-MCP/main/llms.txt
-Find my existing craftland_studio entry first, ask me if you cannot find the URL or command,
-replace that entry (do not touch my other MCP servers), then run doctor and tell me the result.
+Find my existing craftland_studio entry first (a URL, or a command with args). Ask me if you cannot
+find it, and do not guess a port. Ask me if I want the file tools (CRAFTLAND_PROJECT_DIR).
+Replace that entry only (do not touch my other MCP servers), set CRAFTLAND_DENY to
+asset-delete,fc-asset-registration-remove unless I say otherwise, then run
+`npx -y github:RezaAbangkuy/CraftLand-MCP doctor` with the same variables and tell me the result.
+Never print tokens or secrets from my config.
 ```
+
+**For your phone** (remote mode: the proxy keeps running on your PC and the phone connects with a URL and a token):
+
+```text
+Set up CraftLand MCP remote mode on this PC so I can use Craftland Studio from my phone.
+Project: https://github.com/RezaAbangkuy/CraftLand-MCP (guide: docs/remote.md in that repo).
+Craftland Studio is Garena's PC map editor for Free Fire (https://ffcraftland.garena.com).
+Do this, in order:
+1. Check `node -v` is 20 or newer. Find how my client starts craftland_studio (URL or command).
+   Ask me if you cannot find it, and do not guess a port.
+2. Generate a random token of at least 24 characters. Keep it only in the environment of the process
+   you start. Do not write it to a file, a git repo or a config unless I ask.
+3. Set CRAFTLAND_DENY=asset-delete,fc-asset-registration-remove (ask me if I want more tools blocked).
+4. Start `npx -y -p github:RezaAbangkuy/CraftLand-MCP craftland-mcp-remote` in the background with
+   CRAFTLAND_REMOTE_TOKEN set. Keep the default host 127.0.0.1 and never use 0.0.0.0.
+   Check that http://127.0.0.1:8787/healthz answers {"ok":true}.
+5. Ask me before installing anything. Then open an HTTPS tunnel to http://127.0.0.1:8787
+   (Cloudflare quick tunnel: `cloudflared tunnel --url http://127.0.0.1:8787`, or Tailscale)
+   and check that https://<tunnel-address>/healthz answers on that address too.
+6. Give me the connector URL https://<tunnel-address>/mcp?token=<token> and tell me to add it on my phone
+   as a custom connector in the Claude app (Settings, Connectors, Add custom connector).
+   Warn me that this URL is a secret, and tell me how to stop everything (Ctrl+C) and how to rotate the token.
+```
+
+The phone does not install anything: it only connects to the URL. See [Use from a phone](docs/remote.md) for the manual steps and the security notes.
 
 ## What it does
 
@@ -128,6 +172,8 @@ replace that entry (do not touch my other MCP servers), then run doctor and tell
 Writes are confined to `Assets/`. Backups go to `.craftland-mcp/` in the project folder; add it to your `.gitignore`.
 
 **Finds what is broken.** `CraftLand_diagnose` can run `game-build`, then reads the editor console, groups repeated messages and, for each error that names a file under `Assets/` with a line number, shows the source around that line. It can add a screenshot of the editor view. It does not play the game, because the Craftland MCP server has no playtest tool: play the map yourself, then let the agent call `CraftLand_diagnose`, fix the file with `CraftLand_write_asset` and call it again with `build` to check.
+
+**Works from a phone.** The optional `craftland-mcp-remote` program serves the proxy over HTTPS (through a tunnel) with an access token, so a phone can connect to the Craftland Studio on your PC. Off by default. See [Use from a phone](docs/remote.md).
 
 **Limits what agents can do.** `CRAFTLAND_DENY` hides and blocks the tools you list, for example `asset-delete`, also inside `CraftLand_batch`. The default timeout is 10 minutes so slow tools such as `game-build` can finish. Logs go to stderr only, so they never corrupt the MCP stream. See [Configuration](docs/configuration.md) for every option.
 
@@ -478,7 +524,7 @@ One thing to check: the model you route to must support tool calling, otherwise 
 
 ### What does not work
 
-Web chat apps (ChatGPT, Gemini or Claude in the browser) cannot start a program on your computer, so they cannot use the proxy. Clients that only accept a **remote URL** for MCP are not supported either: the proxy talks over stdio and deliberately opens no port.
+Web chat apps (ChatGPT, Gemini or Claude in the browser) cannot start a program on your computer, so they cannot use the proxy. Clients that only accept a **remote URL** for MCP (a phone, for example) cannot use the normal proxy either: it talks over stdio and deliberately opens no port. For those, use the optional remote mode: see [Use from a phone](docs/remote.md).
 
 ### 4. Restart your client and check
 
@@ -589,7 +635,7 @@ Yes, they are independent. A router like 9Router handles the model requests of y
 <details>
 <summary><b>Does it open a network port?</b></summary>
 
-No. The proxy talks to your client over stdio only and opens no port of its own. See the [security policy](SECURITY.md).
+No. The proxy talks to your client over stdio only and opens no port of its own. The one exception is the optional `craftland-mcp-remote` program, which opens a token-protected HTTP port only when you start it (see [Use from a phone](docs/remote.md)). See the [security policy](SECURITY.md).
 
 </details>
 
@@ -662,7 +708,7 @@ What stays, because Apache 2.0 requires it to travel with every copy: the `LICEN
 
 | Topic | Guides |
 |---|---|
-| **Setup and usage** | [Configuration](docs/configuration.md) · [Tool catalog](docs/tools.md) · [Tool index](docs/tool-index.md) · [Support](SUPPORT.md) |
+| **Setup and usage** | [Configuration](docs/configuration.md) · [Use from a phone](docs/remote.md) · [Tool catalog](docs/tools.md) · [Tool index](docs/tool-index.md) · [Support](SUPPORT.md) |
 | **Project** | [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) · [Changelog](CHANGELOG.md) · [License](LICENSE) · [Notice](NOTICE) |
 | **For AI agents** | [llms.txt](llms.txt): a compact reference that saves tokens, with an install guide |
 | **Bahasa Indonesia** | [README](README.id.md) · [Konfigurasi](docs/id/configuration.md) · [Daftar tool](docs/id/tools.md) · [Indeks tool](docs/id/tool-index.md) |
@@ -681,6 +727,8 @@ src/extras.js    proxy-only features: read cache, CraftLand_batch, CraftLand_fin
 src/files.js     file tools: write, restore, sync and search assets
 src/diagnose.js  CraftLand_diagnose: build, read the console, map errors to source lines
 src/doctor.js    setup checks for the doctor command
+src/remote.js    craftland-mcp-remote: optional HTTP bridge with an access token, for phones
+src/remote-auth.js  config and token helpers for the remote bridge
 src/brand.js     creator credit: startup log, doctor and CraftLand_* tool descriptions (CRAFTLAND_CREDIT=off hides it)
 test/            mock upstream server and end-to-end proxy tests
 docs/            configuration and tool catalog (English and Indonesian), short translations
