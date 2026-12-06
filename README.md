@@ -30,11 +30,11 @@ CraftLand MCP sits between your AI agent and the `craftland_studio` MCP server. 
 
 ## Example
 
-One `proxy_batch` request runs three calls, then `proxy_search_assets` finds a line in the project. The output below is an illustration of that flow.
+One `CraftLand_batch` request runs three calls, then `CraftLand_search_assets` finds a line in the project. The output below is an illustration of that flow.
 
 <div align="center">
 
-<a href="https://github.com/RezaAbangkuy/CraftLand-MCP"><img src="assets/demo.svg" alt="Illustration: one proxy_batch request runs three calls, then proxy_search_assets finds a line" width="860"></a>
+<a href="https://github.com/RezaAbangkuy/CraftLand-MCP"><img src="assets/demo.svg" alt="Illustration: one CraftLand_batch request runs three calls, then CraftLand_search_assets finds a line" width="860"></a>
 
 </div>
 
@@ -48,16 +48,16 @@ One `proxy_batch` request runs three calls, then `proxy_search_assets` finds a l
 
 | Need | Direct | With CraftLand MCP | Test in suite |
 |---|---|---|---|
-| Several calls in a row | One round trip per call | `proxy_batch` runs up to 50 in one request | Yes |
-| Finding the right tool | Read all 104 tool schemas | `proxy_find_tools` searches by keyword or category | Yes |
+| Several calls in a row | One round trip per call | `CraftLand_batch` runs up to 50 in one request | Yes |
+| Finding the right tool | Read all 104 tool schemas | `CraftLand_find_tools` searches by keyword or category | Yes |
 | Repeated static lookups | Asked again every time | Cached for five minutes, and any write clears the cache | Yes |
-| Editing a script on disk | Close the editor first | `proxy_write_asset` saves, backs up, writes, refreshes and verifies while the editor stays open | Yes |
-| Knowing if an edit broke something | Find out later in the editor | `proxy_write_asset` reports whether the editor sees the new content and lists any new editor errors right away | Yes |
-| Undoing a bad edit | Hope the editor's undo covers it | The previous version is backed up (the 50 most recent are kept) and `proxy_restore_asset` puts it back | Yes |
-| Files changed by `git pull` | Work out which files changed, then refresh them yourself | `proxy_sync_assets` finds them and refreshes them in one call | Yes |
-| Finding where something is used | Open files one by one | `proxy_search_assets` returns file and line for a text search | Not yet |
-| Finding out why the game breaks | Read the whole console and look up each file yourself | `proxy_diagnose` builds, reads the console, groups repeats and shows the source line each error points at | Yes |
-| Destructive tools | Always reachable | `CRAFTLAND_DENY` hides and blocks the ones you list, also inside `proxy_batch` | Yes |
+| Editing a script on disk | Close the editor first | `CraftLand_write_asset` saves, backs up, writes, refreshes and verifies while the editor stays open | Yes |
+| Knowing if an edit broke something | Find out later in the editor | `CraftLand_write_asset` reports whether the editor sees the new content and lists any new editor errors right away | Yes |
+| Undoing a bad edit | Hope the editor's undo covers it | The previous version is backed up (the 50 most recent are kept) and `CraftLand_restore_asset` puts it back | Yes |
+| Files changed by `git pull` | Work out which files changed, then refresh them yourself | `CraftLand_sync_assets` finds them and refreshes them in one call | Yes |
+| Finding where something is used | Open files one by one | `CraftLand_search_assets` returns file and line for a text search | Not yet |
+| Finding out why the game breaks | Read the whole console and look up each file yourself | `CraftLand_diagnose` builds, reads the console, groups repeats and shows the source line each error points at | Yes |
+| Destructive tools | Always reachable | `CRAFTLAND_DENY` hides and blocks the ones you list, also inside `CraftLand_batch` | Yes |
 
 "Yes" means the behavior is covered by the automated test suite, which runs against a mock Craftland server.
 
@@ -69,11 +69,11 @@ Craftland Studio has its own AI chat panel, AI Smith, where you pick a provider 
 |---|---|---|
 | Where you work | In a chat panel inside Craftland Studio | In your own MCP client, next to your code and your other tools |
 | Which AI | A provider and model picked in the panel | Whatever your own agent uses |
-| Many calls in one request | Not verified | Yes: `proxy_batch`, up to 50 |
-| Backup before an edit, and undo | Not verified | Yes: `proxy_write_asset` and `proxy_restore_asset` |
-| Check for new editor errors after an edit | Not verified | Yes: reported by `proxy_write_asset` |
-| Refresh files changed by `git pull` | Not verified | Yes: `proxy_sync_assets` |
-| Block tools such as `asset-delete` | Not verified | Yes: `CRAFTLAND_DENY`, also inside `proxy_batch` |
+| Many calls in one request | Not verified | Yes: `CraftLand_batch`, up to 50 |
+| Backup before an edit, and undo | Not verified | Yes: `CraftLand_write_asset` and `CraftLand_restore_asset` |
+| Check for new editor errors after an edit | Not verified | Yes: reported by `CraftLand_write_asset` |
+| Refresh files changed by `git pull` | Not verified | Yes: `CraftLand_sync_assets` |
+| Block tools such as `asset-delete` | Not verified | Yes: `CRAFTLAND_DENY`, also inside `CraftLand_batch` |
 | Setup | Nothing to install outside the editor | Node.js 20 or newer, plus registering the proxy in your client |
 
 "Not verified" means we could not confirm it from the editor or the public docs. It does not mean AI Smith lacks it. This was checked in December 2026 and Craftland can change, so look at the editor yourself before you decide. The honest trade-off: AI Smith needs no setup, and CraftLand MCP is worth the setup when you already work in an external agent or want the safety nets above.
@@ -114,27 +114,27 @@ replace that entry (do not touch my other MCP servers), then run doctor and tell
 
 **Mirrors the server.** All tools, resources (`instructions://`, `schema://`) and prompts, 104 tools at the time of writing ([list](docs/tools.md)). Nothing is hard-coded: server instructions and `list_changed` notifications are forwarded, results (including images from `camera-screenshot` and `ui-snapshot`) are passed through untouched, and a dropped connection is reopened once before the call is retried.
 
-**Cuts round trips.** `proxy_batch` runs up to 50 calls in one request, in order or in parallel. In order, it stops at the first error unless `stopOnError` is `false`. `proxy_find_tools` searches by keyword or category without loading all 104 schemas. Static lookups are cached for five minutes, and any tool that looks like a write clears the cache.
+**Cuts round trips.** `CraftLand_batch` runs up to 50 calls in one request, in order or in parallel. In order, it stops at the first error unless `stopOnError` is `false`. `CraftLand_find_tools` searches by keyword or category without loading all 104 schemas. Static lookups are cached for five minutes, and any tool that looks like a write clears the cache.
 
 **Edits files with the editor open.** Set `CRAFTLAND_PROJECT_DIR` to your project folder (the one that contains `Assets/`) to enable these:
 
 | Tool | What it does |
 |---|---|
-| `proxy_write_asset` | Edits a text asset (such as an ECA `.fcg` script) while the editor stays open: save, back up, write, refresh, verify |
-| `proxy_restore_asset` | Puts a backed-up version back |
-| `proxy_sync_assets` | Refreshes every file under `Assets/` that something else changed, such as `git pull` |
-| `proxy_search_assets` | Finds text in files under `Assets/` and returns file and line |
+| `CraftLand_write_asset` | Edits a text asset (such as an ECA `.fcg` script) while the editor stays open: save, back up, write, refresh, verify |
+| `CraftLand_restore_asset` | Puts a backed-up version back |
+| `CraftLand_sync_assets` | Refreshes every file under `Assets/` that something else changed, such as `git pull` |
+| `CraftLand_search_assets` | Finds files under `Assets/` by name or extension, or text inside them, across one or more projects |
 
 Writes are confined to `Assets/`. Backups go to `.craftland-mcp/` in the project folder; add it to your `.gitignore`.
 
-**Finds what is broken.** `proxy_diagnose` can run `game-build`, then reads the editor console, groups repeated messages and, for each error that names a file under `Assets/` with a line number, shows the source around that line. It can add a screenshot of the editor view. It does not play the game, because the Craftland MCP server has no playtest tool: play the map yourself, then let the agent call `proxy_diagnose`, fix the file with `proxy_write_asset` and call it again with `build` to check.
+**Finds what is broken.** `CraftLand_diagnose` can run `game-build`, then reads the editor console, groups repeated messages and, for each error that names a file under `Assets/` with a line number, shows the source around that line. It can add a screenshot of the editor view. It does not play the game, because the Craftland MCP server has no playtest tool: play the map yourself, then let the agent call `CraftLand_diagnose`, fix the file with `CraftLand_write_asset` and call it again with `build` to check.
 
-**Limits what agents can do.** `CRAFTLAND_DENY` hides and blocks the tools you list, for example `asset-delete`, also inside `proxy_batch`. The default timeout is 10 minutes so slow tools such as `game-build` can finish. Logs go to stderr only, so they never corrupt the MCP stream. See [Configuration](docs/configuration.md) for every option.
+**Limits what agents can do.** `CRAFTLAND_DENY` hides and blocks the tools you list, for example `asset-delete`, also inside `CraftLand_batch`. The default timeout is 10 minutes so slow tools such as `game-build` can finish. Logs go to stderr only, so they never corrupt the MCP stream. See [Configuration](docs/configuration.md) for every option.
 
 ## Status
 
 > [!IMPORTANT]
-> The proxy is covered by automated tests that run against a mock upstream server: tool and resource mirroring, call forwarding, the deny list, the cache, `proxy_batch`, `proxy_find_tools`, `proxy_diagnose` and the file tools (`proxy_search_assets` does not have a test in the suite yet).
+> The proxy is covered by automated tests that run against a mock upstream server: tool and resource mirroring, call forwarding, the deny list, the cache, `CraftLand_batch`, `CraftLand_find_tools`, `CraftLand_diagnose` and the file tools (including `CraftLand_search_assets`).
 >
 > It has **not** yet been verified end to end against a live Craftland Studio install, because how the Craftland MCP server is exposed (URL or command) depends on your setup. If you hit a problem on a real install, please [open an issue](https://github.com/RezaAbangkuy/CraftLand-MCP/issues), in Bahasa Indonesia or English. Results from real installs are the most useful help right now.
 
@@ -474,7 +474,7 @@ Tools like [9Router](https://github.com/decolua/9router) route your **model** re
 1. Point your client at the router the way that router's docs say (Claude Code, Codex, Cline, Roo Code, Cursor, OpenCode and others are supported by 9Router).
 2. Add CraftLand MCP to the same client as shown above.
 
-One thing to check: the model you route to must support tool calling, otherwise the agent cannot use any MCP tool. Smaller and free models tend to cope better with a short tool list, so start with `proxy_find_tools` instead of loading all 104 schemas. Combinations with specific routers are not individually tested.
+One thing to check: the model you route to must support tool calling, otherwise the agent cannot use any MCP tool. Smaller and free models tend to cope better with a short tool list, so start with `CraftLand_find_tools` instead of loading all 104 schemas. Combinations with specific routers are not individually tested.
 
 ### What does not work
 
@@ -482,7 +482,7 @@ Web chat apps (ChatGPT, Gemini or Claude in the browser) cannot start a program 
 
 ### 4. Restart your client and check
 
-On start the proxy prints `proxying N tools` to stderr. Ask your agent to call `proxy_find_tools` with no arguments to see the categories.
+On start the proxy prints `proxying N tools` to stderr. Ask your agent to call `CraftLand_find_tools` with no arguments to see the categories.
 
 ### Update and remove
 
@@ -536,13 +536,13 @@ The proxy exposes every Craftland tool (**104**) plus **3** proxy tools and **4*
 | FC registration | 3 |
 | Game and editor | 8 |
 | **Mirrored from Craftland** | **104** |
-| Proxy tools: `proxy_batch`, `proxy_find_tools`, `proxy_diagnose` | 3 |
-| File tools, only with `CRAFTLAND_PROJECT_DIR`: `proxy_write_asset`, `proxy_restore_asset`, `proxy_sync_assets`, `proxy_search_assets` | 4 |
+| Proxy tools: `CraftLand_batch`, `CraftLand_find_tools`, `CraftLand_diagnose` | 3 |
+| File tools, only with `CRAFTLAND_PROJECT_DIR`: `CraftLand_write_asset`, `CraftLand_restore_asset`, `CraftLand_sync_assets`, `CraftLand_search_assets` | 4 |
 
 </details>
 
 <details>
-<summary><b>Example <code>proxy_batch</code> call</b></summary>
+<summary><b>Example <code>CraftLand_batch</code> call</b></summary>
 
 ```json
 {
@@ -603,35 +603,35 @@ Nothing to do. Tools are discovered at startup rather than hard-coded, and `list
 <details>
 <summary><b>Can the agent edit a script while Craftland Studio is open?</b></summary>
 
-Yes. Set `CRAFTLAND_PROJECT_DIR` and use `proxy_write_asset`. It saves the editor's copy first, backs up the old file, writes the new one, refreshes it in the editor, then reports whether the editor sees the new content and any new editor errors. Writes are confined to `Assets/`. Without `CRAFTLAND_PROJECT_DIR` the file tools are not listed at all.
+Yes. Set `CRAFTLAND_PROJECT_DIR` and use `CraftLand_write_asset`. It saves the editor's copy first, backs up the old file, writes the new one, refreshes it in the editor, then reports whether the editor sees the new content and any new editor errors. Writes are confined to `Assets/`. Without `CRAFTLAND_PROJECT_DIR` the file tools are not listed at all.
 
 </details>
 
 <details>
 <summary><b>Can I undo a bad edit?</b></summary>
 
-Yes. Before each edit of an existing file the previous version is saved in `.craftland-mcp/backups/` (the 50 most recent are kept). `proxy_restore_asset` puts the latest back, or a version you pick, and with `list` it only shows what is available. If an agent passes `backup: false`, that edit has no backup.
+Yes. Before each edit of an existing file the previous version is saved in `.craftland-mcp/backups/` (the 50 most recent are kept). `CraftLand_restore_asset` puts the latest back, or a version you pick, and with `list` it only shows what is available. If an agent passes `backup: false`, that edit has no backup.
 
 </details>
 
 <details>
 <summary><b>I changed files outside the editor (for example `git pull`). How does the editor notice?</b></summary>
 
-Call `proxy_sync_assets`. It finds the files under `Assets/` that changed on disk since the last sync and refreshes them in one call. Use `dryRun` to only see the list.
+Call `CraftLand_sync_assets`. It finds the files under `Assets/` that changed on disk since the last sync and refreshes them in one call. Use `dryRun` to only see the list.
 
 </details>
 
 <details>
 <summary><b>Can the agent playtest the game?</b></summary>
 
-Not yet. The Craftland MCP server has no tool to start a play session or send input, so the proxy cannot add one. What it can do: play the map yourself, then the agent calls `proxy_diagnose` to read the errors, see the source lines they point at, fix the files and build again to check. If Craftland adds a playtest tool, the proxy mirrors it automatically.
+Not yet. The Craftland MCP server has no tool to start a play session or send input, so the proxy cannot add one. What it can do: play the map yourself, then the agent calls `CraftLand_diagnose` to read the errors, see the source lines they point at, fix the files and build again to check. If Craftland adds a playtest tool, the proxy mirrors it automatically.
 
 </details>
 
 <details>
 <summary><b>Can I stop an agent from deleting assets?</b></summary>
 
-Yes. Set `CRAFTLAND_DENY=asset-delete` (comma-separated for more tools). Blocked tools are hidden from the tool list and also fail inside `proxy_batch`.
+Yes. Set `CRAFTLAND_DENY=asset-delete` (comma-separated for more tools). Blocked tools are hidden from the tool list and also fail inside `CraftLand_batch`.
 
 </details>
 
@@ -652,7 +652,7 @@ Yes, that is the point of the Apache 2.0 license: use it, change it, share it, a
 <details>
 <summary><b>Can I hide the creator credit?</b></summary>
 
-The runtime credit, yes. By default CraftLand MCP prints one credit line in the startup log, one at the end of `doctor`, and adds a short note to the description of every `proxy_*` tool. Set `CRAFTLAND_CREDIT=off` to hide all three. It is never added to the result of a Craftland tool.
+The runtime credit, yes. By default CraftLand MCP prints one credit line in the startup log, one at the end of `doctor`, and adds a short note to the description of every `CraftLand_*` tool. Set `CRAFTLAND_CREDIT=off` to hide all three. It is never added to the result of a Craftland tool.
 
 What stays, because Apache 2.0 requires it to travel with every copy: the `LICENSE` and `NOTICE` files and the notices in the source headers. Hiding the runtime credit does not remove them, and removing them from a copy you share is not allowed.
 
@@ -677,11 +677,11 @@ npm test
 
 ```
 src/index.js     proxy server: upstream connection, request forwarding
-src/extras.js    proxy-only features: read cache, proxy_batch, proxy_find_tools
+src/extras.js    proxy-only features: read cache, CraftLand_batch, CraftLand_find_tools
 src/files.js     file tools: write, restore, sync and search assets
-src/diagnose.js  proxy_diagnose: build, read the console, map errors to source lines
+src/diagnose.js  CraftLand_diagnose: build, read the console, map errors to source lines
 src/doctor.js    setup checks for the doctor command
-src/brand.js     creator credit: startup log, doctor and proxy_* tool descriptions (CRAFTLAND_CREDIT=off hides it)
+src/brand.js     creator credit: startup log, doctor and CraftLand_* tool descriptions (CRAFTLAND_CREDIT=off hides it)
 test/            mock upstream server and end-to-end proxy tests
 docs/            configuration and tool catalog (English and Indonesian), short translations
 assets/          banner, feature cards, diagrams, demo and the old plain-text logo
