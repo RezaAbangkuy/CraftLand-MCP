@@ -2,11 +2,11 @@
 
 # CraftLand MCP
 
-**Ein transparenter MCP-Proxy für Craftland Studio.**
-Weniger Hin und Her. Weniger Kontext. Alle Tools bleiben erhalten.
+**Transparenter MCP-Proxy für Craftland Studio.**
+Weniger Roundtrips. Weniger Kontext. Alle Tools bleiben erhalten.
 
 [![CI](https://github.com/RezaAbangkuy/CraftLand-MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/RezaAbangkuy/CraftLand-MCP/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](../../LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-339933.svg)](../../package.json)
 [![MCP](https://img.shields.io/badge/protocol-MCP-6f42c1.svg)](https://modelcontextprotocol.io)
 
@@ -16,52 +16,75 @@ Weniger Hin und Her. Weniger Kontext. Alle Tools bleiben erhalten.
 
 ---
 
-CraftLand MCP sitzt zwischen deinem KI-Agenten und dem MCP-Server `craftland_studio`. Es spiegelt alle Tools, Ressourcen und Prompts und ergänzt Batch-Ausführung, Tool-Suche, einen Lese-Cache und Datei-Tools, damit der Agent weniger Anfragen braucht und weniger Kontext verbraucht.
+CraftLand MCP sitzt zwischen Ihrem KI-Agenten und dem MCP-Server `craftland_studio`. Es spiegelt alle Tools, Ressourcen und Prompts und ergänzt Batch-Ausführung, Tool-Suche, einen Lese-Cache, Datei-Tools und Konsolendiagnose, damit der Agent weniger Anfragen und weniger Kontext braucht.
 
-> Diese Übersetzung ist eine Kurzfassung. Die vollständige Dokumentation ist auf Englisch; bei Abweichungen gilt die englische Fassung.
+> Community-Projekt. CraftLand MCP ist kein offizielles Produkt von Garena und weder mit Garena verbunden noch von Garena unterstützt.
+
+> Diese Übersetzung ist gekürzt. Die vollständige Dokumentation liegt auf Englisch vor; bei Abweichungen gilt die englische Fassung.
 
 ## Warum verwenden
 
 | Ohne Proxy | Mit CraftLand MCP |
 |---|---|
-| Ein Tool-Aufruf pro Runde | `CraftLand_batch` führt bis zu 50 Aufrufe in einer Anfrage aus |
+| Ein Tool-Aufruf pro Roundtrip | `CraftLand_batch` führt bis zu 50 Aufrufe in einer Anfrage aus |
 | Der Agent lädt alle 104 Tool-Schemas, um das passende zu finden | `CraftLand_find_tools` sucht nach Stichwort oder Kategorie |
-| Dieselben statischen Abfragen werden wiederholt | Der Lese-Cache beantwortet sie fünf Minuten lang |
-| Ein Skript auf der Festplatte zu bearbeiten heißt, den Editor zu schließen | `CraftLand_write_asset` bearbeitet es bei geöffnetem Editor |
-| Zerstörerische Tools sind immer erreichbar | `CRAFTLAND_DENY` blendet die aufgelisteten Tools aus und sperrt sie |
+| Dieselben statischen Abfragen werden wiederholt | Der Lese-Cache beantwortet sie fünf Minuten lang, jeder Schreibzugriff leert ihn |
+| Zum Bearbeiten eines Skripts auf der Festplatte muss der Editor geschlossen werden | `CraftLand_write_asset` speichert, sichert, schreibt, aktualisiert und prüft bei geöffnetem Editor |
+| Eine fehlerhafte Änderung lässt sich schwer rückgängig machen | Die vorherige Version wird gesichert (die 50 neuesten bleiben erhalten) und `CraftLand_restore_asset` stellt sie wieder her |
+| Dateien haben sich nach einem `git pull` geändert | `CraftLand_sync_assets` findet sie und aktualisiert sie in einem Aufruf |
+| Herausfinden, wo etwas verwendet wird | `CraftLand_search_assets` liefert Datei und Zeile |
+| Herausfinden, warum das Spiel nicht funktioniert | `CraftLand_diagnose` baut das Projekt, liest die Konsole, fasst wiederholte Meldungen zusammen und zeigt die Quellzeile, auf die jeder Fehler verweist |
+| Zerstörerische Tools sind immer erreichbar | `CRAFTLAND_DENY` blendet die von Ihnen aufgelisteten aus und sperrt sie, auch innerhalb von `CraftLand_batch` |
 
 ## Schnellstart
 
+Erfordert Node.js 20 oder neuer und git. Kein Klonen, kein `npm install`. Ersetzen Sie `PORT` durch den Port Ihres Craftland-MCP-Servers.
+
 ```bash
-git clone https://github.com/RezaAbangkuy/CraftLand-MCP.git && cd CraftLand-MCP && npm install
-claude mcp add craftland -e CRAFTLAND_MCP_URL=http://localhost:PORT/mcp -- node "$(pwd)/src/index.js"
+# 1. Verbindung prüfen (füllt auch den npx-Cache, damit der erste Start im Client schnell geht)
+CRAFTLAND_MCP_URL=http://localhost:PORT/mcp npx -y github:RezaAbangkuy/CraftLand-MCP doctor
+
+# 2. Zum Client hinzufügen (Beispiel: Claude Code)
+claude mcp add craftland --scope user -e CRAFTLAND_MCP_URL=http://localhost:PORT/mcp -- npx -y github:RezaAbangkuy/CraftLand-MCP
 ```
 
-Ersetze `PORT` durch den Port deines Craftland-MCP-Servers. Node.js 20 oder neuer ist erforderlich. Ersetze den ursprünglichen Eintrag `craftland_studio` durch diesen Proxy, damit die Tools nicht doppelt erscheinen.
+Ersetzen Sie den ursprünglichen Eintrag `craftland_studio` durch diesen Proxy, damit die Tools nicht doppelt erscheinen. Für andere Clients (Codex, Cursor, VS Code und weitere) siehe [Setup im englischen README](../../README.md#setup).
+
+## Tools
+
+Der Proxy stellt alle Craftland-Tools bereit (**104**), dazu **3** Proxy-Tools (`CraftLand_batch`, `CraftLand_find_tools`, `CraftLand_diagnose`) und **4** Datei-Tools (`CraftLand_write_asset`, `CraftLand_restore_asset`, `CraftLand_sync_assets`, `CraftLand_search_assets`), insgesamt **111**. Die Datei-Tools erscheinen nur, wenn `CRAFTLAND_PROJECT_DIR` gesetzt ist. Die vollständige Liste steht im [Tool-Katalog](../tools.md), eine einzige Tabelle aller 111 Tools im [Tool-Index](../tool-index.md).
 
 ## Konfiguration
 
-| Variable | Bedeutung |
+| Variable | Zweck |
 |---|---|
 | `CRAFTLAND_MCP_URL` | URL des Craftland-MCP-Servers (zuerst Streamable HTTP, dann SSE) |
-| `CRAFTLAND_MCP_COMMAND`, `CRAFTLAND_MCP_ARGS` | stdio-Alternative. Sind beide gesetzt, hat der Befehl Vorrang |
-| `CRAFTLAND_PROJECT_DIR` | Projektordner mit `Assets/`; aktiviert die Datei-Tools |
+| `CRAFTLAND_MCP_COMMAND`, `CRAFTLAND_MCP_ARGS` | Alternative über stdio. Ist zusätzlich eine URL gesetzt, hat der Befehl Vorrang |
+| `CRAFTLAND_MCP_HEADERS` | JSON-Objekt mit zusätzlichen HTTP-Headern, zum Beispiel einem Auth-Token. Nur im URL-Modus |
 | `CRAFTLAND_DENY` | Kommagetrennte Tool-Namen, die ausgeblendet und gesperrt werden |
+| `CRAFTLAND_TIMEOUT_MS` | Standard `600000`; Timeout pro Aufruf, wird zurückgesetzt, sobald der Server Fortschritt meldet |
 | `CRAFTLAND_CACHE_TTL_MS` | Standard `300000`; `0` schaltet den Cache aus |
-| `CRAFTLAND_TIMEOUT_MS` | Standard `600000` |
+| `CRAFTLAND_CONNECT_WAIT_MS` | Standard `8000`; wie lange der Proxy beim Start auf Craftland wartet. Danach arbeitet er trotzdem (nur die `CraftLand_*`-Tools sind gelistet) und versucht es im Hintergrund weiter. `0` wartet und schlägt sofort fehl |
+| `CRAFTLAND_HEARTBEAT_MS` | Standard `15000`; Abstand der Fortschritts-Pings an den Client, solange ein Aufruf läuft. `0` schaltet sie aus |
+| `CRAFTLAND_CREDIT` | Standard `on`; `off` blendet den zur Laufzeit angezeigten Urheberhinweis aus |
+| `CRAFTLAND_PROJECT_DIR` | Projektordner mit `Assets/`; aktiviert die Datei-Tools |
+| `CRAFTLAND_LOG_DELAY_MS` | Standard `1000`; Wartezeit, bevor nach einer Aktualisierung oder einem Build die Editor-Fehler gelesen werden |
+| `CRAFTLAND_SEARCH_DIRS` | Zusätzliche Projektordner, die `CraftLand_search_assets` ebenfalls durchsucht. Trennzeichen `;` unter Windows, sonst `:` |
+
+Alle Optionen: [Configuration](../configuration.md).
 
 ## Status
 
-Der Proxy ist durch automatisierte Tests gegen einen simulierten Upstream-Server abgedeckt. Er wurde **noch nicht** Ende-zu-Ende mit einer echten Craftland-Studio-Installation geprüft. Bei Problemen bitte [ein Issue öffnen](https://github.com/RezaAbangkuy/CraftLand-MCP/issues).
+Der Proxy ist durch automatisierte Tests gegen einen simulierten Upstream-Server abgedeckt. Eine **Ende-zu-Ende**-Prüfung an einer echten Craftland-Studio-Installation **steht noch aus**. Wenn Sie auf ein Problem stoßen, [eröffnen Sie bitte ein Issue](https://github.com/RezaAbangkuy/CraftLand-MCP/issues), auf Indonesisch oder Englisch.
 
-## Dokumentation (Englisch)
+## Dokumentation (auf Englisch)
 
-[Configuration](../configuration.md) · [Tool catalog](../tools.md) · [Contributing](../../CONTRIBUTING.md) · [Security](../../SECURITY.md) · [Changelog](../../CHANGELOG.md) · [llms.txt](../../llms.txt)
+[Configuration](../configuration.md) · [Tool catalog](../tools.md) · [Tool index](../tool-index.md) · [Search](../search.md) · [Contributing](../../CONTRIBUTING.md) · [Security](../../SECURITY.md) · [Changelog](../../CHANGELOG.md) · [License](../../LICENSE) · [Notice](../../NOTICE) · [llms.txt](../../llms.txt)
 
 ---
 
 <div align="center">
 
-MIT-Lizenz
+Lizenziert unter Apache 2.0. Erstellt von RezaResduy ([@RezaAbangkuy](https://github.com/RezaAbangkuy)) gemeinsam mit der indonesischen Craftland-Community. Bitte behalten Sie die Dateien [LICENSE](../../LICENSE) und [NOTICE](../../NOTICE) bei jeder Kopie und jedem Fork bei.
 
 </div>
