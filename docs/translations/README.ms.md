@@ -24,10 +24,10 @@ CraftLand MCP berada di antara ejen AI anda dan pelayan MCP `craftland_studio`. 
 
 | Tanpa proksi | Dengan CraftLand MCP |
 |---|---|
-| Satu panggilan tool bagi setiap pusingan | `proxy_batch` menjalankan sehingga 50 panggilan dalam satu permintaan |
-| Ejen memuatkan 104 skema tool untuk mencari yang sesuai | `proxy_find_tools` mencari mengikut kata kunci atau kategori |
+| Satu panggilan tool bagi setiap pusingan | `CraftLand_batch` menjalankan sehingga 50 panggilan dalam satu permintaan |
+| Ejen memuatkan 104 skema tool untuk mencari yang sesuai | `CraftLand_find_tools` mencari mengikut kata kunci atau kategori |
 | Carian statik yang sama diulang | Cache baca menjawabnya selama lima minit |
-| Mengedit skrip pada cakera bermakna menutup editor | `proxy_write_asset` mengeditnya sementara editor kekal terbuka |
+| Mengedit skrip pada cakera bermakna menutup editor | `CraftLand_write_asset` mengeditnya sementara editor kekal terbuka |
 | Tool yang memusnahkan sentiasa boleh dicapai | `CRAFTLAND_DENY` menyembunyikan dan menyekat tool yang anda senaraikan |
 
 ## Mula pantas

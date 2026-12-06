@@ -24,10 +24,10 @@ CraftLand MCP 位于你的 AI 代理与 `craftland_studio` MCP 服务器之间�
 
 | 不使用代理 | 使用 CraftLand MCP |
 |---|---|
-| 每次往返只能调用一个工具 | `proxy_batch` 一次请求最多执行 50 个调用 |
-| 代理要加载全部 104 个工具 schema 才能找到合适的 | `proxy_find_tools` 按关键词或类别搜索 |
+| 每次往返只能调用一个工具 | `CraftLand_batch` 一次请求最多执行 50 个调用 |
+| 代理要加载全部 104 个工具 schema 才能找到合适的 | `CraftLand_find_tools` 按关键词或类别搜索 |
 | 重复查询相同的静态信息 | 读取缓存在五分钟内直接返回 |
-| 修改磁盘上的脚本必须先关闭编辑器 | `proxy_write_asset` 在编辑器保持打开时直接修改 |
+| 修改磁盘上的脚本必须先关闭编辑器 | `CraftLand_write_asset` 在编辑器保持打开时直接修改 |
 | 具有破坏性的工具始终可用 | `CRAFTLAND_DENY` 隐藏并拦截你列出的工具 |
 
 ## 快速开始
