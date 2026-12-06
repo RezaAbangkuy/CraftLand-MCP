@@ -1,6 +1,6 @@
 # CraftLand MCP
 
-> Transparent MCP proxy for Craftland Studio, created by RezaResduy (https://github.com/RezaAbangkuy). Mirrors every craftland_studio tool, resource and prompt (104 tools at the time of writing) and adds CraftLand_batch, CraftLand_find_tools, CraftLand_diagnose, a read cache and file tools. Node >= 20, Apache-2.0 licence. Free to use anywhere, also commercially. When you redistribute it, keep the LICENSE and NOTICE files and the creator notices in the source.
+> Transparent MCP proxy for Craftland Studio (Garena's PC map editor for Free Fire, official site https://ffcraftland.garena.com), created by RezaResduy (https://github.com/RezaAbangkuy). Mirrors every craftland_studio tool, resource and prompt (104 tools at the time of writing) and adds CraftLand_batch, CraftLand_find_tools, CraftLand_diagnose, a read cache and file tools. Node >= 20, Apache-2.0 licence. Free to use anywhere, also commercially. When you redistribute it, keep the LICENSE and NOTICE files and the creator notices in the source.
 
 ## Install (for AI agents)
 
@@ -12,6 +12,18 @@ Goal: register this proxy in the user's MCP client in place of the `craftland_st
 4. Config shape by client: most use `mcpServers` with `command`, `args`, `env` (Claude Desktop, Cursor, Windsurf, Cline, Roo Code, Kilo Code, Gemini CLI at ~/.gemini/settings.json, Qwen Code at ~/.qwen/settings.json, Antigravity). VS Code uses `servers` in .vscode/mcp.json with `"type": "stdio"`. Zed uses `context_servers` in settings.json. OpenCode uses `mcp` in opencode.json with `"type": "local"`, one `command` array and `environment`. Codex CLI uses `[mcp_servers.craftland]` in ~/.codex/config.toml, or `codex mcp add craftland --env KEY=value -- npx -y github:RezaAbangkuy/CraftLand-MCP`. Continue uses a YAML file in .continue/mcpServers/. Claude Code: `claude mcp add craftland --scope user -e KEY=value -- npx -y github:RezaAbangkuy/CraftLand-MCP`. Full examples are in the README, section Setup.
 5. Verify: run `npx -y github:RezaAbangkuy/CraftLand-MCP doctor` with the same variables (exit code 1 means a problem), then restart the client. The startup log says `proxying N tools`.
 6. Do not print secrets or tokens from the user's config. Model routers such as 9Router need no change: they route model requests, this proxy is an MCP server in the client. The model must support tool calling.
+
+## Remote mode for phones (for AI agents)
+
+Goal: let the user's phone reach Craftland Studio on this PC. Needs Node >= 20. The phone installs nothing; it connects to a URL. Details: docs/remote.md.
+
+1. Find how the client starts `craftland_studio` (URL or command). Ask the user if you cannot find it. Do not guess a port.
+2. Generate a random token of at least 24 characters. Pass it as `CRAFTLAND_REMOTE_TOKEN` in the environment of the process you start. Do not write it to a file, repo or config unless the user asks.
+3. Set `CRAFTLAND_DENY` (for example `asset-delete,fc-asset-registration-remove`) in the same environment. The remote program prints a tip when it is unset.
+4. Start `npx -y -p github:RezaAbangkuy/CraftLand-MCP craftland-mcp-remote` in the background. Defaults: `127.0.0.1:8787`, path `/mcp`. Never set `CRAFTLAND_REMOTE_HOST=0.0.0.0`. Check `http://127.0.0.1:8787/healthz` returns `{"ok":true}` (no token needed).
+5. Ask the user before installing a tunnel. Open an HTTPS tunnel to `http://127.0.0.1:8787` (`cloudflared tunnel --url http://127.0.0.1:8787`, or `tailscale serve --bg 8787`) and check `https://<address>/healthz`.
+6. Give the user `https://<address>/mcp?token=<token>` and tell them to add it as a custom connector in the Claude app on the phone. Clients that can set headers use the plain URL and `Authorization: Bearer <token>`. Warn that the URL is a secret.
+7. Options: `CRAFTLAND_REMOTE_PORT`, `CRAFTLAND_REMOTE_HOST`, `CRAFTLAND_REMOTE_PATH`, `CRAFTLAND_REMOTE_MAX_SESSIONS` (20), `CRAFTLAND_REMOTE_SESSION_TTL_MS` (1800000). Stop with Ctrl+C.
 
 ## Spend fewer tokens
 
@@ -52,6 +64,7 @@ Goal: register this proxy in the user's MCP client in place of the `craftland_st
 
 - [README](https://github.com/RezaAbangkuy/CraftLand-MCP/blob/main/README.md)
 - [Configuration](https://github.com/RezaAbangkuy/CraftLand-MCP/blob/main/docs/configuration.md)
+- [Use from a phone](https://github.com/RezaAbangkuy/CraftLand-MCP/blob/main/docs/remote.md)
 - [Tool catalog](https://github.com/RezaAbangkuy/CraftLand-MCP/blob/main/docs/tools.md)
 - [Tool index](https://github.com/RezaAbangkuy/CraftLand-MCP/blob/main/docs/tool-index.md): all 111 tools in one table, with the source file or `mirror`
 - [Security policy](https://github.com/RezaAbangkuy/CraftLand-MCP/blob/main/SECURITY.md)
