@@ -58,6 +58,8 @@ Goal: let the user's phone reach Craftland Studio on this PC. Needs Node >= 20. 
 - `CRAFTLAND_CONNECT_WAIT_MS`: default 8000; how long to wait for Craftland at start before serving anyway and retrying in the background (0 = wait and fail fast).
 - `CRAFTLAND_HEARTBEAT_MS`: default 15000; progress ping to the client while a call runs (0 = off).
 - `CRAFTLAND_LOG_DELAY_MS`: default 1000.
+- `CRAFTLAND_UPDATE_CHECK`: default on; logs at start when a newer version is on GitHub (checked at most every 12 hours). `off` never contacts GitHub.
+- `CRAFTLAND_AUTO_UPDATE`: default off; `on` applies the update (clone: `git pull --ff-only` on a clean tree + `npm install`; global: `npm install -g`; npx: cache entry removed on exit). Takes effect at the next client start.
 - `CRAFTLAND_CREDIT`: set to `off` to hide the creator credit shown at runtime (startup log, end of `doctor`, `CraftLand_*` tool descriptions). Default on.
 
 ## Docs
