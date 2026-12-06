@@ -5,12 +5,13 @@
   "author": { "name": "RezaResduy", "url": "https://github.com/RezaAbangkuy" },
   "type": "module",
   "main": "src/index.js",
-  "bin": { "craftland-mcp": "src/index.js" },
+  "bin": { "craftland-mcp": "src/index.js", "craftland-mcp-remote": "src/remote.js" },
   "files": ["src", "README.md", "README.id.md", "LICENSE", "NOTICE"],
   "scripts": {
     "start": "node src/index.js",
+    "remote": "node src/remote.js",
     "doctor": "node src/index.js doctor",
-    "test": "node test/proxy.test.js && node test/doctor.test.js && node test/diagnose.test.js && node test/brand.test.js && node test/search.test.js && node test/resilience.test.js && node test/bugs.test.js"
+    "test": "node test/proxy.test.js && node test/doctor.test.js && node test/diagnose.test.js && node test/brand.test.js && node test/search.test.js && node test/resilience.test.js && node test/bugs.test.js && node test/remote-auth.test.js && node test/remote.test.js"
   },
   "keywords": ["mcp", "model-context-protocol", "mcp-server", "mcp-proxy", "craftland", "craftland-studio", "proxy", "ai-agents", "claude-code", "codex", "game-development"],
   "repository": { "type": "git", "url": "git+https://github.com/RezaAbangkuy/CraftLand-MCP.git" },
