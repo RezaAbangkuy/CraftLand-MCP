@@ -22,7 +22,7 @@ body:
       label: Which part is it about?
       options:
         - Mirroring (tools, resources, prompts)
-        - proxy_batch / proxy_find_tools / cache
+        - CraftLand_batch / CraftLand_find_tools / cache
         - File tools (CRAFTLAND_PROJECT_DIR)
         - Configuration / safety (CRAFTLAND_DENY, timeouts)
         - Documentation

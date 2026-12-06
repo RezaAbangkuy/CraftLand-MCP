@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="276" viewBox="0 0 860 276" role="img" aria-label="Round trips needed for 3, 10, 50 and 100 independent tool calls. Direct: 3, 10, 50, 100. With proxy_batch: 1, 1, 1, 2.">
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="276" viewBox="0 0 860 276" role="img" aria-label="Round trips needed for 3, 10, 50 and 100 independent tool calls. Direct: 3, 10, 50, 100. With CraftLand_batch: 1, 1, 1, 2.">
 <style>
 text{font-family:'Segoe UI',Helvetica,Arial,sans-serif}
 .t{font-size:14px;font-weight:600;fill:#F0F6FC}

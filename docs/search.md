@@ -1,4 +1,4 @@
-# proxy_search_assets
+# CraftLand_search_assets
 
 Read-only search under `Assets/` on disk. / Pencarian hanya-baca di `Assets/` di disk.
 
@@ -9,7 +9,7 @@ Read-only search under `Assets/` on disk. / Pencarian hanya-baca di `Assets/` di
 | `ext` | One extension, e.g. `fcg` | Satu ekstensi, misalnya `fcg` |
 | `days` | Changed in the last N days | Diubah dalam N hari terakhir |
 | `sort` | `path` (default) or `recent` (default with `days`) | `path` (default) atau `recent` (default kalau ada `days`) |
-| `project` | Only projects whose folder name contains this | Hanya project yang nama foldernya mengandung ini |
+| `project` | Only projects whose folder name contains this (the full path when two projects share a folder name) | Hanya project yang nama foldernya mengandung ini (path lengkap kalau dua project senama folder) |
 | `limit` | Max results, default `50` | Maksimal hasil, default `50` |
 
 Give at least one of `query`, `name`, `ext` or `days`. / Isi minimal salah satu dari `query`, `name`, `ext`, atau `days`.
