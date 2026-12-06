@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { showCredit } from "./brand.js";
+import { checkForUpdate, updateCheckEnabled, updateHint } from "./update.js";
 
 // readConfig and connect come from index.js; passing them in avoids a circular import.
 export async function runDoctor({ readConfig, connect, print = console.log }) {
@@ -58,6 +59,13 @@ export async function runDoctor({ readConfig, connect, print = console.log }) {
     if (!fs.existsSync(ignore) || !fs.readFileSync(ignore, "utf8").includes(".craftland-mcp")) {
       warn("add .craftland-mcp/ to the project .gitignore");
     }
+  }
+
+  if (updateCheckEnabled()) {
+    const u = await checkForUpdate({ force: true });
+    if (u.error) warn(`could not check for a new version: ${u.error}`);
+    else if (u.newer) warn(updateHint(u));
+    else ok(`version ${u.current} is the newest`);
   }
 
   print(failed ? `${failed} problem(s) found` : "all checks passed");

@@ -8,7 +8,7 @@ const fake = fileURLToPath(new URL("./fake-upstream.js", import.meta.url));
 
 const doctor = (extra) => {
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("CRAFTLAND_")));
-  return spawnSync(process.execPath, [entry, "doctor"], { env: { ...env, ...extra }, encoding: "utf8", timeout: 30000 });
+  return spawnSync(process.execPath, [entry, "doctor"], { env: { CRAFTLAND_UPDATE_CHECK: "off", ...env, ...extra }, encoding: "utf8", timeout: 30000 });
 };
 
 const good = doctor({ CRAFTLAND_MCP_COMMAND: process.execPath, CRAFTLAND_MCP_ARGS: JSON.stringify([fake]) });
