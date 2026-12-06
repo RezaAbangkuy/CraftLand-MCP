@@ -2,7 +2,7 @@
 
 [English](../tools.md) | **Bahasa Indonesia**
 
-Semua tool di bagian Craftland di bawah ini di-mirror dari server MCP `craftland_studio` (104 saat dokumen ini ditulis). Proxy menambahkan tool miliknya sendiri di atasnya. Halaman ini hanya snapshot: proxy selalu menyajikan daftar terbaru yang dibaca dari Craftland saat start. Pakai `proxy_find_tools` untuk melihat deskripsi dan argumen wajib yang terkini.
+Semua tool di bagian Craftland di bawah ini di-mirror dari server MCP `craftland_studio` (104 saat dokumen ini ditulis). Proxy menambahkan tool miliknya sendiri di atasnya. Halaman ini hanya snapshot: proxy selalu menyajikan daftar terbaru yang dibaca dari Craftland saat start. Pakai `CraftLand_find_tools` untuk melihat deskripsi dan argumen wajib yang terkini.
 
 - [Tool proxy](#tool-proxy-3) · [Tool file](#tool-file-4)
 - [Asset](#asset-14) · [Entitas dan komponen](#entitas-dan-komponen-12) · [Buat aset baru](#buat-aset-baru-11) · [Prefab](#prefab-5)
@@ -14,9 +14,9 @@ Semua tool di bagian Craftland di bawah ini di-mirror dari server MCP `craftland
 
 | Tool | Keterangan |
 |---|---|
-| `proxy_batch` | Jalankan sampai 50 tool call dalam satu request, berurutan atau paralel. Berhenti di error pertama kecuali `stopOnError` bernilai `false`. |
-| `proxy_find_tools` | Cari katalog berdasarkan kata kunci atau kategori. Mengembalikan nama, deskripsi singkat, dan argumen wajib. |
-| `proxy_diagnose` | Cari tahu apa yang rusak: build opsional, lalu baca console editor, kelompokkan pesan yang berulang, tunjuk file dan baris di `Assets/` beserta source di sekitarnya, screenshot opsional. Tidak menjalankan game. |
+| `CraftLand_batch` | Jalankan sampai 50 tool call dalam satu request, berurutan atau paralel. Berhenti di error pertama kecuali `stopOnError` bernilai `false`. |
+| `CraftLand_find_tools` | Cari katalog berdasarkan kata kunci atau kategori. Mengembalikan nama, deskripsi singkat, dan argumen wajib. |
+| `CraftLand_diagnose` | Cari tahu apa yang rusak: build opsional, lalu baca console editor, kelompokkan pesan yang berulang, tunjuk file dan baris di `Assets/` beserta source di sekitarnya, screenshot opsional. Tidak menjalankan game. |
 
 Argumen dan perilakunya dijelaskan di [Konfigurasi](configuration.md#tool-proxy).
 
@@ -24,12 +24,12 @@ Argumen dan perilakunya dijelaskan di [Konfigurasi](configuration.md#tool-proxy)
 
 | Tool | Keterangan |
 |---|---|
-| `proxy_write_asset` | Edit aset teks di disk selagi editor tetap terbuka: simpan, backup, tulis, refresh, verifikasi, laporkan error editor. Menerima `content` atau `edits` yang cocok persis. |
-| `proxy_restore_asset` | Kembalikan file dari backup (default terbaru) lalu refresh. `list` menampilkan versinya. |
-| `proxy_sync_assets` | Refresh semua file di `Assets/` yang berubah di disk sejak sync terakhir, dalam satu call. |
-| `proxy_search_assets` | Cari file di `Assets/` di disk, di subfolder mana pun, lewat potongan path (`name`) atau ekstensi (`ext`), atau cari teks di dalamnya (`query`, hasilnya `path:baris`). Hanya baca. |
+| `CraftLand_write_asset` | Edit aset teks di disk selagi editor tetap terbuka: simpan, backup, tulis, refresh, verifikasi, laporkan error editor. Menerima `content` atau `edits` yang cocok persis. |
+| `CraftLand_restore_asset` | Kembalikan file dari backup (default terbaru) lalu refresh. `list` menampilkan versinya. |
+| `CraftLand_sync_assets` | Refresh semua file di `Assets/` yang berubah di disk sejak sync terakhir, dalam satu call. |
+| `CraftLand_search_assets` | Cari file di `Assets/` di disk, di subfolder mana pun, lewat potongan path (`name`) atau ekstensi (`ext`), atau cari teks di dalamnya (`query`, hasilnya `path:baris`). Hanya baca. |
 
-Hanya ditampilkan kalau `CRAFTLAND_PROJECT_DIR` diisi. Argumen dan aturan keamanannya ada di [Konfigurasi](configuration.md#tool-file). Tool ini tidak bisa dibungkus di dalam `proxy_batch`.
+Hanya ditampilkan kalau `CRAFTLAND_PROJECT_DIR` diisi. Argumen dan aturan keamanannya ada di [Konfigurasi](configuration.md#tool-file). Tool ini tidak bisa dibungkus di dalam `CraftLand_batch`.
 
 ## Asset (14)
 
