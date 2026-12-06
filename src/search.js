@@ -2,7 +2,7 @@
 // Copyright 2026 RezaResduy. Licensed under the Apache License 2.0 (see LICENSE and NOTICE).
 // Thank you for using CraftLand MCP! Please keep this notice.
 //
-// proxy_search_assets: read-only search under Assets/ of the main project and of any extra
+// CraftLand_search_assets: read-only search under Assets/ of the main project and of any extra
 // folders in CRAFTLAND_SEARCH_DIRS. The write tools never touch those extra folders.
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -10,12 +10,12 @@ import path from "node:path";
 const MAX_BYTES = 5 * 1024 * 1024;
 
 export const SEARCH_TOOL = {
-  name: "proxy_search_assets",
+  name: "CraftLand_search_assets",
   description:
     "Find files and text under Assets/ ON DISK, in every subfolder, to locate a script, UI or asset you no longer know the folder of. " +
     "`name` matches part of the file path (case-insensitive), `ext` limits to one extension (e.g. fcg), `query` looks for text inside files and returns path:line matches, " +
     "`days` keeps only files changed in the last N days, `sort`=recent puts the newest first. Give at least one of query, name, ext or days. " +
-    "Also searches the projects listed in CRAFTLAND_SEARCH_DIRS; results then start with [project]. Those marked (search only) cannot be edited by the proxy_ file tools. " +
+    "Also searches the projects listed in CRAFTLAND_SEARCH_DIRS; results then start with [project]. Those marked (search only) cannot be edited by the CraftLand_ file tools. " +
     "Binary, .meta and files over 5 MB are skipped for text search. Read-only. Needs CRAFTLAND_PROJECT_DIR.",
   inputSchema: {
     type: "object",
@@ -25,7 +25,7 @@ export const SEARCH_TOOL = {
       ext: { type: "string", description: "Only files with this extension, e.g. fcg" },
       days: { type: "number", description: "Only files changed in the last N days" },
       sort: { type: "string", enum: ["path", "recent"], description: "Default path; recent when days is set" },
-      project: { type: "string", description: "Only projects whose folder name contains this" },
+      project: { type: "string", description: "Only projects whose folder name contains this (full path when two projects share a folder name)" },
       limit: { type: "number", description: "Max lines or files to return. Default 50" },
     },
   },
@@ -86,9 +86,13 @@ export async function searchAssets(args, ctx, assertInside) {
 
   const { projects, missing } = await findProjects(ctx.projectDir, ctx.searchDirs ?? parseSearchDirs(process.env.CRAFTLAND_SEARCH_DIRS));
   const wanted = typeof args.project === "string" ? args.project.toLowerCase() : "";
-  const selected = projects.filter((p) => path.basename(p.root).toLowerCase().includes(wanted));
+  const norm = (s) => s.replace(/\\/g, "/").toLowerCase();
+  const selected = projects.filter((p) => norm(p.name === p.root ? p.root : path.basename(p.root)).includes(norm(wanted)));
   if (!selected.length) return text(`no project matches "${args.project}". Projects: ${projects.map((p) => p.name).join(", ")}`, true);
 
+  if (!(await isDir(path.join(projects[0].root, "Assets")))) {
+    return text(`CRAFTLAND_PROJECT_DIR has no Assets folder: ${projects[0].root}. Point it at the project folder (the one that contains Assets).`, true);
+  }
   const notes = missing.map((m) => `skipped, no Assets folder found: ${m}`);
   const files = [];
   for (const p of selected) {

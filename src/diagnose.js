@@ -2,16 +2,16 @@
 // Copyright 2026 RezaResduy. Licensed under the Apache License 2.0 (see LICENSE and NOTICE).
 // Thank you for using CraftLand MCP! Please keep this notice.
 //
-// proxy_diagnose: find out what is wrong in the project without the agent playing the game.
+// CraftLand_diagnose: find out what is wrong in the project without the agent playing the game.
 // Optional build, then it reads the editor console, groups repeated messages, maps each one to a
 // file under Assets/ and shows the source around the line, and can capture screenshots.
 // It does NOT run the game: the Craftland MCP server has no playtest tool. Play the map yourself,
-// then call proxy_diagnose to read what the console collected.
+// then call CraftLand_diagnose to read what the console collected.
 import { assertInside, readText, resolveAsset } from "./files.js";
 
 export const DIAG_TOOLS = [
   {
-    name: "proxy_diagnose",
+    name: "CraftLand_diagnose",
     description:
       "Find out what is wrong without playing the game: optionally build, then read the editor console (errors, optionally warnings), " +
       "group repeats, map each message to a file under Assets/ and show the source around the line (needs CRAFTLAND_PROJECT_DIR), " +
@@ -23,7 +23,7 @@ export const DIAG_TOOLS = [
         build: { type: "string", enum: ["debug", "release"], description: "Run game-build first. Omit to only read the console" },
         since: {
           type: ["number", "string"],
-          description: "Which log entries to read: \"last\" (since the previous proxy_diagnose, or proxy start; default), \"all\", minutes back (number) or an ISO time. With build, the default is only entries from that build",
+          description: "Which log entries to read: \"last\" (since the previous CraftLand_diagnose, or proxy start; default), \"all\", minutes back (number) or an ISO time. With build, the default is only entries from that build",
         },
         types: { type: "array", items: { type: "string", enum: ["error", "warning"] }, description: "Default [\"error\"]" },
         category: { type: "string", enum: ["editor", "client", "server", "ai", "system", "build", "resource", "release"], description: "Only this log source" },
@@ -73,7 +73,8 @@ function parseSince(since, t0, built, state) {
 }
 
 // "Assets/ECA/a.fcg:12", "asset://Assets/ECA/a.fcg (line 12)" ...
-const REF_RE = /(?:asset:\/\/)?(Assets\/[^\s"'<>|?*:()[\]]+\.[A-Za-z0-9]{1,8})(?:\s*[:(,]\s*(?:line\s*)?(\d+))?/i;
+// Folder and file names may contain spaces: the path ends at the first extension that is not followed by more path.
+const REF_RE = /(?:asset:\/\/)?(Assets\/[^"'<>|?*:()[\]\n\r]*?\.[A-Za-z0-9]{1,8})(?![A-Za-z0-9_\/])(?:\s*[:(,]\s*(?:line\s*)?(\d+))?/i;
 const findRef = (content) => {
   const m = REF_RE.exec(content);
   return m ? { path: m[1], line: m[2] ? Number(m[2]) : null } : null;
@@ -106,6 +107,7 @@ async function diagnose(args, ctx) {
   const raw = [];
   let unparsed = null;
   let logError = null;
+  const readAt = Date.now();
   for (const type of types) {
     const a = { type, limit: 500 };
     if (args.category) a.category = args.category;
@@ -135,7 +137,7 @@ async function diagnose(args, ctx) {
   else if (unparsed && !raw.length) out.push("console (unparsed):", clip(unparsed, 2000));
   else if (!issues.length) {
     out.push(`console since ${sinceLabel}: no ${types.join("/")} entries.`);
-    out.push("That does not prove the game works: the console only shows what has already run. Play the map, then call proxy_diagnose again.");
+    out.push("That does not prove the game works: the console only shows what has already run. Play the map, then call CraftLand_diagnose again.");
   } else {
     const n = (t) => issues.filter((i) => i.type === t).length;
     out.push(`console since ${sinceLabel}: ${issues.length} distinct issue(s) from ${recent.length} entries (${n("error")} error, ${n("warning")} warning)`);
@@ -170,7 +172,7 @@ async function diagnose(args, ctx) {
       }
       if (g.pin?.gfileId) out.push(`   pinned to gfileId ${g.pin.gfileId}${g.pin.entityId ? `, entity ${g.pin.entityId}` : ""} (asset-get shows which asset)`);
     }
-    out.push("", "Next: fix the files with proxy_write_asset, then call proxy_diagnose again with build to check.");
+    out.push("", "Next: fix the files with CraftLand_write_asset, then call CraftLand_diagnose again with build to check.");
   }
 
   // optional screenshots (editor view)
@@ -182,7 +184,8 @@ async function diagnose(args, ctx) {
     else out.push(`${tool} failed: ${clip(s.text, 200)}`);
   }
 
-  state.lastRun = Date.now();
+  // move the "since last" mark only when everything was really read
+  if (!logError && !unparsed && !args.keyword && !args.category && types.includes("error")) state.lastRun = readAt;
   return { content: [{ type: "text", text: out.join("\n") }, ...images] };
 }
 
