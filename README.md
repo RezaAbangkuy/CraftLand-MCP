@@ -517,7 +517,7 @@ In Windows PowerShell, set `$env:CRAFTLAND_MCP_URL="http://localhost:PORT/mcp"` 
 
 ## Tools
 
-The proxy exposes every Craftland tool (**104**) plus **3** proxy tools and **4** file tools. The full list with descriptions is in [docs/tools.md](docs/tools.md).
+The proxy exposes every Craftland tool (**104**) plus **3** proxy tools and **4** file tools. The full list with descriptions is in [docs/tools.md](docs/tools.md). For one table of all 111 tools and where each one lives, see the [Tool index](docs/tool-index.md).
 
 <details>
 <summary><b>Show tool count by category</b></summary>
@@ -662,10 +662,10 @@ What stays, because Apache 2.0 requires it to travel with every copy: the `LICEN
 
 | Topic | Guides |
 |---|---|
-| **Setup and usage** | [Configuration](docs/configuration.md) · [Tool catalog](docs/tools.md) · [Support](SUPPORT.md) |
+| **Setup and usage** | [Configuration](docs/configuration.md) · [Tool catalog](docs/tools.md) · [Tool index](docs/tool-index.md) · [Support](SUPPORT.md) |
 | **Project** | [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) · [Changelog](CHANGELOG.md) · [License](LICENSE) · [Notice](NOTICE) |
 | **For AI agents** | [llms.txt](llms.txt): a compact reference that saves tokens, with an install guide |
-| **Bahasa Indonesia** | [README](README.id.md) · [Konfigurasi](docs/id/configuration.md) · [Daftar tool](docs/id/tools.md) |
+| **Bahasa Indonesia** | [README](README.id.md) · [Konfigurasi](docs/id/configuration.md) · [Daftar tool](docs/id/tools.md) · [Indeks tool](docs/id/tool-index.md) |
 | **Other languages** | Short READMEs in [docs/translations](docs/translations): Melayu, 简体中文, 日本語, العربية, Español, Français, Deutsch, Português (BR), Русский |
 
 ## Development
@@ -698,11 +698,3 @@ What went into it:
 
 - An automated test suite that runs the real proxy against a mock Craftland server. It covers mirroring, call forwarding, the deny list, the cache, batching, tool search, console diagnosis, the file tools, unsafe paths, and starting through a symlink the way npm installs it.
 - `doctor`, a setup check that exits with code 1 when something is wrong.
-- Docs in English and Bahasa Indonesia, plus short READMEs in nine more languages.
-- `llms.txt`, so agents can read a compact reference instead of the whole repository.
-
-It keeps growing through issues, tests on real installs and pull requests. You are welcome to join from Indonesia or anywhere else.
-
----
-
-Apache 2.0 licensed. Created by RezaResduy: please keep the [LICENSE](LICENSE) and [NOTICE](NOTICE) files with every copy and fork. [Report issues](https://github.com/RezaAbangkuy/CraftLand-MCP/issues) · [Report a security vulnerability](SECURITY.md)
