@@ -40,9 +40,9 @@ await assert.rejects(slow);
 await sleep(300);
 assert.ok((await fakeCalls(c)).some((x) => x.name === "slow-aborted"), "the cancel reached the upstream server");
 
-// 2. a cancelled proxy_batch does not start the calls that are left
+// 2. a cancelled CraftLand_batch does not start the calls that are left
 const ac2 = new AbortController();
-const batch = call(c, "proxy_batch", { calls: [{ name: "slow", arguments: { ms: 5000 } }, { name: "asset-refresh", arguments: { targets: ["Assets/never.png"] } }], stopOnError: false }, { signal: ac2.signal });
+const batch = call(c, "CraftLand_batch", { calls: [{ name: "slow", arguments: { ms: 5000 } }, { name: "asset-refresh", arguments: { targets: ["Assets/never.png"] } }], stopOnError: false }, { signal: ac2.signal });
 await sleep(300);
 ac2.abort();
 await assert.rejects(batch);
@@ -82,7 +82,7 @@ const t0 = Date.now();
 c = await startProxy({ CRAFTLAND_CONNECT_WAIT_MS: "300", FAKE_START_DELAY_MS: "2500" });
 assert.ok(Date.now() - t0 < 2200, `start must not wait for Craftland (took ${Date.now() - t0} ms)`);
 const early = (await c.listTools()).tools.map((t) => t.name);
-assert.ok(early.includes("proxy_batch") && !early.includes("asset-refresh"), "only the proxy tools before Craftland is up");
+assert.ok(early.includes("CraftLand_batch") && !early.includes("asset-refresh"), "only the proxy tools before Craftland is up");
 await assert.rejects(call(c, "asset-refresh", { targets: ["x"] }), /not connected/i);
 let late = [];
 for (let i = 0; i < 40 && !late.includes("asset-refresh"); i++) { await sleep(250); late = (await c.listTools()).tools.map((t) => t.name); }
