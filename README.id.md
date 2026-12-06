@@ -517,7 +517,7 @@ Di Windows PowerShell, isi dulu `$env:CRAFTLAND_MCP_URL="http://localhost:PORT/m
 
 ## Tool
 
-Proxy nampilin semua tool Craftland (**104**) plus **3** tool proxy dan **4** tool file. Daftar lengkap beserta deskripsinya ada di [docs/id/tools.md](docs/id/tools.md).
+Proxy nampilin semua tool Craftland (**104**) plus **3** tool proxy dan **4** tool file. Daftar lengkap beserta deskripsinya ada di [docs/id/tools.md](docs/id/tools.md). Buat satu tabel berisi semua 111 tool beserta letaknya, lihat [Indeks tool](docs/id/tool-index.md).
 
 <details>
 <summary><b>Lihat jumlah tool per kategori</b></summary>
@@ -662,10 +662,10 @@ Yang tetap ada, karena Apache 2.0 mewajibkannya ikut di setiap salinan: file `LI
 
 | Topik | Panduan |
 |---|---|
-| **Setup dan penggunaan** | [Konfigurasi](docs/id/configuration.md) · [Daftar tool](docs/id/tools.md) |
+| **Setup dan penggunaan** | [Konfigurasi](docs/id/configuration.md) · [Daftar tool](docs/id/tools.md) · [Indeks tool](docs/id/tool-index.md) |
 | **Proyek** | [Kontribusi](CONTRIBUTING.md) · [Kode Etik](CODE_OF_CONDUCT.md) · [Kebijakan keamanan](SECURITY.md) · [Changelog](CHANGELOG.md) · [Lisensi](LICENSE) · [Notice](NOTICE) |
 | **Untuk agen AI** | [llms.txt](llms.txt): referensi ringkas yang hemat token, lengkap dengan panduan install |
-| **English** | [README](README.md) · [Configuration](docs/configuration.md) · [Tool catalog](docs/tools.md) |
+| **English** | [README](README.md) · [Configuration](docs/configuration.md) · [Tool catalog](docs/tools.md) · [Tool index](docs/tool-index.md) |
 | **Bahasa lain** | README singkat di [docs/translations](docs/translations): Melayu, 简体中文, 日本語, العربية, Español, Français, Deutsch, Português (BR), Русский |
 
 ## Pengembangan
