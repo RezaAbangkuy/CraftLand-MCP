@@ -50,6 +50,37 @@ claude mcp add craftland --scope user -e CRAFTLAND_MCP_URL=http://localhost:PORT
 
 请用这个代理替换原来的 `craftland_studio` 条目，避免工具重复出现。其他客户端（Codex、Cursor、VS Code 等）请参阅[英文 README 的 Setup 部分](../../README.md#setup)。
 
+### 让 AI 帮你安装
+
+不想手动编辑配置文件？把下面的提示词粘贴给你的 AI 代理（Claude Code、Codex、Cursor 等），让它替你完成安装。
+
+```text
+请在我的电脑上安装 CraftLand MCP。
+仓库：https://github.com/RezaAbangkuy/CraftLand-MCP
+
+工作方式
+- 能自己做就自己做。做不到的话，每条消息只指导我一步。
+- 回答简短。命令要匹配我的操作系统。
+
+步骤
+1. 确认已安装 Node.js 20+ 和 Git。
+2. 打开我的 AI 应用的 MCP 配置。
+3. 从已有的 "craftland_studio" 条目中获取地址。
+   如果没有，请问我。不要猜端口。
+4. 备份配置，然后按照下面链接中的 "Install (for AI agents)" 部分操作：
+   https://raw.githubusercontent.com/RezaAbangkuy/CraftLand-MCP/main/llms.txt
+5. 只替换 "craftland_studio" 条目，并设置：
+   CRAFTLAND_PREFIX=on
+   CRAFTLAND_DENY=asset-delete,fc-asset-registration-remove
+6. 运行 doctor 并告诉我结果。
+7. 让我退出并重新打开应用，然后试用 CraftLand_find_tools。
+
+规则
+- 不要动其他 MCP 服务器。
+- 未经询问不要删除文件。
+- 绝不显示令牌或机密。
+```
+
 ## 工具
 
 代理会暴露 Craftland 的全部工具（**104** 个），另有 **3** 个代理工具（`CraftLand_batch`、`CraftLand_find_tools`、`CraftLand_diagnose`）和 **4** 个文件工具（`CraftLand_write_asset`、`CraftLand_restore_asset`、`CraftLand_sync_assets`、`CraftLand_search_assets`），共 **111** 个。文件工具仅在设置了 `CRAFTLAND_PROJECT_DIR` 时才会出现。完整列表见[工具目录](../tools.md)，全部 111 个工具的汇总表见[工具索引](../tool-index.md)。

@@ -50,6 +50,37 @@ claude mcp add craftland --scope user -e CRAFTLAND_MCP_URL=http://localhost:PORT
 
 Gantikan entri `craftland_studio` yang asal dengan proksi ini supaya alat tidak muncul dua kali. Untuk klien lain (Codex, Cursor, VS Code dan lain-lain), lihat [Setup dalam README Inggeris](../../README.md#setup).
 
+### Minta AI anda pasangkan
+
+Tidak mahu mengedit fail konfigurasi sendiri? Tampal prompt ini ke ejen AI anda (Claude Code, Codex, Cursor, ...) dan ia akan melakukan persediaan untuk anda.
+
+```text
+Pasangkan CraftLand MCP pada PC saya.
+Repo: https://github.com/RezaAbangkuy/CraftLand-MCP
+
+CARA BEKERJA
+- Buat sendiri jika boleh. Jika tidak, pandu saya satu langkah bagi setiap mesej.
+- Jawab ringkas. Sesuaikan arahan dengan OS saya.
+
+LANGKAH
+1. Pastikan Node.js 20+ dan Git telah dipasang.
+2. Buka konfigurasi MCP aplikasi AI saya.
+3. Ambil alamat daripada entri "craftland_studio" yang sedia ada.
+   Jika tiada, tanya saya. Jangan meneka port.
+4. Sandarkan konfigurasi, kemudian ikut bahagian "Install (for AI agents)" di
+   https://raw.githubusercontent.com/RezaAbangkuy/CraftLand-MCP/main/llms.txt
+5. Gantikan entri "craftland_studio" sahaja, dan tetapkan:
+   CRAFTLAND_PREFIX=on
+   CRAFTLAND_DENY=asset-delete,fc-asset-registration-remove
+6. Jalankan doctor dan beritahu saya keputusannya.
+7. Minta saya keluar dan buka semula aplikasi, kemudian cuba CraftLand_find_tools.
+
+PERATURAN
+- Jangan sentuh pelayan MCP lain.
+- Jangan padam fail tanpa bertanya.
+- Jangan sekali-kali paparkan token atau rahsia.
+```
+
 ## Alat
 
 Proksi mendedahkan setiap alat Craftland (**104**) serta **3** alat proksi (`CraftLand_batch`, `CraftLand_find_tools`, `CraftLand_diagnose`) dan **4** alat fail (`CraftLand_write_asset`, `CraftLand_restore_asset`, `CraftLand_sync_assets`, `CraftLand_search_assets`), jumlahnya **111**. Alat fail hanya muncul apabila `CRAFTLAND_PROJECT_DIR` ditetapkan. Senarai penuh ada dalam [Katalog alat](../tools.md); satu jadual untuk kesemua 111 alat ada dalam [Indeks alat](../tool-index.md).

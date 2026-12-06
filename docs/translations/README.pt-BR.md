@@ -50,6 +50,37 @@ claude mcp add craftland --scope user -e CRAFTLAND_MCP_URL=http://localhost:PORT
 
 Substitua a entrada original `craftland_studio` por este proxy para que as ferramentas não apareçam duplicadas. Para outros clientes (Codex, Cursor, VS Code e outros), veja [Setup no README em inglês](../../README.md#setup).
 
+### Peça para sua IA instalar
+
+Não quer editar arquivos de configuração à mão? Cole este prompt no seu agente de IA (Claude Code, Codex, Cursor, ...) e ele fará a instalação por você.
+
+```text
+Instale o CraftLand MCP no meu PC.
+Repo: https://github.com/RezaAbangkuy/CraftLand-MCP
+
+COMO TRABALHAR
+- Faça você mesmo se puder. Se não, me guie um passo por mensagem.
+- Seja breve. Adapte os comandos ao meu sistema operacional.
+
+PASSOS
+1. Verifique se Node.js 20+ e Git estão instalados.
+2. Abra a configuração MCP do meu aplicativo de IA.
+3. Pegue o endereço da entrada "craftland_studio" existente.
+   Se não houver, pergunte. Não adivinhe a porta.
+4. Faça backup da configuração e siga a seção "Install (for AI agents)" de
+   https://raw.githubusercontent.com/RezaAbangkuy/CraftLand-MCP/main/llms.txt
+5. Substitua somente a entrada "craftland_studio" e defina:
+   CRAFTLAND_PREFIX=on
+   CRAFTLAND_DENY=asset-delete,fc-asset-registration-remove
+6. Rode o doctor e me diga o resultado.
+7. Peça para eu fechar e reabrir o aplicativo e depois teste CraftLand_find_tools.
+
+REGRAS
+- Não mexa em outros servidores MCP.
+- Não apague arquivos sem perguntar.
+- Nunca exiba tokens ou segredos.
+```
+
 ## Ferramentas
 
 O proxy expõe todas as ferramentas do Craftland (**104**), mais **3** ferramentas do proxy (`CraftLand_batch`, `CraftLand_find_tools`, `CraftLand_diagnose`) e **4** ferramentas de arquivos (`CraftLand_write_asset`, `CraftLand_restore_asset`, `CraftLand_sync_assets`, `CraftLand_search_assets`), **111** no total. As ferramentas de arquivos só aparecem quando `CRAFTLAND_PROJECT_DIR` está definido. A lista completa está no [catálogo de ferramentas](../tools.md) e uma única tabela com as 111 ferramentas está no [índice de ferramentas](../tool-index.md).

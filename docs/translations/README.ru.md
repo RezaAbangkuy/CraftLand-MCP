@@ -50,6 +50,37 @@ claude mcp add craftland --scope user -e CRAFTLAND_MCP_URL=http://localhost:PORT
 
 Замените исходную запись `craftland_studio` этим прокси, чтобы инструменты не дублировались. Другие клиенты (Codex, Cursor, VS Code и т. д.) описаны в [разделе Setup английского README](../../README.md#setup).
 
+### Попросите ИИ установить за вас
+
+Не хотите править конфигурационные файлы вручную? Вставьте этот промпт в своего ИИ-агента (Claude Code, Codex, Cursor, ...), и он выполнит установку за вас.
+
+```text
+Установи CraftLand MCP на мой компьютер.
+Репозиторий: https://github.com/RezaAbangkuy/CraftLand-MCP
+
+КАК РАБОТАТЬ
+- Делай сам, если можешь. Если нет, веди меня по одному шагу за сообщение.
+- Отвечай коротко. Подбирай команды под мою ОС.
+
+ШАГИ
+1. Убедись, что установлены Node.js 20+ и Git.
+2. Открой MCP-конфигурацию моего ИИ-приложения.
+3. Возьми адрес из существующей записи "craftland_studio".
+   Если её нет, спроси меня. Не угадывай порт.
+4. Сделай резервную копию конфигурации, затем выполни раздел "Install (for AI agents)" из
+   https://raw.githubusercontent.com/RezaAbangkuy/CraftLand-MCP/main/llms.txt
+5. Замени только запись "craftland_studio" и задай:
+   CRAFTLAND_PREFIX=on
+   CRAFTLAND_DENY=asset-delete,fc-asset-registration-remove
+6. Запусти doctor и сообщи мне результат.
+7. Попроси меня закрыть и снова открыть приложение, затем попробуй CraftLand_find_tools.
+
+ПРАВИЛА
+- Не трогай другие MCP-серверы.
+- Не удаляй файлы без разрешения.
+- Никогда не показывай токены и секреты.
+```
+
 ## Инструменты
 
 Прокси предоставляет все инструменты Craftland (**104**), а также **3** инструмента самого прокси (`CraftLand_batch`, `CraftLand_find_tools`, `CraftLand_diagnose`) и **4** файловых инструмента (`CraftLand_write_asset`, `CraftLand_restore_asset`, `CraftLand_sync_assets`, `CraftLand_search_assets`), всего **111**. Файловые инструменты появляются, только если задан `CRAFTLAND_PROJECT_DIR`. Полный список в [каталоге инструментов](../tools.md), а единая таблица всех 111 инструментов в [индексе инструментов](../tool-index.md).

@@ -50,6 +50,37 @@ claude mcp add craftland --scope user -e CRAFTLAND_MCP_URL=http://localhost:PORT
 
 Remplacez l'entrée d'origine `craftland_studio` par ce proxy pour éviter que les outils apparaissent en double. Pour les autres clients (Codex, Cursor, VS Code, etc.), voir [Setup dans le README anglais](../../README.md#setup).
 
+### Demandez à votre IA de l'installer
+
+Vous ne voulez pas modifier les fichiers de configuration à la main ? Collez ce prompt dans votre agent IA (Claude Code, Codex, Cursor, ...) et il fera l'installation à votre place.
+
+```text
+Installe CraftLand MCP sur mon PC.
+Repo : https://github.com/RezaAbangkuy/CraftLand-MCP
+
+FONCTIONNEMENT
+- Fais-le toi-même si tu peux. Sinon, guide-moi une étape par message.
+- Reste bref. Adapte les commandes à mon système d'exploitation.
+
+ÉTAPES
+1. Vérifie que Node.js 20+ et Git sont installés.
+2. Ouvre la configuration MCP de mon application IA.
+3. Récupère l'adresse dans l'entrée "craftland_studio" existante.
+   S'il n'y en a pas, demande-moi. Ne devine pas le port.
+4. Sauvegarde la configuration, puis suis la section "Install (for AI agents)" de
+   https://raw.githubusercontent.com/RezaAbangkuy/CraftLand-MCP/main/llms.txt
+5. Remplace uniquement l'entrée "craftland_studio" et définis :
+   CRAFTLAND_PREFIX=on
+   CRAFTLAND_DENY=asset-delete,fc-asset-registration-remove
+6. Lance doctor et donne-moi le résultat.
+7. Demande-moi de quitter et de rouvrir l'application, puis essaie CraftLand_find_tools.
+
+RÈGLES
+- Ne touche pas aux autres serveurs MCP.
+- Ne supprime aucun fichier sans demander.
+- N'affiche jamais de jetons ni de secrets.
+```
+
 ## Outils
 
 Le proxy expose tous les outils de Craftland (**104**), plus **3** outils du proxy (`CraftLand_batch`, `CraftLand_find_tools`, `CraftLand_diagnose`) et **4** outils de fichiers (`CraftLand_write_asset`, `CraftLand_restore_asset`, `CraftLand_sync_assets`, `CraftLand_search_assets`), soit **111** au total. Les outils de fichiers n'apparaissent que si `CRAFTLAND_PROJECT_DIR` est défini. La liste complète se trouve dans le [catalogue des outils](../tools.md), et un tableau unique des 111 outils dans l'[index des outils](../tool-index.md).

@@ -50,6 +50,37 @@ claude mcp add craftland --scope user -e CRAFTLAND_MCP_URL=http://localhost:PORT
 
 ツールが二重に表示されないよう、元の `craftland_studio` のエントリをこのプロキシに置き換えてください。他のクライアント（Codex、Cursor、VS Code など）は、[英語版 README の Setup](../../README.md#setup) を参照してください。
 
+### AI にインストールを任せる
+
+設定ファイルを手で編集したくない場合は、このプロンプトを AI エージェント（Claude Code、Codex、Cursor など）に貼り付けてください。セットアップを代わりに行ってくれます。
+
+```text
+私の PC に CraftLand MCP をインストールしてください。
+リポジトリ: https://github.com/RezaAbangkuy/CraftLand-MCP
+
+進め方
+- できるなら自分で実行してください。できない場合は、1 メッセージにつき 1 ステップずつ案内してください。
+- 簡潔に答えてください。コマンドは私の OS に合わせてください。
+
+手順
+1. Node.js 20 以上と Git がインストールされているか確認してください。
+2. 私の AI アプリの MCP 設定を開いてください。
+3. 既存の "craftland_studio" エントリからアドレスを取得してください。
+   なければ私に聞いてください。ポートを推測しないでください。
+4. 設定をバックアップし、次の "Install (for AI agents)" セクションに従ってください:
+   https://raw.githubusercontent.com/RezaAbangkuy/CraftLand-MCP/main/llms.txt
+5. "craftland_studio" エントリだけを置き換え、次を設定してください:
+   CRAFTLAND_PREFIX=on
+   CRAFTLAND_DENY=asset-delete,fc-asset-registration-remove
+6. doctor を実行して結果を教えてください。
+7. アプリを終了して開き直すよう私に伝え、その後 CraftLand_find_tools を試してください。
+
+ルール
+- 他の MCP サーバーには触れないでください。
+- 確認なしにファイルを削除しないでください。
+- トークンや機密情報は絶対に表示しないでください。
+```
+
 ## ツール
 
 プロキシは Craftland のすべてのツール（**104** 個）に加え、プロキシツール **3** 個（`CraftLand_batch`、`CraftLand_find_tools`、`CraftLand_diagnose`）とファイルツール **4** 個（`CraftLand_write_asset`、`CraftLand_restore_asset`、`CraftLand_sync_assets`、`CraftLand_search_assets`）を公開し、合計 **111** 個になります。ファイルツールは `CRAFTLAND_PROJECT_DIR` を設定したときだけ表示されます。全一覧は[ツールカタログ](../tools.md)、111 個すべてを 1 つの表にまとめたものは[ツールインデックス](../tool-index.md)にあります。

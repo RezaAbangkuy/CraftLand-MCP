@@ -50,6 +50,37 @@ claude mcp add craftland --scope user -e CRAFTLAND_MCP_URL=http://localhost:PORT
 
 Ersetzen Sie den ursprünglichen Eintrag `craftland_studio` durch diesen Proxy, damit die Tools nicht doppelt erscheinen. Für andere Clients (Codex, Cursor, VS Code und weitere) siehe [Setup im englischen README](../../README.md#setup).
 
+### KI die Installation übernehmen lassen
+
+Sie möchten Konfigurationsdateien nicht von Hand bearbeiten? Fügen Sie diesen Prompt in Ihren KI-Agenten (Claude Code, Codex, Cursor, ...) ein, dann übernimmt er die Einrichtung.
+
+```text
+Installiere CraftLand MCP auf meinem PC.
+Repo: https://github.com/RezaAbangkuy/CraftLand-MCP
+
+ARBEITSWEISE
+- Mach es selbst, wenn du kannst. Wenn nicht, führe mich pro Nachricht einen Schritt.
+- Fass dich kurz. Passe die Befehle an mein Betriebssystem an.
+
+SCHRITTE
+1. Prüfe, ob Node.js 20+ und Git installiert sind.
+2. Öffne die MCP-Konfiguration meiner KI-App.
+3. Übernimm die Adresse aus dem vorhandenen Eintrag "craftland_studio".
+   Falls keiner existiert, frag mich. Rate keinen Port.
+4. Sichere die Konfiguration und folge dann dem Abschnitt "Install (for AI agents)" in
+   https://raw.githubusercontent.com/RezaAbangkuy/CraftLand-MCP/main/llms.txt
+5. Ersetze nur den Eintrag "craftland_studio" und setze:
+   CRAFTLAND_PREFIX=on
+   CRAFTLAND_DENY=asset-delete,fc-asset-registration-remove
+6. Führe doctor aus und nenne mir das Ergebnis.
+7. Bitte mich, die App zu beenden und neu zu öffnen, und probiere dann CraftLand_find_tools aus.
+
+REGELN
+- Fasse keine anderen MCP-Server an.
+- Lösche keine Dateien ohne Rückfrage.
+- Gib niemals Tokens oder Geheimnisse aus.
+```
+
 ## Tools
 
 Der Proxy stellt alle Craftland-Tools bereit (**104**), dazu **3** Proxy-Tools (`CraftLand_batch`, `CraftLand_find_tools`, `CraftLand_diagnose`) und **4** Datei-Tools (`CraftLand_write_asset`, `CraftLand_restore_asset`, `CraftLand_sync_assets`, `CraftLand_search_assets`), insgesamt **111**. Die Datei-Tools erscheinen nur, wenn `CRAFTLAND_PROJECT_DIR` gesetzt ist. Die vollständige Liste steht im [Tool-Katalog](../tools.md), eine einzige Tabelle aller 111 Tools im [Tool-Index](../tool-index.md).

@@ -52,6 +52,37 @@ claude mcp add craftland --scope user -e CRAFTLAND_MCP_URL=http://localhost:PORT
 
 استبدل إدخال `craftland_studio` الأصلي بهذا الوكيل حتى لا تظهر الأدوات مرتين. للعملاء الآخرين (Codex وCursor وVS Code وغيرها) راجع [قسم Setup في README الإنجليزي](../../README.md#setup).
 
+### اطلب من الذكاء الاصطناعي تثبيته
+
+لا تريد تعديل ملفات الإعدادات يدويًا؟ الصق هذا الـ prompt في وكيل الذكاء الاصطناعي لديك (Claude Code أو Codex أو Cursor ...) وسيتولى الإعداد نيابةً عنك.
+
+```text
+ثبّت CraftLand MCP على جهازي.
+المستودع: https://github.com/RezaAbangkuy/CraftLand-MCP
+
+طريقة العمل
+- نفّذ بنفسك إن استطعت. وإلا فأرشدني خطوة واحدة في كل رسالة.
+- أجب باختصار. وطابق الأوامر مع نظام التشغيل لديّ.
+
+الخطوات
+1. تأكد من تثبيت Node.js 20+ وGit.
+2. افتح إعدادات MCP في تطبيق الذكاء الاصطناعي لديّ.
+3. خذ العنوان من إدخال "craftland_studio" الموجود.
+   إن لم يوجد فاسألني. لا تخمّن المنفذ.
+4. انسخ الإعدادات احتياطيًا، ثم اتبع قسم "Install (for AI agents)" في
+   https://raw.githubusercontent.com/RezaAbangkuy/CraftLand-MCP/main/llms.txt
+5. استبدل إدخال "craftland_studio" فقط، واضبط:
+   CRAFTLAND_PREFIX=on
+   CRAFTLAND_DENY=asset-delete,fc-asset-registration-remove
+6. شغّل doctor وأخبرني بالنتيجة.
+7. اطلب مني إغلاق التطبيق وفتحه من جديد، ثم جرّب CraftLand_find_tools.
+
+القواعد
+- لا تلمس خوادم MCP الأخرى.
+- لا تحذف ملفات دون سؤالي.
+- لا تعرض الرموز أو الأسرار أبدًا.
+```
+
 ## الأدوات
 
 يعرض الوكيل كل أدوات Craftland (**104**) إضافة إلى **3** أدوات للوكيل (`CraftLand_batch` و`CraftLand_find_tools` و`CraftLand_diagnose`) و**4** أدوات للملفات (`CraftLand_write_asset` و`CraftLand_restore_asset` و`CraftLand_sync_assets` و`CraftLand_search_assets`)، أي **111** أداة في المجموع. لا تظهر أدوات الملفات إلا عند ضبط `CRAFTLAND_PROJECT_DIR`. القائمة الكاملة في [فهرس الأدوات التفصيلي](../tools.md)، وجدول واحد يضم الأدوات الـ 111 كلها في [Tool index](../tool-index.md).

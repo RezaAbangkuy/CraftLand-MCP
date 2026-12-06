@@ -50,6 +50,37 @@ claude mcp add craftland --scope user -e CRAFTLAND_MCP_URL=http://localhost:PORT
 
 Sustituye la entrada original de `craftland_studio` por este proxy para que las herramientas no aparezcan duplicadas. Para otros clientes (Codex, Cursor, VS Code y más), consulta [Setup en el README en inglés](../../README.md#setup).
 
+### Pídele a tu IA que lo instale
+
+¿No quieres editar archivos de configuración a mano? Pega este prompt en tu agente de IA (Claude Code, Codex, Cursor, ...) y él hará la instalación por ti.
+
+```text
+Instala CraftLand MCP en mi PC.
+Repo: https://github.com/RezaAbangkuy/CraftLand-MCP
+
+CÓMO TRABAJAR
+- Hazlo tú mismo si puedes. Si no, guíame un paso por mensaje.
+- Sé breve. Adapta los comandos a mi sistema operativo.
+
+PASOS
+1. Comprueba que Node.js 20+ y Git estén instalados.
+2. Abre la configuración MCP de mi aplicación de IA.
+3. Toma la dirección de la entrada "craftland_studio" existente.
+   Si no hay ninguna, pregúntame. No adivines el puerto.
+4. Haz una copia de seguridad de la configuración y sigue la sección "Install (for AI agents)" de
+   https://raw.githubusercontent.com/RezaAbangkuy/CraftLand-MCP/main/llms.txt
+5. Reemplaza solo la entrada "craftland_studio" y define:
+   CRAFTLAND_PREFIX=on
+   CRAFTLAND_DENY=asset-delete,fc-asset-registration-remove
+6. Ejecuta doctor y dime el resultado.
+7. Pídeme que cierre y vuelva a abrir la aplicación; luego prueba CraftLand_find_tools.
+
+REGLAS
+- No toques otros servidores MCP.
+- No borres archivos sin preguntar.
+- Nunca muestres tokens ni secretos.
+```
+
 ## Herramientas
 
 El proxy expone todas las herramientas de Craftland (**104**) más **3** herramientas del proxy (`CraftLand_batch`, `CraftLand_find_tools`, `CraftLand_diagnose`) y **4** herramientas de archivos (`CraftLand_write_asset`, `CraftLand_restore_asset`, `CraftLand_sync_assets`, `CraftLand_search_assets`), **111** en total. Las herramientas de archivos solo aparecen si defines `CRAFTLAND_PROJECT_DIR`. La lista completa está en el [catálogo de herramientas](../tools.md) y una única tabla con las 111 herramientas en el [índice de herramientas](../tool-index.md).
