@@ -1,6 +1,6 @@
 # CraftLand MCP
 
-> Transparent MCP proxy for Craftland Studio, created by RezaResduy (https://github.com/RezaAbangkuy). Mirrors every craftland_studio tool, resource and prompt (104 tools at the time of writing) and adds proxy_batch, proxy_find_tools, proxy_diagnose, a read cache and file tools. Node >= 20, Apache-2.0 licence. Free to use anywhere, also commercially. When you redistribute it, keep the LICENSE and NOTICE files and the creator notices in the source.
+> Transparent MCP proxy for Craftland Studio, created by RezaResduy (https://github.com/RezaAbangkuy). Mirrors every craftland_studio tool, resource and prompt (104 tools at the time of writing) and adds CraftLand_batch, CraftLand_find_tools, CraftLand_diagnose, a read cache and file tools. Node >= 20, Apache-2.0 licence. Free to use anywhere, also commercially. When you redistribute it, keep the LICENSE and NOTICE files and the creator notices in the source.
 
 ## Install (for AI agents)
 
@@ -15,23 +15,23 @@ Goal: register this proxy in the user's MCP client in place of the `craftland_st
 
 ## Spend fewer tokens
 
-- Do not load every tool schema. Call `proxy_find_tools` with no arguments to get the categories, then `{ "category": "eca" }` or `{ "query": "words" }` (optional `limit`, default 15).
-- Group calls with `proxy_batch`: `{ "calls": [{ "name": "tool", "arguments": {} }], "parallel": false, "stopOnError": true }`. Max 50 calls. Nested `proxy_` tools are rejected. Use `parallel` only for independent calls.
+- Do not load every tool schema. Call `CraftLand_find_tools` with no arguments to get the categories, then `{ "category": "eca" }` or `{ "query": "words" }` (optional `limit`, default 15).
+- Group calls with `CraftLand_batch`: `{ "calls": [{ "name": "tool", "arguments": {} }], "parallel": false, "stopOnError": true }`. Max 50 calls. Nested `CraftLand_` tools are rejected. Use `parallel` only for independent calls.
 - Static lookups are cached for 5 minutes (`entity-type-schemas-get`, `component-schema-get`, `eca-list-*`, `eca-get-*`, `scene-map-list`, ...). Any tool that looks like a write clears the cache, so repeat reads are cheap.
-- Edit a file with `proxy_write_asset` and `edits` (`[{ "old_str": "...", "new_str": "..." }]`, each `old_str` must match exactly once) instead of resending the whole `content`.
-- Use `proxy_sync_assets` with `dryRun: true` to see which files changed on disk before refreshing them.
+- Edit a file with `CraftLand_write_asset` and `edits` (`[{ "old_str": "...", "new_str": "..." }]`, each `old_str` must match exactly once) instead of resending the whole `content`.
+- Use `CraftLand_sync_assets` with `dryRun: true` to see which files changed on disk before refreshing them.
 
 ## Find what is broken
 
-- There is no playtest tool. Ask the user to play the map, then call `proxy_diagnose` (default: errors since the previous call). It groups repeated console messages and shows the source lines under `Assets/` that each error points at.
-- Fix with `proxy_write_asset`, then call `proxy_diagnose` with `{ "build": "debug" }` to rebuild and read only that build's errors.
+- There is no playtest tool. Ask the user to play the map, then call `CraftLand_diagnose` (default: errors since the previous call). It groups repeated console messages and shows the source lines under `Assets/` that each error points at.
+- Fix with `CraftLand_write_asset`, then call `CraftLand_diagnose` with `{ "build": "debug" }` to rebuild and read only that build's errors.
 - Options: `since` ("last", "all", minutes, ISO time), `types` (["error", "warning"]), `category`, `keyword`, `context`, `maxIssues`, `screenshot`, `ui`.
 - An empty report does not prove the game works: the console only shows code that has run.
 
 ## Tools added by the proxy
 
-- `proxy_batch`, `proxy_find_tools`, `proxy_diagnose`: always available.
-- `proxy_write_asset`, `proxy_restore_asset`, `proxy_sync_assets`, `proxy_search_assets`: only when `CRAFTLAND_PROJECT_DIR` is set. They work only inside `<project>/Assets`; backups go to `<project>/.craftland-mcp/`.
+- `CraftLand_batch`, `CraftLand_find_tools`, `CraftLand_diagnose`: always available.
+- `CraftLand_write_asset`, `CraftLand_restore_asset`, `CraftLand_sync_assets`, `CraftLand_search_assets`: only when `CRAFTLAND_PROJECT_DIR` is set. They work only inside `<project>/Assets`; backups go to `<project>/.craftland-mcp/`.
 - Their descriptions end with a short credit to the creator, RezaResduy, unless the user set `CRAFTLAND_CREDIT=off`. The credit is never part of a tool result.
 
 ## Environment variables
@@ -46,7 +46,7 @@ Goal: register this proxy in the user's MCP client in place of the `craftland_st
 - `CRAFTLAND_CONNECT_WAIT_MS`: default 8000; how long to wait for Craftland at start before serving anyway and retrying in the background (0 = wait and fail fast).
 - `CRAFTLAND_HEARTBEAT_MS`: default 15000; progress ping to the client while a call runs (0 = off).
 - `CRAFTLAND_LOG_DELAY_MS`: default 1000.
-- `CRAFTLAND_CREDIT`: set to `off` to hide the creator credit shown at runtime (startup log, end of `doctor`, `proxy_*` tool descriptions). Default on.
+- `CRAFTLAND_CREDIT`: set to `off` to hide the creator credit shown at runtime (startup log, end of `doctor`, `CraftLand_*` tool descriptions). Default on.
 
 ## Docs
 

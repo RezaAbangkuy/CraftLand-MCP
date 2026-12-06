@@ -24,10 +24,10 @@ CraftLand MCP sitzt zwischen deinem KI-Agenten und dem MCP-Server `craftland_stu
 
 | Ohne Proxy | Mit CraftLand MCP |
 |---|---|
-| Ein Tool-Aufruf pro Runde | `proxy_batch` führt bis zu 50 Aufrufe in einer Anfrage aus |
-| Der Agent lädt alle 104 Tool-Schemas, um das passende zu finden | `proxy_find_tools` sucht nach Stichwort oder Kategorie |
+| Ein Tool-Aufruf pro Runde | `CraftLand_batch` führt bis zu 50 Aufrufe in einer Anfrage aus |
+| Der Agent lädt alle 104 Tool-Schemas, um das passende zu finden | `CraftLand_find_tools` sucht nach Stichwort oder Kategorie |
 | Dieselben statischen Abfragen werden wiederholt | Der Lese-Cache beantwortet sie fünf Minuten lang |
-| Ein Skript auf der Festplatte zu bearbeiten heißt, den Editor zu schließen | `proxy_write_asset` bearbeitet es bei geöffnetem Editor |
+| Ein Skript auf der Festplatte zu bearbeiten heißt, den Editor zu schließen | `CraftLand_write_asset` bearbeitet es bei geöffnetem Editor |
 | Zerstörerische Tools sind immer erreichbar | `CRAFTLAND_DENY` blendet die aufgelisteten Tools aus und sperrt sie |
 
 ## Schnellstart

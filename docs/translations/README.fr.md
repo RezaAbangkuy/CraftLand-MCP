@@ -24,10 +24,10 @@ CraftLand MCP se place entre votre agent IA et le serveur MCP `craftland_studio`
 
 | Sans le proxy | Avec CraftLand MCP |
 |---|---|
-| Un appel d'outil par aller-retour | `proxy_batch` exécute jusqu'à 50 appels en une seule requête |
-| L'agent charge les 104 schémas pour trouver le bon outil | `proxy_find_tools` cherche par mot-clé ou par catégorie |
+| Un appel d'outil par aller-retour | `CraftLand_batch` exécute jusqu'à 50 appels en une seule requête |
+| L'agent charge les 104 schémas pour trouver le bon outil | `CraftLand_find_tools` cherche par mot-clé ou par catégorie |
 | Les mêmes requêtes statiques sont répétées | Le cache de lecture y répond pendant cinq minutes |
-| Modifier un script sur disque oblige à fermer l'éditeur | `proxy_write_asset` le modifie éditeur ouvert |
+| Modifier un script sur disque oblige à fermer l'éditeur | `CraftLand_write_asset` le modifie éditeur ouvert |
 | Les outils destructeurs sont toujours accessibles | `CRAFTLAND_DENY` masque et bloque ceux que vous listez |
 
 ## Démarrage rapide
