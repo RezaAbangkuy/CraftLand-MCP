@@ -698,3 +698,11 @@ What went into it:
 
 - An automated test suite that runs the real proxy against a mock Craftland server. It covers mirroring, call forwarding, the deny list, the cache, batching, tool search, console diagnosis, the file tools, unsafe paths, and starting through a symlink the way npm installs it.
 - `doctor`, a setup check that exits with code 1 when something is wrong.
+- Docs in English and Bahasa Indonesia, plus short READMEs in nine more languages.
+- `llms.txt`, so agents can read a compact reference instead of the whole repository.
+
+It keeps growing through issues, tests on real installs and pull requests. You are welcome to join from Indonesia or anywhere else.
+
+---
+
+Apache 2.0 licensed. Created by RezaResduy: please keep the [LICENSE](LICENSE) and [NOTICE](NOTICE) files with every copy and fork. [Report issues](https://github.com/RezaAbangkuy/CraftLand-MCP/issues) · [Report a security vulnerability](SECURITY.md)
