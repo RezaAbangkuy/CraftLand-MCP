@@ -41,10 +41,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [0.5.0]
 
 ### Added
-- `proxy_diagnose`: optionally builds, reads the editor console, groups repeated messages, maps each error to a file and line under `Assets/` with the source around it, and can add screenshots. It does not run the game; play the map, then call it. / `proxy_diagnose`: build opsional, baca console editor, gabungkan pesan berulang, petakan tiap error ke file dan baris di `Assets/` beserta source di sekitarnya, dan bisa menambah screenshot. Tidak menjalankan game; mainkan map dulu, lalu panggil tool ini.
+- `CraftLand_diagnose`: optionally builds, reads the editor console, groups repeated messages, maps each error to a file and line under `Assets/` with the source around it, and can add screenshots. It does not run the game; play the map, then call it. / `CraftLand_diagnose`: build opsional, baca console editor, gabungkan pesan berulang, petakan tiap error ke file dan baris di `Assets/` beserta source di sekitarnya, dan bisa menambah screenshot. Tidak menjalankan game; mainkan map dulu, lalu panggil tool ini.
 
 ### Changed
-- Tool catalog and configuration docs now cover `proxy_search_assets`. / Katalog tool dan dokumentasi konfigurasi sekarang mencakup `proxy_search_assets`.
+- Tool catalog and configuration docs now cover `CraftLand_search_assets`. / Katalog tool dan dokumentasi konfigurasi sekarang mencakup `CraftLand_search_assets`.
 
 ## [0.4.0]
 
@@ -65,15 +65,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [0.3.0]
 
 ### Added
-- File tools, enabled with `CRAFTLAND_PROJECT_DIR`: `proxy_write_asset` edits a text asset on disk while Craftland Studio stays open (save, backup, write, refresh, verify), `proxy_restore_asset` restores a backup, `proxy_sync_assets` refreshes files changed on disk by other tools. / Tool file yang diaktifkan dengan `CRAFTLAND_PROJECT_DIR`: edit aset teks di disk tanpa menutup Craftland Studio, restore backup, dan sync file yang diubah di luar editor.
+- File tools, enabled with `CRAFTLAND_PROJECT_DIR`: `CraftLand_write_asset` edits a text asset on disk while Craftland Studio stays open (save, backup, write, refresh, verify), `CraftLand_restore_asset` restores a backup, `CraftLand_sync_assets` refreshes files changed on disk by other tools. / Tool file yang diaktifkan dengan `CRAFTLAND_PROJECT_DIR`: edit aset teks di disk tanpa menutup Craftland Studio, restore backup, dan sync file yang diubah di luar editor.
 - `CRAFTLAND_LOG_DELAY_MS` option. / Opsi `CRAFTLAND_LOG_DELAY_MS`.
 - Tool catalog, security policy, contributing guide and issue template. / Katalog tool, kebijakan keamanan, panduan kontribusi, dan template issue.
 
 ## [0.2.0]
 
 ### Added
-- `proxy_batch`: run up to 50 tool calls in one request, sequentially or in parallel. / Jalankan sampai 50 tool call dalam satu request.
-- `proxy_find_tools`: search the tool catalog by keyword or category. / Cari katalog tool berdasarkan kata kunci atau kategori.
+- `CraftLand_batch`: run up to 50 tool calls in one request, sequentially or in parallel. / Jalankan sampai 50 tool call dalam satu request.
+- `CraftLand_find_tools`: search the tool catalog by keyword or category. / Cari katalog tool berdasarkan kata kunci atau kategori.
 - Read cache for static lookups, cleared on writes and on `tools/list_changed`; configurable with `CRAFTLAND_CACHE_TTL_MS`. / Cache baca untuk lookup statis.
 - Bilingual documentation (English and Indonesian). / Dokumentasi dua bahasa.
 
