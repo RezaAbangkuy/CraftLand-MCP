@@ -4,8 +4,8 @@
 //
 // Proxy-only additions on top of the mirrored craftland_studio tools:
 //  - read cache for static lookups (schemas, ECA catalogs, base maps)
-//  - proxy_batch: many tool calls in one request
-//  - proxy_find_tools: search the tool catalog without loading every schema
+//  - CraftLand_batch: many tool calls in one request
+//  - CraftLand_find_tools: search the tool catalog without loading every schema
 
 // Static, read-only lookups: safe to reuse for a few minutes.
 const CACHEABLE = new Set([
@@ -17,7 +17,7 @@ const CACHEABLE = new Set([
   "scene-map-list", "behavior-tree-list-node-templates",
 ]);
 // Anything that looks like a write drops the whole cache (project data may have changed).
-const WRITE_RE = /(create|update|upsert|delete|remove|import|refresh|set-|add-|clone|instantiate|detach|save|build|paste|connect|apply|recommend)/;
+const WRITE_RE = /(create|update|upsert|delete|remove|import|refresh|set-|add-|clone|instantiate|detach|save|build|paste|connect|apply|recommend|report|clear|reset|subscribe)/;
 
 export const isCacheable = (name) => CACHEABLE.has(name);
 export const isWrite = (name) => WRITE_RE.test(name);
@@ -40,10 +40,10 @@ export function createCache(ttlMs) {
 
 export const EXTRA_TOOLS = [
   {
-    name: "proxy_batch",
+    name: "CraftLand_batch",
     description:
       "Run several craftland_studio tool calls in ONE request (fewer round trips). Calls run in order and stop at the first error unless stopOnError=false. " +
-      "Set parallel=true only for independent calls (then stopOnError is ignored). Max 50 calls; nested proxy_ tools are not allowed.",
+      "Set parallel=true only for independent calls (then stopOnError is ignored). Max 50 calls; nested CraftLand_ tools are not allowed.",
     inputSchema: {
       type: "object",
       properties: {
@@ -62,7 +62,7 @@ export const EXTRA_TOOLS = [
     },
   },
   {
-    name: "proxy_find_tools",
+    name: "CraftLand_find_tools",
     description:
       "Search the craftland_studio tool catalog by keyword and/or category (the part of the name before the first '-', e.g. asset, eca, timeline). " +
       "Returns name, short description and required arguments. With no arguments it lists the categories.",
@@ -85,7 +85,7 @@ async function batch(args, { callTool, signal }) {
   if (!Array.isArray(calls) || calls.length === 0 || calls.length > 50) return text("calls must be an array of 1-50 items", true);
   const run = async (c) => {
     if (!c || typeof c.name !== "string") return { name: String(c?.name), isError: true, content: [{ type: "text", text: "missing tool name" }] };
-    if (c.name.startsWith("proxy_")) return { name: c.name, isError: true, content: [{ type: "text", text: "nested proxy_ tools are not allowed" }] };
+    if (c.name.startsWith("CraftLand_")) return { name: c.name, isError: true, content: [{ type: "text", text: "nested CraftLand_ tools are not allowed" }] };
     try {
       const r = await callTool({ name: c.name, arguments: c.arguments ?? {} });
       return { name: c.name, isError: !!r.isError, content: r.content ?? [] };
@@ -141,5 +141,5 @@ async function findTools(args, { listTools }) {
 
 export const isExtra = (name) => EXTRA_TOOLS.some((t) => t.name === name);
 export function handleExtra(name, args, ctx) {
-  return name === "proxy_batch" ? batch(args, ctx) : findTools(args, ctx);
+  return name === "CraftLand_batch" ? batch(args, ctx) : findTools(args, ctx);
 }

@@ -3,7 +3,7 @@
 // Thank you for using CraftLand MCP! Please keep this notice.
 //
 // The creator credit lives here, in one place. At runtime it is shown in the startup log, at the end
-// of `doctor`, and in the description of every proxy_* tool. Anyone can hide those runtime lines with
+// of `doctor`, and in the description of every CraftLand_* tool. Anyone can hide those runtime lines with
 // CRAFTLAND_CREDIT=off. The notices in the source files, LICENSE and NOTICE are not affected: they
 // stay with every copy. Results of mirrored Craftland tools are never touched, so the proxy stays
 // transparent for the data your agent works with.
